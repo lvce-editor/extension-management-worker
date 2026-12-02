@@ -9,17 +9,7 @@ export const extractZip = async (archivePath, extractionPath) => {
   await mkdir(extractionPath, { recursive: true })
 
   if (process.platform === 'win32') {
-    execFileSync(
-      'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-Command', 'Expand-Archive -LiteralPath $env:ZIP_ARCHIVE -DestinationPath $env:ZIP_DESTINATION -Force'],
-      {
-        env: {
-          ...process.env,
-          ZIP_ARCHIVE: archivePath,
-          ZIP_DESTINATION: extractionPath,
-        },
-      },
-    )
+    execFileSync('tar.exe', ['-xf', archivePath, '-C', extractionPath])
     return
   }
 

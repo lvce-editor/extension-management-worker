@@ -17,7 +17,7 @@
     "packages/e2e-language-server-helpers": {
       "entry": ["src/prepareLanguageServers.js"],
       "project": ["src/**/*.js"],
-      "ignoreBinaries": ["rustup"],
+      "ignoreBinaries": ["rustup", "tar.exe"],
       "ignoreDependencies": ["@elm-tooling/elm-language-server", "elm", "typescript", "vscode-langservers-extracted"]
     },
     "packages/extension-management-worker": {

@@ -14,7 +14,12 @@ export const activateExtension3 = async (extension: any, absolutePath: string, a
     throw new Error(`Extension ${extensionId} does not use the isolated extension API`)
   }
   HandleRpcInfos.handleRpcInfos(extension, platform)
-  const contentSecurityPolicy = getContentSecurityPolicy(extension.contentSecurityPolicy, absolutePath, extension.rpc)
+  const contentSecurityPolicy = getContentSecurityPolicy(
+    extension.contentSecurityPolicy,
+    absolutePath,
+    extension.rpc,
+    extension.restrictWorkerNetwork === true,
+  )
   if (extension.applicationId === undefined) {
     await activateIsolatedExtension(extensionId, absolutePath, extension.workerName || '', contentSecurityPolicy, activationEvent)
   } else {

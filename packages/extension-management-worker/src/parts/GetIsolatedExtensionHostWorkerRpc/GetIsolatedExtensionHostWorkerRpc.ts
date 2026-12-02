@@ -22,6 +22,7 @@ export interface ExtensionManifest {
   readonly id?: string
   readonly isWeb?: boolean
   readonly path?: string
+  readonly restrictWorkerNetwork?: boolean
   readonly rpc?: readonly unknown[]
   readonly uri?: string
   readonly workerName?: string
@@ -62,7 +63,12 @@ export const getRpc = async (
   }
   HandleRpcInfos.handleRpcInfos(extension, platform)
   const absolutePath = getAbsolutePath(extension, assetDir, platform)
-  const contentSecurityPolicy = getContentSecurityPolicy(extension.contentSecurityPolicy, absolutePath, extension.rpc)
+  const contentSecurityPolicy = getContentSecurityPolicy(
+    extension.contentSecurityPolicy,
+    absolutePath,
+    extension.rpc,
+    extension.restrictWorkerNetwork === true,
+  )
   const rpc = await activateIsolatedExtension(
     extensionId,
     absolutePath,

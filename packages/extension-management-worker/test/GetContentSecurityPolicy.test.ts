@@ -72,3 +72,9 @@ test.each(['lvce', 'lvce-oss'])('allows %s desktop workers to read only their ow
     `default-src 'none'; script-src 'self'; worker-src 'none'; child-src 'none'; connect-src ${scheme}://-/remote/extensions/builtin.language-features-typescript/;`,
   )
 })
+
+test('restricts a worker to its declared network sources when requested', () => {
+  expect(getContentSecurityPolicy(['connect-src https://registry.npmjs.org'], workerUrl, [{ type: 'node-process' }], true)).toBe(
+    "default-src 'none'; script-src 'self'; worker-src 'none'; child-src 'none'; connect-src https://registry.npmjs.org;",
+  )
+})

@@ -219,3 +219,33 @@ test('executeHoverProvider propagates isolated hover provider errors', async () 
 
   expect(rpc.invocations).toEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
 })
+
+test.each<{
+  readonly expected: string
+  readonly fallback: boolean
+  readonly scoped: boolean
+  readonly scopedResult: string | { readonly documentation: string } | undefined
+  readonly uri: string
+}>([
+  { expected: 'npm version', fallback: false, scoped: true, scopedResult: { documentation: 'npm version' }, uri: 'file:///package.json' },
+  { expected: 'schema', fallback: true, scoped: true, scopedResult: undefined, uri: 'file:///package.json' },
+  { expected: 'schema', fallback: true, scoped: true, scopedResult: 'npm offline', uri: 'file:///package.json' },
+  { expected: 'schema', fallback: true, scoped: false, scopedResult: { documentation: 'npm version' }, uri: 'file:///settings.json' },
+])(
+  'executes file-specific hover before the generic provider when applicable ($uri, $expected)',
+  async ({ expected, fallback, scoped, scopedResult, uri }) => {
+    const languageId = 'json'
+    const generic = createRpc({ documentation: 'schema' })
+    const fileSpecific = typeof scopedResult === 'string' ? createRpc(undefined, new Error(scopedResult)) : createRpc(scopedResult)
+    const extensionsState = createExtensionsState([
+      { hoverProviders: [{ id: 'schema', languageId }], id: 'generic', isolated: true },
+      { hoverProviders: [{ fileNames: ['package.json'], id: 'npm', languageId }], id: 'file-specific', isolated: true },
+    ])
+    IsolatedExtensionHostWorkerState.set('generic', generic.rpc)
+    IsolatedExtensionHostWorkerState.set('file-specific', fileSpecific.rpc)
+    const document = { languageId, uri }
+    await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, document, 10)).resolves.toEqual({ documentation: expected })
+    expect(fileSpecific.invocations).toHaveLength(Number(scoped))
+    expect(generic.invocations).toHaveLength(Number(fallback))
+  },
+)

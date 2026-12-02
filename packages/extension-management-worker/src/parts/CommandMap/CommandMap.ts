@@ -14,6 +14,7 @@ import { disposeExtensionApplication } from '../DisposeExtensionApplication/Disp
 import { enableExtension2 } from '../EnableExtension2/EnableExtension2.ts'
 import { enableExtension } from '../EnableExtension/EnableExtension.ts'
 import { enableWorkspaceExtension } from '../EnableWorkspaceExtension/EnableWorkspaceExtension.ts'
+import { executeCodeLensProviders, resolveCodeLens } from '../ExecuteCodeLensProvider/ExecuteCodeLensProvider.ts'
 import { executeCommand, executeExtensionCommand } from '../ExecuteCommand/ExecuteCommand.ts'
 import { executeCompletionProvider, executeResolveCompletionItemProvider } from '../ExecuteCompletionProvider/ExecuteCompletionProvider.ts'
 import { executeDiagnosticProvider, streamDiagnosticProvider } from '../ExecuteDiagnosticProvider/ExecuteDiagnosticProvider.ts'
@@ -230,6 +231,7 @@ export const commandMap: Record<string, ScopedCommand> = {
   'Extensions.enable2': enableExtension2,
   'Extensions.enableWorkspace': enableWorkspaceExtension,
   'Extensions.executeCodeActionProviders': wrapCommand(executeCodeActionProviders),
+  'Extensions.executeCodeLensProviders': wrapCommand(executeCodeLensProviders),
   'Extensions.executeCommand': wrapCommand(executeCommand),
   'Extensions.executeCompletionProvider': wrapCommand(executeCompletionProvider),
   'Extensions.executeDiagnosticProvider': wrapCommand(executeDiagnosticProvider),
@@ -300,6 +302,7 @@ export const commandMap: Record<string, ScopedCommand> = {
   'Extensions.reloadApplicationExtension': reloadApplicationExtension,
   'Extensions.renderViewInstance': ExtensionView.renderViewInstance,
   'Extensions.requestViewRerender': ExtensionView.requestViewRerender,
+  'Extensions.resolveCodeLens': wrapCommand(resolveCodeLens),
   'Extensions.saveViewInstanceState': ExtensionView.saveViewInstanceState,
   'Extensions.sendMessagePortToElectron': sendMessagePortToElectron,
   'Extensions.sendMessagePortToFileSystemWorker': sendMessagePortToFileSystemWorker,

@@ -81,6 +81,10 @@ export const connectTerminal = async (workspaceUri: string, port: MessagePort): 
   await connect(workspaceUri, 'terminal-process', port)
 }
 
+export const connectFileWatcher = async (workspaceUri: string, port: MessagePort): Promise<void> => {
+  await connect(workspaceUri, 'file-watcher', port)
+}
+
 export const request = async (workspaceUri: string, type: string, ...args: readonly unknown[]): Promise<unknown> => {
   if (!isRemoteUri(workspaceUri) || !['text-search', 'file-search', 'terminal-options', 'git-remote'].includes(type)) {
     throw new Error('Unsupported workspace request')

@@ -40,7 +40,10 @@ export const create = async (
         !Array.isArray(options.childNames) ||
         options.childNames.some((name) => typeof name !== 'string' || !name || /[\\/]/.test(name)))) ||
     (options.recursive !== undefined && typeof options.recursive !== 'boolean') ||
-    options.roots.some((uri) => typeof uri !== 'string' || !uri.startsWith('file://')) ||
+    !(
+      options.roots.every((uri) => typeof uri === 'string' && uri.startsWith('file://')) ||
+      options.roots.every((uri) => typeof uri === 'string' && uri.startsWith('remote-ssh://'))
+    ) ||
     (options.exclude !== undefined && (!Array.isArray(options.exclude) || options.exclude.some((name) => typeof name !== 'string')))
   ) {
     throw new Error('File watchers require disk roots and a valid registration id')

@@ -211,6 +211,7 @@ export const commandMap: Record<string, ScopedCommand> = {
   'Extensions.addWebExtension': addWebExtension,
   'Extensions.clearNotifications': clearNotifications,
   'Extensions.clearOutputChannel': wrapCommand(clearOutputChannel),
+  'Extensions.connectWorkspaceFileWatcher': WorkspaceTransport.connectFileWatcher,
   'Extensions.connectWorkspaceTerminal': WorkspaceTransport.connectTerminal,
   'Extensions.createApplication': ExtensionsState.createApplication,
   'Extensions.createViewInstance': ExtensionView.createViewInstance,

@@ -43,6 +43,13 @@ test('watch requests bind ownership and include dependency folders by default', 
   expect(close).toHaveBeenCalledWith(id)
 })
 
+test('forwards SSH roots without rewriting them as local disk paths', async () => {
+  const roots = ['remote-ssh://user@host/workspace']
+  await Watcher.create('one', 1, { roots })
+  expect(watch).toHaveBeenCalledWith(expect.any(String), { exclude: [], roots })
+  await expect(Watcher.create('one', 2, { roots: [...roots, 'file:///workspace'] })).rejects.toThrow('disk roots')
+})
+
 test('shutdown during registration cancels setup and drops late events', async () => {
   const { promise, resolve } = Promise.withResolvers<void>()
   watch.mockImplementationOnce(async () => promise)

@@ -121,17 +121,22 @@ const applyDirective = (
   }
 }
 
-export const getContentSecurityPolicy = (directives: readonly string[] | undefined, absolutePath: string, rpcInfos?: readonly unknown[]): string => {
+export const getContentSecurityPolicy = (
+  directives: readonly string[] | undefined,
+  absolutePath: string,
+  rpcInfos?: readonly unknown[],
+  restrictWorkerNetwork = false,
+): string => {
   const { assetSource, capabilitySource, nodeProcessSource, origin } = getWorkerUrls(absolutePath)
   const scriptSources = new Set([`'self'`])
   const connectSources = new Set<string>()
-  if (capabilitySource) {
+  if (!restrictWorkerNetwork && capabilitySource) {
     connectSources.add(capabilitySource)
   }
-  if (assetSource) {
+  if (!restrictWorkerNetwork && assetSource) {
     connectSources.add(assetSource)
   }
-  if (nodeProcessSource && hasNodeProcess(rpcInfos)) {
+  if (!restrictWorkerNetwork && nodeProcessSource && hasNodeProcess(rpcInfos)) {
     connectSources.add(nodeProcessSource)
   }
 

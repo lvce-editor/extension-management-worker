@@ -14,6 +14,7 @@ export const languageProviderManifestFields = [
   'languageServers',
   'optionalLanguageServers',
   'path',
+  'restrictWorkerNetwork',
   'rpc',
   'uri',
   'workerName',

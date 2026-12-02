@@ -555,3 +555,42 @@ test('an active optional server overrides static definition activation without c
     shared[Symbol.dispose]()
   }
 })
+
+test('routes file references to the explicit provider without invoking a symbol language server', async () => {
+  const invocations: unknown[] = []
+  const rpc: Rpc = {
+    dispose: async () => {},
+    invoke: async (method: string, ...args: readonly unknown[]) => {
+      invocations.push([method, ...args])
+      return [{ uri: '/consumer.ts' }]
+    },
+    invokeAndTransfer: async () => {},
+    send() {},
+  }
+  const symbolOnly = {
+    activation: ['onReferences:typescript'],
+    id: 'symbol-only',
+    isolated: true,
+    optionalLanguageServers: [{ id: 'symbol-server', languageId: 'typescript' }],
+  }
+  const fileProvider = {
+    activation: ['onFileReferences:typescript'],
+    id: 'file-provider',
+    isolated: true,
+  }
+  IsolatedExtensionHostWorkerState.set('file-provider', rpc)
+  const document = { languageId: 'typescript', text: '', uri: '/target.ts' }
+
+  await expect(
+    ExecuteLanguageProvider.executeLanguageProvider(
+      createExtensionsState([symbolOnly, fileProvider]),
+      'file reference',
+      'provideFileReferences',
+      document,
+    ),
+  ).resolves.toEqual({ found: true, result: [{ uri: '/consumer.ts' }] })
+  expect(invocations).toEqual([['ExtensionApi.executeLanguageProvider', 'file reference', 'provideFileReferences', document]])
+  await expect(
+    ExecuteLanguageProvider.executeLanguageProvider(createExtensionsState([symbolOnly]), 'file reference', 'provideFileReferences', document),
+  ).resolves.toEqual({ found: false })
+})

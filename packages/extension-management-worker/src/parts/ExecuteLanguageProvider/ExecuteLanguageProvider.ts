@@ -45,6 +45,7 @@ const activationEventByKind: Readonly<Record<string, string>> = {
   'closing tag': 'onClosingTag',
   definition: 'onDefinition',
   'document symbol': 'onDocumentSymbol',
+  'file reference': 'onFileReferences',
   implementation: 'onImplementation',
   reference: 'onReferences',
   rename: 'onRename',
@@ -63,6 +64,9 @@ const contributesLanguageServer = (extension: ExtensionManifest, languageId: str
 }
 
 const contributesLanguageProvider = (extension: ExtensionManifest, kind: string, languageId: string): boolean => {
+  if (kind === 'file reference') {
+    return contributesExplicitLanguageProvider(extension, kind, languageId)
+  }
   if (contributesOptionalLanguageServer(extension, languageId)) {
     return true
   }
@@ -168,6 +172,9 @@ const executeExtensionLanguageProvider = async (
   textDocument: TextDocument,
   args: readonly unknown[],
 ): Promise<unknown> => {
+  if (kind === 'file reference') {
+    return executeRpcLanguageProvider(rpc, kind, methodName, textDocument, args)
+  }
   const optional = await executeOptionalLanguageServer(rpc, extension, kind, methodName, textDocument, args)
   if (optional.handled) {
     return optional.result

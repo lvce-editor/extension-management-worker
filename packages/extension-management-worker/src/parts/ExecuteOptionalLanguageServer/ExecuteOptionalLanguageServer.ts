@@ -92,7 +92,7 @@ const convertRename = async (result: WorkspaceEdit | null, textDocument: TextDoc
   const edits = await Promise.all(
     changes.map(async (change) => {
       const { uri } = change.textDocument
-      const text = uri === textDocument.uri ? textDocument.text || '' : await RendererWorker.invoke('FileSystem.readFile', uri)
+      const text = uri === textDocument.uri ? textDocument.text || '' : await RendererWorker.readFile(uri)
       return {
         edits: change.edits.map((edit) => {
           const offset = offsetAt(text, edit.range.start)

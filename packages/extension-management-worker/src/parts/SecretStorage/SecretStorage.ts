@@ -27,7 +27,7 @@ export const getSecret = async (extensionId: string, key: string): Promise<strin
   Assert.string(extensionId)
   Assert.string(key)
   if (isElectron()) {
-    return MainProcess.invoke('SecretStorage.get', extensionId, key)
+    return MainProcess.getSecret(extensionId, key)
   }
   const item = await CacheWorker.getCacheStorageItem(getRequestUrl(extensionId, key), cacheName)
   if (!item) {

@@ -83,7 +83,7 @@ const hashWorkspaceUri = async (workspaceUri: string): Promise<string> => {
 const getWorkspaceUri = async (): Promise<string> => {
   let workspacePath: unknown
   try {
-    workspacePath = await RendererWorker.invoke('Workspace.getPath')
+    workspacePath = await RendererWorker.getWorkspacePath()
   } catch {
     return ''
   }

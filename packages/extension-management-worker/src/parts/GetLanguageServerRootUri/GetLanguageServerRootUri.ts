@@ -6,7 +6,7 @@ export const getLanguageServerRootUri = async (): Promise<string | undefined> =>
     workspaceUri = await RendererWorker.invoke('Workspace.getUri')
   } catch {
     try {
-      workspaceUri = await RendererWorker.invoke('Workspace.getPath')
+      workspaceUri = await RendererWorker.getWorkspacePath()
     } catch {
       return undefined
     }

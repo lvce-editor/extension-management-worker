@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "project": ["*.js"]
+      "entry": ["*.js", "packages/e2e-integration/src/**/*.ts"],
+      "project": ["*.js", "packages/e2e-integration/src/**/*.ts"]
     },
     "packages/build": {
       "entry": ["src/build.js", "src/build-static.ts", "src/dev.js"],

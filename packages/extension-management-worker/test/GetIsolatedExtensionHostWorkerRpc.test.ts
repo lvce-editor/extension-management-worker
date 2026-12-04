@@ -14,7 +14,7 @@ afterEach(() => {
   if (originalLocation) {
     Object.defineProperty(globalThis, 'location', originalLocation)
   } else {
-    delete (globalThis as any).location
+    delete (globalThis as Record<string, unknown>).location
   }
 })
 
@@ -81,7 +81,7 @@ test('getAbsolutePath supports builtin and web manifests with omitted entrypoint
 })
 
 test('getAbsolutePath uses localhost when location and manifest paths are absent', () => {
-  delete (globalThis as any).location
+  delete (globalThis as Record<string, unknown>).location
 
   expect(GetIsolatedExtensionHostWorkerRpc.getAbsolutePath({}, '', PlatformType.Remote)).toBe('http://localhost/remote//')
 })

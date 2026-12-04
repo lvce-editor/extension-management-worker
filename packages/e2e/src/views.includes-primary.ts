@@ -5,8 +5,7 @@ export const name = 'views.includes-primary'
 export const test: Test = async ({ Command, Extension }) => {
   const extensionUri = import.meta.resolve('../fixtures/extension-contributions')
   await Extension.addWebExtension(extensionUri)
-  const extension = await Command.execute('ExtensionManagement.getExtension', 'test.extension-contributions')
-  const { views } = extension
+  const { views } = await Command.execute('ExtensionManagement.getExtension', 'test.extension-contributions')
   if (!Array.isArray(views)) {
     throw new TypeError(`Expected views to be an array, got ${JSON.stringify(views)}`)
   }

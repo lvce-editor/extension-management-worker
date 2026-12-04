@@ -17,12 +17,13 @@ export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
       rustSource = content
     }
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const expectedCompletion = 'native_language_server_completion'
   const completionPrefix = expectedCompletion.slice(0, -5)
   const offset = rustSource.lastIndexOf(completionPrefix) + completionPrefix.length
   let lastCompletionItems: readonly { readonly label?: string }[]
   let deadline: number | undefined
+  // eslint-disable-next-line e2e/no-manual-retry -- Language-server indexing continues after activation. Poll the provider before opening the editor UI.
   do {
     lastCompletionItems = await Extension.executeCompletionProvider(
       {

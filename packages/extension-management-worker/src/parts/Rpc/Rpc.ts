@@ -1,10 +1,9 @@
-/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 
-export const invoke = (method: string, ...params: any[]): Promise<any> => {
+export const invoke = <T = unknown>(method: string, ...params: readonly unknown[]): Promise<T> => {
   return RendererWorker.invoke(method, ...params)
 }
 
-export const invokeAndTransfer = (method: string, ...params: any[]): Promise<any> => {
+export const invokeAndTransfer = <T = unknown>(method: string, ...params: readonly unknown[]): Promise<T> => {
   return RendererWorker.invokeAndTransfer(method, ...params)
 }

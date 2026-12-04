@@ -8,7 +8,7 @@ import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
 export const writeClipboardText = async (
   extensionId: string,
   text: unknown,
-  invoke: (method: string, ...args: readonly any[]) => any,
+  invoke: (method: string, ...args: readonly unknown[]) => unknown,
   application?: ExtensionsState,
   isDisposed: () => boolean = () => false,
 ): Promise<unknown> => {

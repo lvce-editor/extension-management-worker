@@ -12,7 +12,7 @@ Object.assign(commandMapRef, { 'Extensions.createWebViewWorkerRpc2': createWebVi
 const createHost = async () => {
   const rpc = {
     dispose: async () => {},
-    ipc: { execute: undefined as any },
+    ipc: { execute: (_method: string, ..._params: readonly unknown[]): unknown => undefined },
   }
   const managed = await createIsolatedExtensionHostWorker(
     'builtin.git',
@@ -63,10 +63,12 @@ test('a child launch completing after disposal cannot retire replacement workers
     },
     async 'LaunchIsolatedExtensionHostWorker.launchIsolatedExtensionHostWorker'(_port: unknown, id: string): Promise<void> {
       live.add(id)
-      if (!delayedOnce) {
-        delayedOnce = true
-        await delayed.promise
+      if (delayedOnce) {
+        return
       }
+
+      delayedOnce = true
+      await delayed.promise
     },
   })
   const old = await createHost()

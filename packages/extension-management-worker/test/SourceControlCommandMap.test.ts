@@ -67,7 +67,8 @@ test.each([
   ['ExtensionHostSourceControl.getFileDecorations', 'executeSourceControlGetFileDecorations', [['/workspace/file.txt']]],
   ['ExtensionHostSourceControl.getGroups', 'executeSourceControlGetGroups', ['/workspace']],
 ])('routes %s to the isolated source control provider', async (command: string, methodName: string, args: readonly unknown[]) => {
-  await expect(commandMap[command]('git', ...args)).resolves.toBe(`ExtensionApi.${methodName}`)
+  const invoke = commandMap[command as keyof typeof commandMap] as (...params: readonly unknown[]) => unknown
+  await expect(invoke('git', ...args)).resolves.toBe(`ExtensionApi.${methodName}`)
   expect(invocations).toEqual([[`ExtensionApi.${methodName}`, 'git', ...args]])
 })
 
@@ -76,5 +77,5 @@ test('throws when the requested provider is not registered', async () => {
 })
 
 test('keeps missing source control icon definitions optional', async () => {
-  await expect(commandMap['ExtensionHostSourceControl.getIconDefinitions']('git')).resolves.toEqual([])
+  await expect(commandMap['ExtensionHostSourceControl.getIconDefinitions']()).resolves.toEqual([])
 })

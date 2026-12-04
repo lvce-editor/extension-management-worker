@@ -45,40 +45,28 @@ test('rejects legacy node declarations', async () => {
   await expect(createNodeRpcConnection('builtin.git', 'git-client')).rejects.toThrow('is not a node process')
 })
 
-test('rejects a node process when the remote renderer command is missing', async () => {
+test.each([
+  {
+    expected: 'requires direct renderer support',
+    message: 'Command not found ExtensionNodeRpc.createConnection',
+    name: 'the remote renderer command is missing',
+  },
+  {
+    expected: 'requires direct renderer support',
+    message: 'module ExtensionNodeRpc not found',
+    name: 'an older remote renderer has no node rpc module',
+  },
+  { expected: 'Capability issuer rejected', message: 'Capability issuer rejected', name: 'the capability issuer rejects the request' },
+] as const)('rejects a node process when $name', async ({ expected, message }) => {
   declareRpc()
   ExtensionsState.setPlatform(PlatformType.Remote)
   using _mockRpc = RendererWorker.registerMockRpc({
     'ExtensionNodeRpc.createConnection'(): never {
-      throw new Error('Command not found ExtensionNodeRpc.createConnection')
+      throw new Error(message)
     },
   })
 
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).rejects.toThrow('requires direct renderer support')
-})
-
-test('rejects a node process when an older remote renderer has no node rpc module', async () => {
-  declareRpc()
-  ExtensionsState.setPlatform(PlatformType.Remote)
-  using _mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionNodeRpc.createConnection'(): never {
-      throw new Error('module ExtensionNodeRpc not found')
-    },
-  })
-
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).rejects.toThrow('requires direct renderer support')
-})
-
-test('does not downgrade other capability errors', async () => {
-  declareRpc()
-  ExtensionsState.setPlatform(PlatformType.Remote)
-  using _mockRpc = RendererWorker.registerMockRpc({
-    'ExtensionNodeRpc.createConnection'(): never {
-      throw new Error('Capability issuer rejected')
-    },
-  })
-
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).rejects.toThrow('Capability issuer rejected')
+  await expect(createNodeRpcConnection('builtin.git', 'git-client')).rejects.toThrow(expected)
 })
 
 test('uses direct message ports only when the Electron renderer supports them', async () => {

@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
+    "noFallthroughCasesInSwitch": true,
+    "libReplacement": false,
     "target": "esnext",
-    "lib": ["esnext", "WebWorker"],
+    "lib": ["esnext", "webworker"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "skipLibCheck": false,

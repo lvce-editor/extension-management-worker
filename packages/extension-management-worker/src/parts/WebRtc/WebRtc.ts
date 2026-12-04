@@ -30,7 +30,7 @@ export interface MicLevelsResult {
   readonly remoteAnalyzerData: Uint8Array
 }
 
-interface ReadMicLevelOptions {
+export interface ReadMicLevelOptions {
   readonly uid: number
 }
 

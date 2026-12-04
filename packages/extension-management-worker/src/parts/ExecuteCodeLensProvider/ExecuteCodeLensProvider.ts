@@ -23,7 +23,7 @@ interface Manifest {
   readonly uri?: string
 }
 
-interface TextDocument {
+export interface TextDocument {
   readonly languageId: string
   readonly text: string
   readonly uri: string
@@ -35,7 +35,7 @@ interface CodeLens {
   readonly rowIndex: number
 }
 
-interface ProvidedCodeLenses {
+export interface ProvidedCodeLenses {
   readonly extensionId: string
   readonly lenses: readonly CodeLens[]
   readonly providerId: string

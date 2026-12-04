@@ -5,7 +5,7 @@ export const name = 'language-server.html-native-completion'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/vscode-native-language-servers/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/index.html`)
   await Editor.setCursor(0, 3)
 

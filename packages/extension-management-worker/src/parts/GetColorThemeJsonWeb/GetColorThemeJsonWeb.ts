@@ -1,3 +1,4 @@
+import type { ColorThemeJson } from '../CreateColorThemeFromJson/CreateColorThemeFromJson.ts'
 import * as GetColorThemeJsonCached from '../GetColorThemeJsonCached/GetColorThemeJsonCached.ts'
 import * as GetJson from '../GetJson/GetJson.ts'
 
@@ -10,18 +11,18 @@ export const getColorThemeJson = (colorThemeId: string, assetDir: string, forceR
   return getJsonCached(url, forceReload)
 }
 
-const getJsonCached = async (url: string, forceReload: boolean): Promise<any> => {
+const getJsonCached = async (url: string, forceReload: boolean): Promise<ColorThemeJson> => {
   try {
     const response = await fetch(url, { method: 'HEAD' })
     if (!response.ok) {
-      return GetJson.getJson(url)
+      return GetJson.getJson<ColorThemeJson>(url)
     }
     const etag = response.headers.get('etag')
     if (!etag) {
-      return GetJson.getJson(url)
+      return GetJson.getJson<ColorThemeJson>(url)
     }
-    return GetColorThemeJsonCached.getColorThemeJsonCached(url, etag, () => GetJson.getJson(url), forceReload)
+    return GetColorThemeJsonCached.getColorThemeJsonCached(url, etag, () => GetJson.getJson<ColorThemeJson>(url), forceReload)
   } catch {
-    return GetJson.getJson(url)
+    return GetJson.getJson<ColorThemeJson>(url)
   }
 }

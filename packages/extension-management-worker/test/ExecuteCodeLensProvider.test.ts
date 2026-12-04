@@ -14,7 +14,6 @@ const state: {
 
 const createRpc = (
   result: unknown,
-  error?: Error,
 ): {
   readonly invocations: readonly unknown[]
   readonly rpc: Rpc
@@ -24,9 +23,6 @@ const createRpc = (
     dispose: async () => {},
     invoke: async (method: string, ...params: readonly unknown[]): Promise<unknown> => {
       invocations.push([method, ...params])
-      if (error) {
-        throw error
-      }
       return result
     },
     invokeAndTransfer: async (): Promise<void> => {},
@@ -38,7 +34,7 @@ const createRpc = (
   }
 }
 
-const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState => {
+const createExtensionsState = (webExtensions: ExtensionsState['webExtensions']): ExtensionsState => {
   return {
     activatedExtensions: Object.create(null),
     cachedActivationEvents: Object.create(null),

@@ -113,9 +113,9 @@ const convertSymbolInformation = (symbol: SymbolInformation, textDocument: TextD
   const range = symbol.location?.range
   const uri = symbol.location?.uri
   if (
+    typeof uri !== 'string' ||
     typeof symbol.name !== 'string' ||
     typeof symbol.kind !== 'number' ||
-    typeof uri !== 'string' ||
     typeof textDocument.uri !== 'string' ||
     normalizeUri(uri) !== normalizeUri(textDocument.uri) ||
     !isRange(range)

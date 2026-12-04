@@ -34,7 +34,7 @@ export const createQuickPickCommandResponse = async (
     if (!extension || extension.disabled || !Array.isArray(extension.commands)) {
       return []
     }
-    return extension.commands.filter((command: any) => command && command.internal !== true)
+    return extension.commands.filter((command: { readonly internal?: boolean }) => command && command.internal !== true)
   })
   if (ifNonMatch === undefined) {
     return commands

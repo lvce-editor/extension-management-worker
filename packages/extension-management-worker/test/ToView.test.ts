@@ -23,7 +23,7 @@ test('toView converts manifest view metadata', () => {
         id: 'sample.views.files',
         kind: 'virtualDom',
         preferredLocation: 'preview',
-        selector: ['.txt', 1 as any],
+        selector: ['.txt', 1 as unknown as string],
         showSideBarHeader: false,
         title: 'Manifest title',
         type: 'preview',

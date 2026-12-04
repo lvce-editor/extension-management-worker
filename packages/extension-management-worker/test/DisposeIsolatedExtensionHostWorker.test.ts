@@ -13,8 +13,8 @@ beforeEach(() => {
 
 test('disposeIsolatedExtensionHostWorker disposes and removes the worker', async () => {
   const dispose = jest.fn(async () => {})
-  const invoke = jest.fn<(...args: readonly any[]) => Promise<any>>(async () => {})
-  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose } as any)
+  const invoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>(async () => {})
+  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
   await expect(disposeIsolatedExtensionHostWorker('sample.extension', invoke)).resolves.toBe(true)
 
@@ -25,7 +25,9 @@ test('disposeIsolatedExtensionHostWorker disposes and removes the worker', async
 
 test('disposeIsolatedExtensionHostWorker clears runtime activation state', async () => {
   const activation = Promise.resolve()
-  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as any)
+  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as unknown as Parameters<
+    typeof IsolatedExtensionHostWorkerState.set
+  >[1])
   ExtensionsState.update({
     activatedExtensions: { 'sample.extension': activation, 'sample.other': activation },
     cachedActivationEvents: { 'sample.extension': activation, 'sample.other': activation },
@@ -75,7 +77,7 @@ test('disposeIsolatedExtensionHostWorker removes state when disposal rejects', a
     async dispose() {
       throw new Error('Failed to dispose worker')
     },
-  } as any)
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
   await expect(disposeIsolatedExtensionHostWorker('sample.extension')).resolves.toBe(true)
   expect(IsolatedExtensionHostWorkerState.get('sample.extension')).toBeUndefined()
@@ -83,10 +85,10 @@ test('disposeIsolatedExtensionHostWorker removes state when disposal rejects', a
 
 test('disposeIsolatedExtensionHostWorker still closes the rpc when renderer disposal rejects', async () => {
   const dispose = jest.fn(async () => {})
-  const invoke = jest.fn<(...args: readonly any[]) => Promise<any>>(async () => {
+  const invoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>(async () => {
     throw new Error('Renderer does not support worker disposal')
   })
-  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose } as any)
+  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
   await expect(disposeIsolatedExtensionHostWorker('sample.extension', invoke)).resolves.toBe(true)
 
@@ -94,9 +96,9 @@ test('disposeIsolatedExtensionHostWorker still closes the rpc when renderer disp
 })
 
 test('retired runtime views cannot send save or disposal requests to the terminated worker', async () => {
-  const invoke = jest.fn<(...args: readonly any[]) => Promise<any>>(async () => {})
-  const rpc = { dispose: async () => {}, invoke: jest.fn(async () => {}) } as any
-  const otherRpc = { dispose: async () => {}, invoke: jest.fn(async () => {}) } as any
+  const invoke = jest.fn<(...args: readonly unknown[]) => Promise<unknown>>(async () => {})
+  const rpc = { dispose: async () => {}, invoke: jest.fn(async () => {}) } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1]
+  const otherRpc = { dispose: async () => {}, invoke: jest.fn(async () => {}) } as unknown as typeof rpc
   IsolatedExtensionHostWorkerState.set('sample.extension', rpc)
   ExtensionViewInstanceState.set(1, { extensionId: 'sample.extension', rpc, status: 'ready', viewId: 'sample.view' })
   ExtensionViewInstanceState.set(2, { extensionId: 'sample.other', rpc: otherRpc, status: 'ready', viewId: 'other.view' })

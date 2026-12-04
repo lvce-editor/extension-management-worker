@@ -12,7 +12,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const relativePath = 'src/completion.zig'
   const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
   await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/${relativePath}`)
   await Editor.setCursor(3, 11)
 

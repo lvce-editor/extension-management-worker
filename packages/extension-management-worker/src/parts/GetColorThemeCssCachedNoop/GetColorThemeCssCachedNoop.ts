@@ -1,8 +1,8 @@
-const get = (colorThemeId: any) => {
+const get = (colorThemeId: string) => {
   return ''
 }
 
-const set = (colorThemeId: any, data: any) => {
+const set = (colorThemeId: string, data: string) => {
   //  noop
 }
 

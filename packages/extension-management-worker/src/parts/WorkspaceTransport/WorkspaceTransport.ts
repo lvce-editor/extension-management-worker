@@ -9,7 +9,7 @@ interface TransportExtension extends ExtensionManifest {
   readonly disabled?: boolean
   readonly isolated?: boolean
   readonly workspaceTransport?: {
-    readonly command: string
+    readonly command?: string
     readonly scheme: string
     readonly requestCommand?: string
   }

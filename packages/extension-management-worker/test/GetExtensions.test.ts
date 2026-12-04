@@ -10,7 +10,7 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
 })
 
@@ -50,8 +50,8 @@ test('projects resolved enablement state and dynamic extension metadata', async 
 
 test('rejects invalid field selectors', async () => {
   const query = commandMap['Extensions.getAllExtensions']
-  await expect(query('/assets', PlatformType.Test, 'id' as any)).rejects.toThrow()
-  await expect(query('/assets', PlatformType.Test, [1] as any)).rejects.toThrow()
+  await expect(query('/assets', PlatformType.Test, 'id' as unknown as readonly string[])).rejects.toThrow()
+  await expect(query('/assets', PlatformType.Test, [1] as unknown as readonly string[])).rejects.toThrow()
 })
 
 test('reuses the static manifest while refreshing dynamic extension metadata', async () => {

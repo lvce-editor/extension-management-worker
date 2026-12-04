@@ -1,10 +1,12 @@
+import type { Rpc } from '@lvce-editor/rpc'
 import { expect, jest, test } from '@jest/globals'
 import { restartLinkedExtension } from '../src/parts/RestartLinkedExtension/RestartLinkedExtension.ts'
 
 test('restartLinkedExtension - saves view state, restarts the runtime, restores the view, and rerenders it', async () => {
   const rpc = {
-    invoke: jest.fn(async () => ({ selected: 2 })),
-  } as any
+    invoke: jest.fn(async (_method: string, _uid: number) => ({ selected: 2 })),
+  }
+  const mockRpc = rpc as unknown as Rpc
   const dependencies = {
     activateByEvent: jest.fn(async (_event: string, _assetDir: string, _platform: number) => ({ error: undefined, hasActivatedExtensions: true })),
     createViewInstance: jest.fn(async (_viewId: string, _uid: number, _context: unknown, _assetDir: string, _platform: number) => ({
@@ -12,13 +14,13 @@ test('restartLinkedExtension - saves view state, restarts the runtime, restores 
       result: [],
     })),
     disposeExtensionRuntime: jest.fn(async (_extensionId: string) => true),
-    getRpc: jest.fn((_extensionId: string) => rpc),
-    getRuntimeStatus: jest.fn((_extensionId: string) => ({ activationEvent: 'onView:sample.view' }) as any),
+    getRpc: jest.fn((_extensionId: string) => mockRpc),
+    getRuntimeStatus: jest.fn((_extensionId: string) => ({ activationEvent: 'onView:sample.view' })),
     getViewEntries: jest.fn(() => [
       {
         instance: {
           context: { uri: 'file:///sample.txt' },
-          rpc,
+          rpc: mockRpc,
           status: 'ready' as const,
           viewId: 'sample.view',
         },
@@ -29,7 +31,9 @@ test('restartLinkedExtension - saves view state, restarts the runtime, restores 
     requestViewRerender: jest.fn(async (_uid: number) => {}),
   }
 
-  await expect(restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies)).resolves.toBe(true)
+  await expect(
+    restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies as unknown as Parameters<typeof restartLinkedExtension>[3]),
+  ).resolves.toBe(true)
 
   expect(rpc.invoke).toHaveBeenCalledWith('ExtensionApi.saveViewInstanceState', 7)
   expect(dependencies.removeViewInstance).toHaveBeenCalledWith(7)
@@ -51,7 +55,9 @@ test('restartLinkedExtension - leaves an extension that is not running alone', a
     requestViewRerender: jest.fn(),
   }
 
-  await expect(restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies as any)).resolves.toBe(false)
+  await expect(
+    restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies as unknown as Parameters<typeof restartLinkedExtension>[3]),
+  ).resolves.toBe(false)
 
   expect(dependencies.disposeExtensionRuntime).not.toHaveBeenCalled()
 })
@@ -61,7 +67,7 @@ test('restartLinkedExtension - continues without saved state when saving fails',
     invoke: jest.fn(async () => {
       throw new Error('save failed')
     }),
-  } as any
+  } as unknown as Rpc
   const dependencies = {
     activateByEvent: jest.fn(),
     createViewInstance: jest.fn(async (_viewId: string, _uid: number, _context: unknown, _assetDir: string, _platform: number) => ({
@@ -74,7 +80,7 @@ test('restartLinkedExtension - continues without saved state when saving fails',
     getViewEntries: jest.fn(() => [
       {
         instance: {
-          rpc,
+          rpc: rpc,
           status: 'ready' as const,
           viewId: 'sample.view',
         },
@@ -85,7 +91,9 @@ test('restartLinkedExtension - continues without saved state when saving fails',
     requestViewRerender: jest.fn(),
   }
 
-  await expect(restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies as any)).resolves.toBe(true)
+  await expect(
+    restartLinkedExtension({ id: 'sample.extension' }, '/assets', 2, dependencies as unknown as Parameters<typeof restartLinkedExtension>[3]),
+  ).resolves.toBe(true)
 
   expect(dependencies.activateByEvent).not.toHaveBeenCalled()
   expect(dependencies.createViewInstance).toHaveBeenCalledWith('sample.view', 8, { state: undefined }, '/assets', 2)

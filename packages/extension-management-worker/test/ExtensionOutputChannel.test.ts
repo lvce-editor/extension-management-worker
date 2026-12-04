@@ -13,7 +13,7 @@ const state: {
   rendererWorker: undefined,
 }
 
-const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState => {
+const createExtensionsState = (webExtensions: ExtensionsState['webExtensions']): ExtensionsState => {
   return {
     activatedExtensions: Object.create(null),
     cachedActivationEvents: Object.create(null),
@@ -26,14 +26,14 @@ const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState =
 }
 
 const createRpc = (
-  commandMap: Readonly<Record<string, (...args: readonly any[]) => any>>,
+  commandMap: Readonly<Record<string, (...args: readonly unknown[]) => unknown>>,
 ): { readonly invocations: unknown[]; readonly rpc: Rpc } => {
   const invocations: unknown[] = []
   return {
     invocations,
     rpc: {
       dispose: async () => {},
-      invoke: async (method: string, ...params: readonly unknown[]): Promise<any> => {
+      invoke: async (method: string, ...params: readonly unknown[]): Promise<unknown> => {
         invocations.push([method, ...params])
         return commandMap[method](...params)
       },

@@ -13,7 +13,7 @@ export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
     const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
     await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
 
   const diagnosticDocument = {
     languageId: 'elm-native-diagnostic-driver',

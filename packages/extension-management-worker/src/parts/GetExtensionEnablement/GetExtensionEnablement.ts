@@ -11,14 +11,16 @@ export interface ExtensionEnablement {
   readonly enabledIds: readonly string[]
 }
 
-const getStringArray = (value: any): readonly string[] => {
+const getStringArray = (value: unknown): readonly string[] => {
   if (!Array.isArray(value)) {
     return []
   }
   return value.filter((id): id is string => typeof id === 'string')
 }
 
-const getExtensionEnablementFromData = (data: any): ExtensionEnablement => {
+const getExtensionEnablementFromData = (
+  data: { readonly disabledExtensions?: unknown; readonly enabledExtensions?: unknown } | undefined,
+): ExtensionEnablement => {
   return {
     disabledIds: getStringArray(data?.disabledExtensions),
     enabledIds: getStringArray(data?.enabledExtensions),
@@ -27,7 +29,9 @@ const getExtensionEnablementFromData = (data: any): ExtensionEnablement => {
 
 const getWebExtensionEnablement = async (): Promise<ExtensionEnablement> => {
   try {
-    const cached = await CacheStorage.getJson(DisabledExtensionsCacheKey.disabledExtensionsCacheKey)
+    const cached = await CacheStorage.getJson<Parameters<typeof getExtensionEnablementFromData>[0]>(
+      DisabledExtensionsCacheKey.disabledExtensionsCacheKey,
+    )
     return getExtensionEnablementFromData(cached)
   } catch {
     return getExtensionEnablementFromData(undefined)

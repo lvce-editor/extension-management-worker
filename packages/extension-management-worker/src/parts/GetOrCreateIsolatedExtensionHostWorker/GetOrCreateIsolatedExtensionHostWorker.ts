@@ -32,7 +32,7 @@ type CreateRpc = (options: {
   readonly send: (port: MessagePort) => Promise<void>
 }) => Promise<RpcWithIpc>
 
-type InvokeAndTransfer = typeof RendererWorker.invokeAndTransfer
+type InvokeAndTransfer = (method: string, port: MessagePort, ...params: readonly unknown[]) => Promise<void>
 
 type CreateWorker = (
   extensionId: string,
@@ -77,16 +77,21 @@ export const createIsolatedExtensionHostWorker = async (
   const invokeCommand =
     application === undefined
       ? undefined
-      : (method: string, ...args: readonly any[]) => {
+      : (method: string, ...args: readonly unknown[]) => {
           ExtensionsState.assertCurrentApplication(application)
           if (method === 'Extensions.getCacheFileHandle') {
-            return getCacheFileHandle(extensionId, args[0])
+            return getCacheFileHandle(extensionId, args[0] as string)
           }
           if (method === 'Extensions.createFileSystemWatcher') {
-            return ExtensionFileWatcher.create(extensionId, args[0], args[1], application)
+            return ExtensionFileWatcher.create(
+              extensionId,
+              args[0] as number,
+              args[1] as Parameters<typeof ExtensionFileWatcher.create>[2],
+              application,
+            )
           }
           if (method === 'Extensions.disposeFileSystemWatcher') {
-            return ExtensionFileWatcher.dispose(extensionId, args[0], application)
+            return ExtensionFileWatcher.dispose(extensionId, args[0] as number, application)
           }
           if (method === 'Extensions.registerFileChangeHandler') {
             return FileChangeHandlerRegistry.register(extensionId, application.applicationId)
@@ -95,16 +100,16 @@ export const createIsolatedExtensionHostWorker = async (
             return FileChangeHandlerRegistry.unregister(extensionId, application.applicationId)
           }
           if (method === 'Extensions.sendMessagePortToFileSystemWorker') {
-            return ExtensionApplicationServices.createFileSystemPort(application, args[0], extensionId)
+            return ExtensionApplicationServices.createFileSystemPort(application, args[0] as MessagePort, extensionId)
           }
           if (method === 'Extensions.sendMessagePortToCacheWorker') {
-            return sendMessagePortToCacheWorker(extensionId, args[0])
+            return sendMessagePortToCacheWorker(extensionId, args[0] as MessagePort)
           }
           if (method === 'Extensions.createWebViewWorkerRpc' || method === 'Extensions.createWebViewWorkerRpc2') {
             return ExtensionApplicationServices.createWorker(
               application,
-              args[0],
-              args[1],
+              args[0] as Parameters<typeof ExtensionApplicationServices.createWorker>[1],
+              args[1] as MessagePort,
               method === 'Extensions.createWebViewWorkerRpc',
               extensionId,
             )
@@ -113,12 +118,13 @@ export const createIsolatedExtensionHostWorker = async (
           if (!invokeApplication) {
             throw new Error('Application extension command routing is not initialized')
           }
-          return invokeApplication(application.applicationId, method, ...args)
+          return invokeApplication(...([application.applicationId, method, ...args] as never[]))
         }
   const workerScope = application === undefined ? createExtensionWorkerScope(runtimeId) : undefined
   let disposed = false
   const execute =
-    invokeCommand || ((method: string, ...args: readonly any[]) => (CommandMapRef.commandMapRef as ExtensionCommandMap)[method](...args))
+    invokeCommand ||
+    ((method: string, ...args: readonly unknown[]) => (CommandMapRef.commandMapRef as ExtensionCommandMap)[method](...(args as never[])))
   const commandMap = {
     ...createExtensionCommandMap(
       runtimeId,
@@ -144,7 +150,7 @@ export const createIsolatedExtensionHostWorker = async (
       )
     },
   })
-  bindCommandMap(rpc, commandMap)
+  bindCommandMap(rpc, commandMap as unknown as ExtensionCommandMap)
   const disposeRpc = rpc.dispose.bind(rpc)
   return {
     ...rpc,

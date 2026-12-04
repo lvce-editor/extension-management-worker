@@ -21,7 +21,7 @@ const state: { rendererWorker: DisposableMockRpc | undefined } = {
   rendererWorker: undefined,
 }
 
-const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState => ({
+const createExtensionsState = (webExtensions: ExtensionsState['webExtensions']): ExtensionsState => ({
   activatedExtensions: Object.create(null),
   cachedActivationEvents: Object.create(null),
   cachedExtensions: undefined,

@@ -1,5 +1,5 @@
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import { activateExtension3 } from '../ActivateExtension3/ActivateExtension3.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
@@ -61,7 +61,7 @@ export const waitForExtensionActivations = async (application?: ExtensionsState)
   await Promise.all(Object.values(activatingExtensions))
 }
 
-const matchesEvent = (extension: any, event: string): boolean => {
+const matchesEvent = (extension: DiscoveredExtension, event: string): boolean => {
   return (
     !extension.disabled &&
     IsExtensionIsolated.isExtensionIsolated(extension) &&
@@ -70,17 +70,17 @@ const matchesEvent = (extension: any, event: string): boolean => {
   )
 }
 
-const getExtensionId = (extension: any): string => {
-  return extension.id
+const getExtensionId = (extension: DiscoveredExtension): string => {
+  return extension.id!
 }
 
-const getAbsolutePath = (extension: any, assetDir: string, platform: number): string => {
+const getAbsolutePath = (extension: DiscoveredExtension, assetDir: string, platform: number): string => {
   return getExtensionAbsolutePath(
-    extension.id,
-    extension.isWeb,
-    extension.builtin,
-    extension.path || extension.uri,
-    extension.browser,
+    extension.id!,
+    extension.isWeb!,
+    extension.builtin!,
+    (extension.path || extension.uri)!,
+    extension.browser!,
     globalThis.location.origin,
     platform,
     assetDir,
@@ -88,7 +88,7 @@ const getAbsolutePath = (extension: any, assetDir: string, platform: number): st
 }
 
 const doActivateExtension = async (
-  extension: any,
+  extension: DiscoveredExtension,
   absolutePath: string,
   event: string,
   platform: number,
@@ -109,7 +109,13 @@ const doActivateExtension = async (
   }
 }
 
-const activateExtension = async (extension: any, event: string, assetDir: string, platform: number, activation: ActivationState): Promise<void> => {
+const activateExtension = async (
+  extension: DiscoveredExtension,
+  event: string,
+  assetDir: string,
+  platform: number,
+  activation: ActivationState,
+): Promise<void> => {
   const { activatingExtensions, runningExtensions } = activation
   const extensionId = getExtensionId(extension)
   if (runningExtensions[extensionId]) {

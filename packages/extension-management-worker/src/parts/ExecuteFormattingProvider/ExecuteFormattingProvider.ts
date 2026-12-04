@@ -26,7 +26,7 @@ interface ExtensionManifest {
   readonly uri?: string
 }
 
-interface TextDocument {
+export interface TextDocument {
   readonly languageId: string
 }
 
@@ -77,7 +77,7 @@ const executeExtensionFormattingProvider = async (
 
 export const executeFormattingProvider = async (
   extensionsState: ExtensionsState,
-  textDocument: any,
+  textDocument: TextDocument,
   ...args: readonly unknown[]
 ): Promise<readonly unknown[]> => {
   const { assetDir, platform } = await getRuntimeContext('', extensionsState.platform)

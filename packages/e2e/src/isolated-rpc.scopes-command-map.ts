@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'isolated-rpc.scopes-command-map'
 
+// Requires the full editor runtime to exercise isolated extension RPC registration.
 export const skip = 1
 
 export const test: Test = async ({ Extension }) => {

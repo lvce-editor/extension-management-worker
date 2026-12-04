@@ -10,7 +10,11 @@ const getCacheFn = (config: string) => {
   }
 }
 
-export const getColorThemeCssCached = async (colorThemeId: string, platform: number, getData: any) => {
+export const getColorThemeCssCached = async (
+  colorThemeId: string,
+  platform: number,
+  getData: (colorThemeId: string, platform: number) => Promise<string>,
+) => {
   const config = ''
   const module = getCacheFn(config)
   const cachedData = module.get(colorThemeId)

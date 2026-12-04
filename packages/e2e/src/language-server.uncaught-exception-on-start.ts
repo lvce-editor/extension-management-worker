@@ -5,7 +5,7 @@ export const name = 'language-server.uncaught-exception-on-start'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/failing-native-language-servers/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/uncaught-exception.uncaught-exception`)
   await Editor.setCursor(0, 4)
 

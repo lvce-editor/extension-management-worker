@@ -73,7 +73,7 @@ test('returns an empty array when the web cache has no disabled extension array'
 
 test('returns valid disabled extension ids from the web cache', async () => {
   mockCacheWorker({
-    disabledExtensions: ['sample.disabled', undefined, 1, 'other.disabled'],
+    disabledExtensions: ['sample.disabled', null, 1, 'other.disabled'],
   })
 
   await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toEqual(['sample.disabled', 'other.disabled'])
@@ -106,7 +106,7 @@ test('returns valid disabled extension ids from the desktop disabled extensions 
     },
     'FileSystem.readFile'() {
       return JSON.stringify({
-        disabledExtensions: ['sample.disabled', undefined, 1, 'other.disabled'],
+        disabledExtensions: ['sample.disabled', null, 1, 'other.disabled'],
       })
     },
   })

@@ -5,7 +5,7 @@ export const name = 'language-server.typescript-native-diagnostics-updates-range
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/typescript-native-language-server/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const uri = `${workspaceUri}/src/diagnostic.ts`
   await Extension.executeFormattingProvider({
     languageId: 'typescript-native-diagnostic-driver',

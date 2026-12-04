@@ -32,7 +32,7 @@ const validate = (value: unknown): TerminalExecution => {
 export const runInTerminal = async (
   extensionId: string,
   options: unknown,
-  invoke: (method: string, ...args: readonly any[]) => any,
+  invoke: (method: string, ...args: readonly unknown[]) => unknown,
   application?: ExtensionsState,
   isDisposed: () => boolean = () => false,
 ): Promise<unknown> => {

@@ -7,7 +7,7 @@ const ThemeId = 'test-disabled-extension-theme'
 export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, FileSystem, Locator, QuickPick, Workspace }) => {
   // arrange
   const workspaceUri = await FileSystem.getTmpDir()
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const extensionUri = import.meta.resolve('../fixtures/extension-color-theme-quick-pick')
   await Extension.addWebExtension(extensionUri)
   await ExtensionDetail.open('test.color-theme-quick-pick')

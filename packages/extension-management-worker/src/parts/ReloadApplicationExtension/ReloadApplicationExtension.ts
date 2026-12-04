@@ -1,5 +1,5 @@
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import { resetExtensionActivation, waitForExtensionActivations } from '../ActivateByEvent/ActivateByEvent.ts'
 import * as ExtensionApplicationServices from '../ExtensionApplicationServices/ExtensionApplicationServices.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
@@ -10,7 +10,7 @@ import * as RendererWorker from '../Rpc/Rpc.ts'
 
 const queues = new Map<number, Promise<void>>()
 
-const replace = async (application: ExtensionsState.ExtensionsState, extensionId: string, extension: any): Promise<void> => {
+const replace = async (application: ExtensionsState.ExtensionsState, extensionId: string, extension: DiscoveredExtension): Promise<void> => {
   ExtensionsState.assertCurrentApplication(application)
   if (!extension || typeof extension.id !== 'string' || !extension.id || typeof extension.browser !== 'string' || extension.isolated !== true) {
     throw new Error('Expected an isolated web extension')
@@ -51,7 +51,12 @@ const replace = async (application: ExtensionsState.ExtensionsState, extensionId
   )
 }
 
-const run = async (previous: Promise<void>, application: ExtensionsState.ExtensionsState, extensionId: string, extension: any): Promise<void> => {
+const run = async (
+  previous: Promise<void>,
+  application: ExtensionsState.ExtensionsState,
+  extensionId: string,
+  extension: DiscoveredExtension,
+): Promise<void> => {
   try {
     await previous
   } catch {
@@ -60,7 +65,7 @@ const run = async (previous: Promise<void>, application: ExtensionsState.Extensi
   await replace(application, extensionId, extension)
 }
 
-export const reloadApplicationExtension = async (applicationId: string, extensionId: string, extension: any): Promise<void> => {
+export const reloadApplicationExtension = async (applicationId: string, extensionId: string, extension: DiscoveredExtension): Promise<void> => {
   const application = ExtensionsState.get(applicationId)
   const key = application.applicationGeneration!
   const previous = queues.get(key) || Promise.resolve()

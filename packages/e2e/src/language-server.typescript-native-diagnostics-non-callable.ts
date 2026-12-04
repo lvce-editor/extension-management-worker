@@ -5,7 +5,7 @@ export const name = 'language-server.typescript-native-diagnostics-non-callable'
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/typescript-native-language-server/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const text = `const value = 1
 value()`
   const edits = await Extension.executeFormattingProvider({

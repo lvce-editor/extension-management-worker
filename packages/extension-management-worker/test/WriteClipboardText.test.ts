@@ -6,7 +6,7 @@ import { RendererWorker, SharedProcess } from '@lvce-editor/rpc-registry'
 import * as ExtensionsState from '../src/parts/ExtensionsState/ExtensionsState.ts'
 import { writeClipboardText } from '../src/parts/WriteClipboardText/WriteClipboardText.ts'
 
-const getExtensions = jest.fn<(...args: readonly unknown[]) => Promise<readonly any[]>>()
+const getExtensions = jest.fn<(...args: readonly unknown[]) => Promise<readonly unknown[]>>()
 const mocks: { renderer: DisposableMockRpc | undefined; shared: DisposableMockRpc | undefined } = { renderer: undefined, shared: undefined }
 const manifest = { browser: 'main.js', id: 'chat', isolated: true, permissions: ['clipboard.write'] }
 

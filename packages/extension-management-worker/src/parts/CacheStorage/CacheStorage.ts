@@ -4,7 +4,7 @@ import * as CreateResponseFromData from '../CreateResponseFromData/CreateRespons
 
 const defaultCacheName = 'Extensions'
 
-export const getJson = async (cacheKey: string, cacheName = defaultCacheName): Promise<any> => {
+export const getJson = async <T = unknown>(cacheKey: string, cacheName = defaultCacheName): Promise<T | undefined> => {
   const item = await CacheWorker.getCacheStorageItem(cacheKey, cacheName)
   if (!item) {
     return undefined
@@ -14,7 +14,7 @@ export const getJson = async (cacheKey: string, cacheName = defaultCacheName): P
   return JSON.parse(json)
 }
 
-export const setJson = async (cacheKey: string, data: any, cacheName = defaultCacheName): Promise<void> => {
+export const setJson = async (cacheKey: string, data: unknown, cacheName = defaultCacheName): Promise<void> => {
   try {
     const response = CreateResponseFromData.createResponseFromData(data)
     const headers = Object.fromEntries(response.headers.entries())

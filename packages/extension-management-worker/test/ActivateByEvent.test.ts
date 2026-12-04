@@ -34,12 +34,12 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
   if (originalLocation) {
     Object.defineProperty(globalThis, 'location', originalLocation)
   } else {
-    delete (globalThis as any).location
+    delete (globalThis as Record<string, unknown>).location
   }
 })
 
@@ -52,7 +52,7 @@ const createRpc = (): Rpc => {
   }
 }
 
-const registerExtension = (extensionId: string, activationEvent = 'onCommand:test'): void => {
+const registerExtension = (extensionId: string): void => {
   Object.defineProperty(globalThis, 'location', {
     configurable: true,
     value: {
@@ -64,7 +64,7 @@ const registerExtension = (extensionId: string, activationEvent = 'onCommand:tes
     'ExtensionManagement.getAllExtensions'() {
       return [
         {
-          activation: [activationEvent],
+          activation: ['onCommand:test'],
           browser: 'main.js',
           id: extensionId,
           isolated: true,

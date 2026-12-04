@@ -5,12 +5,12 @@ import * as ExtensionsState from '../src/parts/ExtensionsState/ExtensionsState.t
 import * as RuntimeStatusType from '../src/parts/RuntimeStatusType/RuntimeStatusType.ts'
 import { updateTerminatedExtensionStatuses } from '../src/parts/UpdateTerminatedExtensionStatuses/UpdateTerminatedExtensionStatuses.ts'
 
-const createStatus = (id: string): RuntimeStatus => ({
+const createStatus = (): RuntimeStatus => ({
   activationEndTime: 2,
   activationEvent: 'onCommand:sample.run',
   activationStartTime: 1,
   activationTime: 1,
-  id,
+  id: 'sample.extension',
   importEndTime: 0,
   importStartTime: 0,
   importTime: 0,
@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 test('keeps responsive isolated extensions running', async () => {
-  const status = createStatus('sample.extension')
+  const status = createStatus()
   ExtensionsState.setRuntimeStatus(status)
   const rpc = {
     invoke: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
@@ -39,7 +39,7 @@ test('keeps responsive isolated extensions running', async () => {
 })
 
 test('treats rpc errors as proof that the worker is responsive', async () => {
-  const status = createStatus('sample.extension')
+  const status = createStatus()
   ExtensionsState.setRuntimeStatus(status)
   const rpc = {
     invoke: jest.fn<() => Promise<void>>().mockRejectedValue(new Error('Method not found')),
@@ -56,7 +56,7 @@ test('treats rpc errors as proof that the worker is responsive', async () => {
 })
 
 test('marks an unresponsive isolated extension as terminated', async () => {
-  const status = createStatus('sample.extension')
+  const status = createStatus()
   ExtensionsState.setRuntimeStatus(status)
   const rpc = {
     invoke: jest.fn<() => Promise<void>>().mockReturnValue(new Promise(() => {})),

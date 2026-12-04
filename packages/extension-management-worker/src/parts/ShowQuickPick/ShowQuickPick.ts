@@ -1,6 +1,6 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 
-interface ShowQuickPickOptions {
+export interface ShowQuickPickOptions {
   readonly items: readonly unknown[]
   readonly placeholder?: string
 }

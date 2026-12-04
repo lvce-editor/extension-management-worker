@@ -48,7 +48,7 @@ const restoreLocation = (): void => {
     Object.defineProperty(globalThis, 'location', originalLocation)
     return
   }
-  delete (globalThis as any).location
+  delete (globalThis as Record<string, unknown>).location
 }
 
 afterEach(() => {
@@ -62,7 +62,7 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
   restoreLocation()
 })

@@ -75,14 +75,7 @@ const createRpc = (
           type: 'setDom',
         }
       }
-      if (method === 'ExtensionApi.dispatchViewEvent') {
-        return {
-          ...(options.focusSelector && { focusSelector: options.focusSelector }),
-          patches: [],
-          type: 'setPatches',
-        }
-      }
-      if (method === 'ExtensionApi.renderViewInstance') {
+      if (method === 'ExtensionApi.dispatchViewEvent' || method === 'ExtensionApi.renderViewInstance') {
         return {
           ...(options.focusSelector && { focusSelector: options.focusSelector }),
           patches: [],
@@ -149,12 +142,12 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
   if (originalLocation) {
     Object.defineProperty(globalThis, 'location', originalLocation)
   } else {
-    delete (globalThis as any).location
+    delete (globalThis as Record<string, unknown>).location
   }
 })
 

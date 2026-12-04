@@ -2,19 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'extension-detail.disable-extension-error'
 
+// Requires the integrated extension detail view and its enablement controls.
 export const skip = 1
 
-export const test: Test = async ({ Extension, ExtensionDetail }) => {
-  // arrange
+export const test: Test = async ({ expect, Extension, ExtensionDetail, Locator }) => {
   const extensionUri = import.meta.resolve('../fixtures/extension-enable-error')
   await Extension.addWebExtension(extensionUri)
   await ExtensionDetail.open('test.extension-enable-error')
-
-  // act
   await ExtensionDetail.handleClickDisable()
-  // await Command.execute('ExtensionDetail.handleClickSetColorTheme')
-
-  // assert
-  // const activityBar = Locator('.ActivityBar')
-  // await expect(activityBar).toHaveCSS('background-color', 'rgb(255, 165, 0)')
+  const enableButton = Locator('.ExtensionDetail [name="Enable"]')
+  await expect(enableButton).toBeVisible()
 }

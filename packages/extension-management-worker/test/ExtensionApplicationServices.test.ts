@@ -44,9 +44,9 @@ test('the same declared RPC id resolves within its application without changing 
     expect(declaration.url).toBe('evaluation.js')
   }
   expect(() => Services.getRpcInfo(ExtensionsState.get('source'), 'missing')).toThrow('Rpc not found')
-  expect(() => Services.register({ ...ExtensionsState.get('source'), path: '/source', rpc: [{ type: 'node' }] }, 1)).toThrow(
-    'only support web-worker',
-  )
+  expect(() =>
+    Services.register({ ...ExtensionsState.get('source'), path: '/source', rpc: [{ id: 'legacy', type: 'node', url: 'legacy.js' }] }, 1),
+  ).toThrow('only support web-worker')
 })
 
 test('real filesystem ports keep the same URI isolated and reject stale generations', async () => {

@@ -33,7 +33,7 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
 })
 
@@ -49,7 +49,7 @@ test('getColorThemeJson loads web themes from the asset directory', async () => 
 })
 
 test('web color theme JSON is reused when the ETag is unchanged', async () => {
-  const cache = new Map<string, any>()
+  const cache = new Map<string, unknown>()
   state.cacheWorker = CacheWorker.registerMockRpc({
     'Cache.getCacheStorageItem'(key: string, name: string) {
       expect(name).toBe('color-themes')
@@ -115,7 +115,7 @@ test('getColorThemeJsonRemote reads a matching contributed theme', async () => {
 })
 
 test('remote color theme JSON is reused from persistent cache while file metadata is unchanged', async () => {
-  const cache = new Map<string, any>()
+  const cache = new Map<string, unknown>()
   let readCount = 0
   state.cacheWorker = CacheWorker.registerMockRpc({
     'Cache.getCacheStorageItem'(key: string, name: string) {
@@ -150,7 +150,7 @@ test('remote color theme JSON is reused from persistent cache while file metadat
 })
 
 test('remote color theme JSON is reloaded when file metadata changes', async () => {
-  const cache = new Map<string, any>()
+  const cache = new Map<string, unknown>()
   let mtimeMs = 10
   let readCount = 0
   state.cacheWorker = CacheWorker.registerMockRpc({
@@ -185,7 +185,7 @@ test('remote color theme JSON is reloaded when file metadata changes', async () 
 })
 
 test('remote color theme JSON reload bypasses unchanged metadata cache', async () => {
-  const cache = new Map<string, any>()
+  const cache = new Map<string, unknown>()
   let readCount = 0
   state.cacheWorker = CacheWorker.registerMockRpc({
     'Cache.getCacheStorageItem'(key: string) {

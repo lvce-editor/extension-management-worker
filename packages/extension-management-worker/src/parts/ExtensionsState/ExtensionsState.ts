@@ -1,5 +1,5 @@
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import type { RuntimeStatus } from '../RuntimeStatus/RuntimeStatus.ts'
 import * as RuntimeStatusType from '../RuntimeStatusType/RuntimeStatusType.ts'
 
@@ -8,11 +8,12 @@ export interface ExtensionsState {
   readonly applicationGeneration?: number | undefined
   readonly applicationId?: string | undefined
   readonly cachedActivationEvents: Readonly<Record<string, Promise<void>>>
-  readonly cachedExtensions: { readonly extensions: Promise<readonly any[]>; readonly fields: readonly string[] | undefined } | undefined
+  readonly cachedExtensions:
+    { readonly extensions: Promise<readonly DiscoveredExtension[]>; readonly fields: readonly string[] | undefined } | undefined
   readonly disabledIds: readonly string[]
   readonly platform: number
   readonly runtimeStatuses: Readonly<Record<string, RuntimeStatus>>
-  readonly webExtensions: readonly any[]
+  readonly webExtensions: readonly DiscoveredExtension[]
 }
 
 const createInitialState = (): ExtensionsState => {
@@ -47,7 +48,7 @@ const state = {
 }
 
 const applications = new Map<string, ExtensionsState>()
-const webExtensionsCaches = new WeakMap<object, Map<string, Promise<readonly any[]>>>()
+const webExtensionsCaches = new WeakMap<object, Map<string, Promise<readonly DiscoveredExtension[]>>>()
 
 const transferWebExtensionsCache = (current: ExtensionsState, next: ExtensionsState): void => {
   const cache = webExtensionsCaches.get(current)
@@ -56,7 +57,7 @@ const transferWebExtensionsCache = (current: ExtensionsState, next: ExtensionsSt
   }
 }
 
-export const createApplication = (applicationId: string, platform: number, webExtensions: readonly any[]): void => {
+export const createApplication = (applicationId: string, platform: number, webExtensions: readonly DiscoveredExtension[]): void => {
   if (!applicationId || applications.has(applicationId)) {
     throw new Error(`Invalid or duplicate extension application: ${applicationId}`)
   }
@@ -135,11 +136,11 @@ export const hasWebExtensionUri = (uri: string, applicationId?: string): boolean
   return get(applicationId).webExtensions.some((extension) => extension.uri === uri)
 }
 
-export const setWebExtensions = (webExtensions: readonly any[], applicationId?: string): void => {
+export const setWebExtensions = (webExtensions: readonly DiscoveredExtension[], applicationId?: string): void => {
   update({ webExtensions }, applicationId)
 }
 
-export const addExtension = (extension: any, applicationId?: string): void => {
+export const addExtension = (extension: DiscoveredExtension, applicationId?: string): void => {
   update(
     {
       webExtensions: [...get(applicationId).webExtensions, extension],
@@ -164,7 +165,7 @@ export const removeWebExtension = (id: string, applicationId?: string): boolean 
   return true
 }
 
-export const clearCachedExtensions = (applicationId?: string, expected?: Promise<readonly any[]>): void => {
+export const clearCachedExtensions = (applicationId?: string, expected?: Promise<readonly DiscoveredExtension[]>): void => {
   const current = get(applicationId)
   if (expected !== undefined && current.cachedExtensions?.extensions !== expected) {
     return
@@ -179,12 +180,12 @@ export const clearAllCachedExtensions = (): void => {
   }
 }
 
-export const getOrCreateWebExtensionsCache = (extensionsState: ExtensionsState): Map<string, Promise<readonly any[]>> => {
+export const getOrCreateWebExtensionsCache = (extensionsState: ExtensionsState): Map<string, Promise<readonly DiscoveredExtension[]>> => {
   const existing = webExtensionsCaches.get(extensionsState)
   if (existing) {
     return existing
   }
-  const cache = new Map<string, Promise<readonly any[]>>()
+  const cache = new Map<string, Promise<readonly DiscoveredExtension[]>>()
   webExtensionsCaches.set(extensionsState, cache)
   return cache
 }

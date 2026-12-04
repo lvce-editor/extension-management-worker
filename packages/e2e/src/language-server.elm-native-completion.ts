@@ -13,7 +13,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
     const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
     await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/src/Completion.elm`)
   await Editor.setCursor(12, 14)
 

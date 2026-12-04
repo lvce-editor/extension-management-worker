@@ -14,8 +14,8 @@ type GetOrCreate = typeof GetOrCreateIsolatedExtensionHostWorker.getOrCreateIsol
 type NotifyRunningExtensionsChanged = typeof notifyRunningExtensionsChanged
 
 export interface ExtensionManifest {
-  readonly applicationGeneration?: number
-  readonly applicationId?: string
+  readonly applicationGeneration?: number | undefined
+  readonly applicationId?: string | undefined
   readonly browser?: string
   readonly builtin?: boolean
   readonly contentSecurityPolicy?: readonly string[]

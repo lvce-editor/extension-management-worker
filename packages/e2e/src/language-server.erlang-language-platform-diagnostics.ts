@@ -16,7 +16,7 @@ export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
     const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
     await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const documentUri = `${workspaceUri}/src/diagnostic.erl`
   const source = await FileSystem.readFile(documentUri)
   const diagnosticDocument = {
@@ -26,6 +26,7 @@ export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   }
   let lastDiagnostics: readonly { readonly message?: string }[] = []
   const deadline = Date.now() + 30_000
+  // eslint-disable-next-line e2e/no-manual-retry -- Language-server indexing continues after activation. Poll the provider before opening the editor UI.
   while (Date.now() < deadline) {
     const diagnosticEdits = await Extension.executeFormattingProvider(diagnosticDocument)
     lastDiagnostics = JSON.parse(diagnosticEdits[0].inserted)

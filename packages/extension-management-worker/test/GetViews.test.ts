@@ -19,12 +19,12 @@ afterEach(() => {
   if (originalFetch) {
     Object.defineProperty(globalThis, 'fetch', originalFetch)
   } else {
-    delete (globalThis as any).fetch
+    delete (globalThis as Record<string, unknown>).fetch
   }
   if (originalLocation) {
     Object.defineProperty(globalThis, 'location', originalLocation)
   } else {
-    delete (globalThis as any).location
+    delete (globalThis as Record<string, unknown>).location
   }
 })
 

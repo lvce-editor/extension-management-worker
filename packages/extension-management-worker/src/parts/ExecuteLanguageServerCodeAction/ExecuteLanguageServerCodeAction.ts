@@ -88,7 +88,7 @@ const getOffset = (text: string, position: Position | undefined): number | undef
 const sanitizeTextEdit = (text: string, edit: LanguageServerTextEdit): OffsetBasedEdit | undefined => {
   const startOffset = getOffset(text, edit?.range?.start)
   const endOffset = getOffset(text, edit?.range?.end)
-  if (typeof edit?.newText !== 'string' || startOffset === undefined || endOffset === undefined || endOffset < startOffset) {
+  if (startOffset === undefined || endOffset === undefined || typeof edit?.newText !== 'string' || endOffset < startOffset) {
     return undefined
   }
   return {

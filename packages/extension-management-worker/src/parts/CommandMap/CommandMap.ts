@@ -75,7 +75,7 @@ import { handleFileChanges } from '../HandleFileChanges/HandleFileChanges.ts'
 import { handleMessagePort } from '../HandleMessagePort/HandleMessagePort.ts'
 import { handleUncaughtExtensionError } from '../HandleUncaughtExtensionError/HandleUncaughtExtensionError.ts'
 import { handleViewContextChange } from '../HandleViewContextChange/HandleViewContextChange.ts'
-import { initialize } from '../Initialize/Initialize.ts'
+import { initialize, type InitializeCommand } from '../Initialize/Initialize.ts'
 import { installExtension } from '../InstallExtension/InstallExtension.ts'
 import { invalidateExtensionsCache } from '../InvalidateExtensionsCache/InvalidateExtensionsCache.ts'
 import { getLanguages } from '../Languages/Languages.ts'
@@ -102,8 +102,8 @@ import * as WebRtc from '../WebRtc/WebRtc.ts'
 import * as WorkspaceProgressHandleChange from '../WorkspaceProgressHandleChange/WorkspaceProgressHandleChange.ts'
 import * as WorkspaceTransport from '../WorkspaceTransport/WorkspaceTransport.ts'
 
-const wrapCommand = (command: (extensionsState: ExtensionState, ...args: readonly any[]) => any) => {
-  const wrapped = (...args: readonly any[]): any => {
+const wrapCommand = <Args extends readonly unknown[], Result>(command: (extensionsState: ExtensionState, ...args: Args) => Result) => {
+  const wrapped = (...args: Args): Result => {
     return command(ExtensionsState.get(), ...args)
   }
   return Object.assign(wrapped, { withState: command })
@@ -115,8 +115,8 @@ const wrapSourceControlProviderCommand = (methodName: string): ((providerId: str
   })
 }
 
-type ScopedCommand = ((...args: readonly any[]) => any) & {
-  readonly withState?: (state: ExtensionState, ...args: readonly any[]) => any
+type ScopedCommand = ((...args: never[]) => unknown) & {
+  readonly withState?: (state: ExtensionState, ...args: never[]) => unknown
 }
 
 const sharedApplicationCommands = new Set([
@@ -126,14 +126,14 @@ const sharedApplicationCommands = new Set([
   'Extensions.getColorThemeNames',
 ])
 
-const invokeForApplication = async (applicationId: string, method: string, ...args: readonly any[]): Promise<any> => {
+const invokeForApplication = async (applicationId: string, method: string, ...args: readonly unknown[]): Promise<unknown> => {
   const application = ExtensionsState.get(applicationId)
-  const command: ScopedCommand | undefined = commandMap[method]
+  const command = (commandMap as Record<string, ScopedCommand | undefined>)[method]
   if (command?.withState) {
-    return command.withState(application, ...args)
+    return command.withState(application, ...(args as never[]))
   }
   if (command && sharedApplicationCommands.has(method)) {
-    return command(...args)
+    return command(...(args as never[]))
   }
   switch (method) {
     case 'ExtensionApi.readFile':
@@ -144,49 +144,75 @@ const invokeForApplication = async (applicationId: string, method: string, ...ar
     case 'ExtensionHostQuickPick.showQuickPick':
       return ApplicationRendererWorker.invoke('Application.execute', applicationId, method, ...args)
     case 'Extensions.activateByEvent':
-      return activateByEvent(args[0], args[1], args[2] ?? application.platform, application)
+      return activateByEvent(args[0] as string, args[1] as string, (args[2] as number | undefined) ?? application.platform, application)
     case 'Extensions.createWebViewWorkerRpc':
-      return ExtensionApplicationServices.createWorker(application, args[0], args[1], true)
+      return ExtensionApplicationServices.createWorker(
+        application,
+        args[0] as Parameters<typeof ExtensionApplicationServices.createWorker>[1],
+        args[1] as MessagePort,
+        true,
+      )
     case 'Extensions.createWebViewWorkerRpc2':
-      return ExtensionApplicationServices.createWorker(application, args[0], args[1])
+      return ExtensionApplicationServices.createWorker(
+        application,
+        args[0] as Parameters<typeof ExtensionApplicationServices.createWorker>[1],
+        args[1] as MessagePort,
+      )
     case 'Extensions.getAllExtensions':
-      return getAllExtensionsWithState(application, args[0] || '', args[1] ?? application.platform, args[2])
+      return getAllExtensionsWithState(
+        application,
+        (args[0] as string | undefined) || '',
+        (args[1] as number | undefined) ?? application.platform,
+        args[2] as readonly string[] | undefined,
+      )
     case 'Extensions.getDynamicWebExtensions':
       return application.webExtensions
     case 'Extensions.getPreference':
       return ApplicationRendererWorker.invoke('Application.execute', applicationId, 'Preferences.get', ...args)
     case 'Extensions.getQuickPickCommands':
-      return getQuickPickCommands(application, args[0] || '', args[1] ?? application.platform, args[2])
+      return getQuickPickCommands(
+        application,
+        (args[0] as string | undefined) || '',
+        (args[1] as number | undefined) ?? application.platform,
+        args[2] as string | undefined,
+      )
     case 'Extensions.getRpcInfo':
-      return ExtensionApplicationServices.getRpcInfo(application, args[0])
+      return ExtensionApplicationServices.getRpcInfo(application, args[0] as string)
     case 'Extensions.getRuntimeStatus':
-      return ExtensionsState.getRuntimeStatus(args[0], applicationId)
+      return ExtensionsState.getRuntimeStatus(args[0] as string, applicationId)
     case 'Extensions.getStatusBarItemContextMenuItems':
-      return getStatusBarItemContextMenuItems(args[0], args[1], applicationId)
+      return getStatusBarItemContextMenuItems(args[0] as string, args[1] as string, applicationId)
     case 'Extensions.getStatusBarItems':
       return getStatusBarItems(applicationId)
     case 'Extensions.getViews': {
-      const extensions = await getAllExtensionsWithState(application, args[0] || '', args[1] ?? application.platform)
-      return getViewsFromExtensions(extensions, args[0] || '', args[1] ?? application.platform)
+      const extensions = await getAllExtensionsWithState(
+        application,
+        (args[0] as string | undefined) || '',
+        (args[1] as number | undefined) ?? application.platform,
+      )
+      return getViewsFromExtensions(extensions, (args[0] as string | undefined) || '', (args[1] as number | undefined) ?? application.platform)
     }
     case 'Extensions.handleFileChanges':
-      return handleFileChanges(args[0], applicationId)
+      return handleFileChanges(args[0] as Parameters<typeof handleFileChanges>[0], applicationId)
     case 'Extensions.requestViewRerender':
-      return ExtensionView.requestViewRerender(args[0], applicationId)
+      return ExtensionView.requestViewRerender(args[0] as number, applicationId)
     case 'Extensions.sendMessagePortToFileSystemWorker':
-      return ExtensionApplicationServices.createFileSystemPort(application, args[0])
+      return ExtensionApplicationServices.createFileSystemPort(application, args[0] as MessagePort)
     case 'Extensions.setPreference':
-      return ApplicationRendererWorker.invoke('Application.execute', applicationId, 'Preferences.update', { [args[0]]: args[1] })
+      return ApplicationRendererWorker.invoke('Application.execute', applicationId, 'Preferences.update', { [args[0] as string]: args[1] })
     case 'Extensions.showNotification':
       return ApplicationRendererWorker.invoke('Application.execute', applicationId, 'Notification.create', ...args)
     case 'StatusBar.handleChange':
-      return StatusBarHandleChange.handleChange(args[0], applicationId)
+      return StatusBarHandleChange.handleChange(args[0] as string, applicationId)
     default:
       throw new Error(`Extension command does not support application context: ${method}`)
   }
 }
 
-export const commandMap: Record<string, ScopedCommand> = {
+const { createViewInstance } = ExtensionView
+const initializeWorker: InitializeCommand = initialize
+
+export const commandMap = {
   'ExtensionApi.readFile': readExtensionApiFile,
   'ExtensionHost.sourceControlGetChangedFiles': wrapSourceControlProviderCommand('executeSourceControlGetChangedFiles'),
   'ExtensionHostDialog.showDialog': showDialog,
@@ -215,7 +241,7 @@ export const commandMap: Record<string, ScopedCommand> = {
   'Extensions.connectWorkspaceFileWatcher': WorkspaceTransport.connectFileWatcher,
   'Extensions.connectWorkspaceTerminal': WorkspaceTransport.connectTerminal,
   'Extensions.createApplication': ExtensionsState.createApplication,
-  'Extensions.createViewInstance': ExtensionView.createViewInstance,
+  'Extensions.createViewInstance': createViewInstance,
   'Extensions.createWebViewWorkerRpc': createWebViewWorkerRpc,
   'Extensions.createWebViewWorkerRpc2': createWebViewWorkerRpc2,
   'Extensions.disable': disableExtension,
@@ -294,7 +320,7 @@ export const commandMap: Record<string, ScopedCommand> = {
   'Extensions.handleUncaughtExtensionError': handleUncaughtExtensionError,
   'Extensions.handleViewContextChange': handleViewContextChange,
   'Extensions.hideNotificationsFromExtension': hideNotificationsFromExtension,
-  'Extensions.initialize': initialize,
+  'Extensions.initialize': initializeWorker,
   'Extensions.install': installExtension,
   'Extensions.invalidateExtensionsCache': invalidateExtensionsCache,
   'Extensions.invokeForApplication': invokeForApplication,
@@ -319,4 +345,4 @@ export const commandMap: Record<string, ScopedCommand> = {
   'WebRtc.startWebRtcAudioStream': WebRtc.startWebRtcAudioStream,
   'WebRtc.stopWebRtcAudioStream': WebRtc.stopWebRtcAudioStream,
   'WorkspaceProgress.handleChange': WorkspaceProgressHandleChange.handleChange,
-}
+} satisfies Record<string, ScopedCommand>

@@ -36,7 +36,7 @@ interface CreateViewInstanceError {
   readonly ok: false
 }
 
-type CreateViewInstanceResult = CreateViewInstanceSuccess | CreateViewInstanceError
+export type CreateViewInstanceResult = CreateViewInstanceSuccess | CreateViewInstanceError
 
 interface RegisteredView {
   readonly eventListeners?: readonly unknown[]
@@ -91,10 +91,7 @@ const hasOtherViewInstances = (rpc: Rpc): boolean => {
 }
 
 const disposeViewOnlyExtensionWorker = async (extensionId: string, rpc: Rpc): Promise<void> => {
-  if (pendingViewCreations.has(rpc) || hasOtherViewInstances(rpc)) {
-    return
-  }
-  if (IsolatedExtensionHostWorkerState.get(extensionId) !== rpc) {
+  if (pendingViewCreations.has(rpc) || hasOtherViewInstances(rpc) || IsolatedExtensionHostWorkerState.get(extensionId) !== rpc) {
     return
   }
   await disposeIsolatedExtensionHostWorker(extensionId)

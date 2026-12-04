@@ -7,12 +7,12 @@ import { getRpc } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensio
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
 
-interface ExplorerContext {
+export interface ExplorerContext {
   readonly isDirectory: boolean
   readonly uri: string
 }
 
-interface MenuEntry {
+export interface MenuEntry {
   readonly args: readonly string[]
   readonly command: string
   readonly flags: number
@@ -45,7 +45,9 @@ export const getExplorerContextMenuEntries = async (state: ExtensionsState, cont
         const entries = await rpc.invoke('ExtensionApi.getExplorerContextMenuEntries', clicked)
         ExtensionsStateModule.assertCurrentApplication(state)
         if (!Array.isArray(entries)) return []
-        const declaredCommands = new Set(Array.isArray(extension.commands) ? extension.commands.map((command: any) => command.id) : [])
+        const declaredCommands = new Set(
+          Array.isArray(extension.commands) ? extension.commands.map((command: { readonly id: string }) => command.id) : [],
+        )
         return entries
           .filter(
             (entry) =>

@@ -46,12 +46,12 @@ const state: {
   sharedProcess: undefined,
 }
 
-const createExtensionsState = (disabledIds: readonly string[] = []): ExtensionsState => {
+const createExtensionsState = (): ExtensionsState => {
   return {
     activatedExtensions: Object.create(null),
     cachedActivationEvents: Object.create(null),
     cachedExtensions: undefined,
-    disabledIds,
+    disabledIds: [],
     platform: PlatformType.Electron,
     runtimeStatuses: Object.create(null),
     webExtensions: [],
@@ -108,7 +108,7 @@ const registerMocks = (
   return mockFileSystem
 }
 
-const registerSharedProcess = (extensions: readonly any[] = []): void => {
+const registerSharedProcess = (extensions: readonly unknown[] = []): void => {
   state.sharedProcess = SharedProcess.registerMockRpc({
     'ExtensionManagement.disable'() {},
     'ExtensionManagement.enable'() {},
@@ -134,7 +134,9 @@ afterEach(() => {
 test('disableWorkspaceExtension stores state under the app config directory', async () => {
   const mockFileSystem = registerMocks()
   registerSharedProcess()
-  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as any)
+  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as unknown as Parameters<
+    typeof IsolatedExtensionHostWorkerState.set
+  >[1])
 
   await disableWorkspaceExtension('sample.extension')
 

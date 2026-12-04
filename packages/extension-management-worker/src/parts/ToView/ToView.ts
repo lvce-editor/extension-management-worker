@@ -1,3 +1,19 @@
+import type { ContributedViewIframe } from '../GetViewsTypes/GetViewsTypes.ts'
+
+interface ContributedView {
+  readonly css?: string
+  readonly eventListeners?: ManifestView['eventListeners']
+  readonly extensionId: string
+  readonly icon: string | undefined
+  readonly id: string
+  readonly iframe: ContributedViewIframe | undefined
+  readonly kind: string
+  readonly preferredLocation: 'preview' | 'secondaryPreview' | 'sideBar'
+  readonly selector?: readonly string[]
+  readonly showSideBarHeader: boolean
+  readonly title: string
+  readonly type?: string
+}
 import type { ExtensionManifest, ManifestView } from '../GetViewsTypes/GetViewsTypes.ts'
 import { getCss } from '../GetCss/GetCss.ts'
 import { getIcon } from '../GetIcon/GetIcon.ts'
@@ -11,7 +27,7 @@ const getPreferredLocation = (preferredLocation: ManifestView['preferredLocation
   return 'sideBar'
 }
 
-export const toView = (extension: ExtensionManifest, manifestView: ManifestView, assetDir: string, platform: number): any => {
+export const toView = (extension: ExtensionManifest, manifestView: ManifestView, assetDir: string, platform: number): ContributedView => {
   const id = manifestView.id || ''
   const css = getCss(extension, manifestView, assetDir, platform)
   const selector = Array.isArray(manifestView?.selector)

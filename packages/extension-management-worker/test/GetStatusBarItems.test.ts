@@ -17,7 +17,7 @@ test('getStatusBarItems should collect items from isolated extension workers', a
         },
       ]
     },
-  } as any)
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
   IsolatedExtensionHostWorkerState.set('extension-2', {
     invoke: async (method: string) => {
       expect(method).toBe('ExtensionApi.getStatusBarItems')
@@ -28,7 +28,7 @@ test('getStatusBarItems should collect items from isolated extension workers', a
         },
       ]
     },
-  } as any)
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
   await expect(GetStatusBarItems.getStatusBarItems()).resolves.toEqual([
     {
@@ -51,12 +51,12 @@ test('getStatusBarItemContextMenuItems queries the matching isolated extension w
       expect(providerId).toBe('git.checkout')
       return [{ args: ['main'], command: 'git.checkout', id: 'switch-main', label: 'Switch to main branch' }]
     },
-  } as any)
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
   IsolatedExtensionHostWorkerState.set('extension-2', {
     invoke: async () => {
       throw new Error('disposed')
     },
-  } as any)
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
   await expect(GetStatusBarItems.getStatusBarItemContextMenuItems('extension-1', 'git.checkout')).resolves.toEqual([
     { args: ['main'], command: 'git.checkout', id: 'switch-main', label: 'Switch to main branch' },

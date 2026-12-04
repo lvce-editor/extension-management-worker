@@ -7,7 +7,7 @@ interface LinkedExtensionDevelopmentConfig {
   readonly uri: string
 }
 
-interface FileWatcherEvent {
+export interface FileWatcherEvent {
   readonly uri?: string
 }
 
@@ -46,7 +46,7 @@ const reload = async (path: string): Promise<void> => {
   if (!extension) {
     return
   }
-  await state.dependencies.restartLinkedExtension(extension, assetDir, platform)
+  await state.dependencies.restartLinkedExtension(extension as typeof extension & { readonly id: string }, assetDir, platform)
 }
 
 const runReload = async (path: string, previous: Readonly<Promise<void>>): Promise<void> => {

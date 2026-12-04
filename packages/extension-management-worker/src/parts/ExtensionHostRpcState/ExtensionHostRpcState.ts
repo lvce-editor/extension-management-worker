@@ -1,6 +1,7 @@
-const rpcs = Object.create(null)
+import type { ExtensionRpcDeclaration } from '../DiscoveredExtension/DiscoveredExtension.ts'
+const rpcs: Record<string, ExtensionRpcDeclaration | undefined> = Object.create(null)
 
-export const add = (id: string, rpc: any) => {
+export const add = (id: string, rpc: ExtensionRpcDeclaration) => {
   rpcs[id] = rpc
 }
 

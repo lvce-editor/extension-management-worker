@@ -1,14 +1,15 @@
+import type { ExtensionRpcDeclaration } from '../DiscoveredExtension/DiscoveredExtension.ts'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import * as ExtensionHostSubWorkerUrl from '../ExtensionHostSubWorkerUrl/ExtensionHostSubWorkerUrl.ts'
 import { getContentSecurityPolicy } from '../GetContentSecurityPolicy/GetContentSecurityPolicy.ts'
 import * as RendererWorker from '../Rpc/Rpc.ts'
 
 export const createExtensionWorkerScope = (extensionId: string) => {
+  type WorkerInfo = Pick<ExtensionRpcDeclaration, 'contentSecurityPolicy' | 'name' | 'traceId' | 'url'>
   const children = new Set<string>()
   let disposed = false
 
-  const createWorker = async (info: any, port: MessagePort, legacy = false): Promise<void> => {
+  const createWorker = async (info: WorkerInfo, port: MessagePort, legacy = false): Promise<void> => {
     if (disposed) throw new Error('Extension worker scope is disposed')
     // Each launch has its own identity, including across replacement runtimes.
     const id = JSON.stringify([extensionId, 'child', crypto.randomUUID()])
@@ -45,8 +46,8 @@ export const createExtensionWorkerScope = (extensionId: string) => {
 
   return {
     commandMap: {
-      'Extensions.createWebViewWorkerRpc': (info: any, port: MessagePort) => createWorker(info, port, true),
-      'Extensions.createWebViewWorkerRpc2': (info: any, port: MessagePort) => createWorker(info, port),
+      'Extensions.createWebViewWorkerRpc': (info: WorkerInfo, port: MessagePort) => createWorker(info, port, true),
+      'Extensions.createWebViewWorkerRpc2': (info: WorkerInfo, port: MessagePort) => createWorker(info, port),
     },
     dispose,
   }

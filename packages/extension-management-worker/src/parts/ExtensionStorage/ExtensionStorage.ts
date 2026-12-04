@@ -4,7 +4,7 @@ import * as CacheStorage from '../CacheStorage/CacheStorage.ts'
 import * as DisabledExtensionsCacheKey from '../DisabledExtensionsCacheKey/DisabledExtensionsCacheKey.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 
-const getStringArray = (value: any): readonly string[] => {
+const getStringArray = (value: unknown): readonly string[] => {
   if (!Array.isArray(value)) {
     return []
   }
@@ -22,7 +22,9 @@ export const disableExtension2 = async (id: string, platform: number): Promise<v
     }
     ExtensionsState.set(newState)
   } else if (isWeb) {
-    const cached = await CacheStorage.getJson(DisabledExtensionsCacheKey.disabledExtensionsCacheKey)
+    const cached = await CacheStorage.getJson<{ readonly disabledExtensions?: unknown; readonly enabledExtensions?: unknown }>(
+      DisabledExtensionsCacheKey.disabledExtensionsCacheKey,
+    )
     const oldDisabled = getStringArray(cached?.disabledExtensions)
     const oldEnabled = getStringArray(cached?.enabledExtensions)
     const newDisabled = oldDisabled.includes(id) ? oldDisabled : [...oldDisabled, id]
@@ -48,7 +50,9 @@ export const enableExtension2 = async (id: string, platform: number): Promise<vo
     }
     ExtensionsState.set(newState)
   } else if (isWeb) {
-    const cached = await CacheStorage.getJson(DisabledExtensionsCacheKey.disabledExtensionsCacheKey)
+    const cached = await CacheStorage.getJson<{ readonly disabledExtensions?: unknown; readonly enabledExtensions?: unknown }>(
+      DisabledExtensionsCacheKey.disabledExtensionsCacheKey,
+    )
     const oldDisabled = getStringArray(cached?.disabledExtensions)
     const oldEnabled = getStringArray(cached?.enabledExtensions)
     const newDisabled = oldDisabled.filter((existing) => existing !== id)

@@ -15,7 +15,7 @@ beforeEach(() => {
   close.mockReset()
   received.mockClear()
   state.mock = RendererWorker.registerMockRpc({ 'FileWatcher.disposeExtension': close, 'FileWatcher.watchExtension': watch })
-  Rpcs.set('one', { invoke: received } as any)
+  Rpcs.set('one', { invoke: received } as unknown as Parameters<typeof Rpcs.set>[1])
 })
 afterEach(async () => {
   close.mockImplementation(async () => {})
@@ -91,7 +91,7 @@ test.each([
   [1, { exclude: 'node_modules', roots: ['file:///workspace'] }],
   [1, { exclude: [12], roots: ['file:///workspace'] }],
 ])('rejects unsupported roots or malformed requests %#', async (id: number, options: unknown) => {
-  await expect(Watcher.create('one', id, options as any)).rejects.toThrow('disk roots')
+  await expect(Watcher.create('one', id, options as Parameters<typeof Watcher.create>[2])).rejects.toThrow('disk roots')
   expect(watch).not.toHaveBeenCalled()
 })
 
@@ -109,7 +109,9 @@ test('application-backed filesystem URIs cannot accidentally watch host disk', a
 test('shallow watchers preserve recursive defaults and validate their scope option', async () => {
   await Watcher.create('one', 1, { recursive: false, roots: ['file:///workspace'] })
   expect(watch).toHaveBeenCalledWith(expect.any(String), { depth: 0, exclude: [], roots: ['file:///workspace'] })
-  await expect(Watcher.create('one', 2, { recursive: 'false', roots: ['file:///workspace'] } as any)).rejects.toThrow('disk roots')
+  await expect(
+    Watcher.create('one', 2, { recursive: 'false', roots: ['file:///workspace'] } as unknown as Parameters<typeof Watcher.create>[2]),
+  ).rejects.toThrow('disk roots')
 })
 
 test('child names are forwarded only for shallow watches', async () => {

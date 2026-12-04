@@ -86,7 +86,7 @@ export const fromLanguageServerResult = (result: unknown, textDocument: TextDocu
     if (!location || typeof location !== 'object' || typeof location.uri !== 'string' || !isRange(location.range)) {
       continue
     }
-    const uri = normalizeUri(location.uri) === normalizedDocumentUri && documentUri ? documentUri : location.uri
+    const uri = documentUri && normalizeUri(location.uri) === normalizedDocumentUri ? documentUri : location.uri
     references.push({
       endColumnIndex: location.range.end.character,
       endRowIndex: location.range.end.line,

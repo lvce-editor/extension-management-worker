@@ -24,10 +24,7 @@ export const getExtensionAbsolutePath = (
   if (!path.startsWith('/')) {
     path = '/' + path
   }
-  if (isWeb) {
-    return path + '/' + relativePath
-  }
-  if (platform === PlatformType.Web) {
+  if (isWeb || platform === PlatformType.Web) {
     return path + '/' + relativePath
   }
   if (isBuiltin) {

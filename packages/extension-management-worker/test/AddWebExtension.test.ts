@@ -38,7 +38,6 @@ test('addWebExtension - adds new uri once and clears cache', async () => {
     name: 'sample-extension',
   }
   const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
-    // @ts-ignore
     json: async () => manifest,
     ok: true,
   } as Response)

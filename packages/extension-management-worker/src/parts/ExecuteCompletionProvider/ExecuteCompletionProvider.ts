@@ -27,7 +27,7 @@ interface ExtensionManifest {
   readonly uri?: string
 }
 
-interface TextDocument {
+export interface TextDocument {
   readonly languageId: string
   readonly text?: string
   readonly uri?: string

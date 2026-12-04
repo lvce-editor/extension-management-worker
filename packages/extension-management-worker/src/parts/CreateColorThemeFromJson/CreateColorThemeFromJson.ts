@@ -1,73 +1,57 @@
 import * as Character from '../Character/Character.ts'
 import * as Logger from '../Logger/Logger.ts'
 
-// @ts-ignore
-const rgba = (r, g, b, a) => {
-  r = Math.min(255, Math.max(0, r)) | 0
-  g = Math.min(255, Math.max(0, g)) | 0
-  b = Math.min(255, Math.max(0, b)) | 0
-  return {
-    a,
-    b,
-    g,
-    r,
-  }
+type ThemeColors = Readonly<Record<string, string>>
+
+interface TokenColor {
+  readonly foreground: string
+  readonly name: string
 }
 
-// @ts-ignore
-const darken = () => {}
-
-// @ts-ignore
-const lighten = () => {}
-
-const transparent = (color: any, factor: any) => {
-  return color
+export interface ColorThemeJson {
+  readonly colors?: ThemeColors
+  readonly tokenColors?: readonly TokenColor[]
 }
 
-// @ts-ignore
-const isValidHexColor = (value) => {
-  return true
-}
-
-const toColorRule = ([key, value]: any) => {
+const toColorRule = ([key, value]: readonly [string, string]) => {
   return `  --${key}: ${value};`
 }
 
-const toTokenColorRule = (tokenColor: any) => {
+const toTokenColorRule = (tokenColor: TokenColor) => {
   return `.${tokenColor.name} { color: ${tokenColor.foreground} }`
 }
 
-const addFallbackColors = (colors: any) => {
+const addFallbackColors = (colors: ThemeColors) => {
   const newColors = { ...colors }
   if (!newColors.ActivityBarInactiveForeground) {
     // TODO don't assign, avoid mutation
-    newColors.ActivityBarInactiveForeground = transparent(newColors.ActivityBarForeground, 0.4)
+    newColors.ActivityBarInactiveForeground = newColors.ActivityBarForeground
   }
   newColors.CssVariableName ||= colors.VariableName
   return newColors
 }
 
-export const createColorThemeFromJson = (colorThemeId: any, colorThemeJson: any) => {
+export const createColorThemeFromJson = (colorThemeId: string, colorThemeJson: unknown) => {
   if (!colorThemeJson) {
     Logger.warn(`color theme json for "${colorThemeId}" is empty: "${colorThemeJson}"`)
     return ''
   }
   if (typeof colorThemeJson !== 'object') {
-    Logger.warn(`color theme json for "${colorThemeId}" cannot be converted to css: "${colorThemeJson}"`)
+    const value = typeof colorThemeJson === 'function' ? Function.prototype.toString.call(colorThemeJson) : (colorThemeJson as string)
+    Logger.warn(`color theme json for "${colorThemeId}" cannot be converted to css: "${value}"`)
     return ''
   }
   if (Array.isArray(colorThemeJson)) {
     Logger.warn(`color theme json for "${colorThemeId}" cannot be converted to css, it must be of type object but was of type array`)
     return ''
   }
-  const { colors } = colorThemeJson
+  const { colors, tokenColors } = colorThemeJson as ColorThemeJson
   if (!colors) {
     return ''
   }
   const newColors = addFallbackColors(colors)
   const colorRules = Object.entries(newColors).map(toColorRule)
-  const tokenColors = colorThemeJson.tokenColors || []
-  const tokenColorRules = tokenColors.map(toTokenColorRule)
+  const tokenColorRules = (tokenColors || []).map(toTokenColorRule)
   const extraRules: string[] = []
   if (colors.ContrastBorder) {
     extraRules.push(

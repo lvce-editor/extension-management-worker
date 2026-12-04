@@ -17,7 +17,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
       javaSource = content
     }
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/src/main/java/test/Main.java`)
   await Editor.setCursor(6, 52)
 
@@ -26,6 +26,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const offset = javaSource.lastIndexOf(completionPrefix) + completionPrefix.length
   let lastCompletionItems: readonly { readonly label?: string }[]
   let deadline: number | undefined
+  // eslint-disable-next-line e2e/no-manual-retry -- Language-server indexing continues after activation. Poll the provider before opening the editor UI.
   do {
     lastCompletionItems = await Extension.executeCompletionProvider(
       {

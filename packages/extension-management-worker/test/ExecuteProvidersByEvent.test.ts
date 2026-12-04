@@ -6,7 +6,7 @@ import type { ExtensionsState } from '../src/parts/ExtensionsState/ExtensionsSta
 import { executeProvidersByEvent } from '../src/parts/ExecuteProvidersByEvent/ExecuteProvidersByEvent.ts'
 import * as IsolatedExtensionHostWorkerState from '../src/parts/IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
 
-const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState => ({
+const createExtensionsState = (webExtensions: ExtensionsState['webExtensions']): ExtensionsState => ({
   activatedExtensions: Object.create(null),
   cachedActivationEvents: Object.create(null),
   cachedExtensions: undefined,

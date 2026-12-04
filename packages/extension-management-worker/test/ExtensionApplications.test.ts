@@ -66,7 +66,11 @@ test('runtime queries and removals tolerate an application with no worker regist
 
 test('state updates cannot switch application identities', () => {
   ExtensionsState.createApplication('source', 1, [])
-  expect(() => ExtensionsState.update({ applicationId: 'preview' } as any, 'source')).toThrow('Cannot change extension application identity')
-  expect(() => ExtensionsState.update({ applicationGeneration: 99 } as any, 'source')).toThrow('Cannot change extension application identity')
+  expect(() => ExtensionsState.update({ applicationId: 'preview' } as unknown as Parameters<typeof ExtensionsState.update>[0], 'source')).toThrow(
+    'Cannot change extension application identity',
+  )
+  expect(() => ExtensionsState.update({ applicationGeneration: 99 } as unknown as Parameters<typeof ExtensionsState.update>[0], 'source')).toThrow(
+    'Cannot change extension application identity',
+  )
   expect(ExtensionsState.get('source').webExtensions).toEqual([])
 })

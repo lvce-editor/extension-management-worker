@@ -31,11 +31,13 @@ const getDefaultAssetDir = (): Promise<string> => {
       assetDirectories.delete(rpc)
     }
   }
-  void pending.then((value) => {
-    if (isMissingAssetDir(value)) {
-      forget()
-    }
-  }, forget)
+  void pending
+    .then((value) => {
+      if (isMissingAssetDir(value)) {
+        forget()
+      }
+    })
+    .catch(forget)
   return pending
 }
 
@@ -53,13 +55,13 @@ const isHttpLocation = (): boolean => {
 
 export const getRuntimeContext = async (assetDir: string, platform: number, applicationId?: string): Promise<RuntimeContext> => {
   const shouldInferPlatform = isMissingPlatform(platform)
-  const invoke = (command: string): Promise<any> =>
+  const invoke = <Result>(command: string): Promise<Result> =>
     applicationId === undefined ? RendererWorker.invoke(command) : RendererWorker.invoke('Application.execute', applicationId, command)
   let resolvedAssetDir = assetDir
   if (isMissingAssetDir(assetDir)) {
-    resolvedAssetDir = applicationId === undefined ? await getDefaultAssetDir() : await invoke('Layout.getAssetDir')
+    resolvedAssetDir = applicationId === undefined ? await getDefaultAssetDir() : await invoke<string>('Layout.getAssetDir')
   }
-  const resolvedPlatform = shouldInferPlatform ? await invoke('Layout.getPlatform') : platform
+  const resolvedPlatform = shouldInferPlatform ? await invoke<number>('Layout.getPlatform') : platform
   if (shouldInferPlatform && isHttpLocation() && isStaticHttpAssetDir(resolvedAssetDir)) {
     return {
       assetDir: resolvedAssetDir,

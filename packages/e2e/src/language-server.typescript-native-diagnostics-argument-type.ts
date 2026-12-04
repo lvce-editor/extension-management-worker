@@ -5,7 +5,7 @@ export const name = 'language-server.typescript-native-diagnostics-argument-type
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/typescript-native-language-server/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const text = `function takesNumber(value: number) {}
 takesNumber("wrong")`
   const edits = await Extension.executeFormattingProvider({

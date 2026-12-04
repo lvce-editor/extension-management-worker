@@ -5,7 +5,7 @@ export const name = 'language-server.css-native-completion'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/vscode-native-language-servers/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/styles.css`)
   await Editor.setCursor(1, 5)
 

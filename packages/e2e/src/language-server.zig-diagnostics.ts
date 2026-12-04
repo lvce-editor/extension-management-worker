@@ -12,7 +12,7 @@ export const test: Test = async ({ Editor, Extension, FileSystem, Main, Settings
   const relativePath = 'src/diagnostic.zig'
   const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
   await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
 
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(`${workspaceUri}/${relativePath}`)

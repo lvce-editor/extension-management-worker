@@ -8,8 +8,8 @@ import { createNotification } from '../Notifications/Notifications.ts'
 import { deleteSecret, getSecret, storeSecret } from '../SecretStorage/SecretStorage.ts'
 import { sendMessagePortToCacheWorker } from '../SendMessagePortToCacheWorker/SendMessagePortToCacheWorker.ts'
 
-export type ExtensionCommand = (...args: readonly any[]) => any
-export type ExtensionCommandMap = Readonly<Record<string, ExtensionCommand>>
+export type ExtensionCommand = (method: string, ...args: readonly unknown[]) => unknown
+export type ExtensionCommandMap = Readonly<Record<string, (...args: readonly unknown[]) => unknown>>
 
 class CommandNotFoundError extends Error {
   constructor(command: string) {
@@ -49,15 +49,15 @@ const privilegedCommandPrefixes = [
   'WebView.compat',
 ]
 
-const invokeGlobalCommand = (method: string, ...params: readonly any[]): any => {
-  const command = (CommandMapRef.commandMapRef as Record<string, ExtensionCommand>)[method]
+const invokeGlobalCommand = (method: string, ...params: readonly unknown[]): unknown => {
+  const command = (CommandMapRef.commandMapRef as ExtensionCommandMap)[method]
   if (!command) {
     throw new CommandNotFoundError(method)
   }
   return command(...params)
 }
 
-const executeDeferredCommand = async (invokeCommand: ExtensionCommand, id: string, args: readonly any[]): Promise<void> => {
+const executeDeferredCommand = async (invokeCommand: ExtensionCommand, id: string, args: readonly unknown[]): Promise<void> => {
   try {
     await invokeCommand('Extensions.executeCommand', id, ...args)
   } catch (error) {
@@ -65,7 +65,7 @@ const executeDeferredCommand = async (invokeCommand: ExtensionCommand, id: strin
   }
 }
 
-const executeCommand = (invokeCommand: ExtensionCommand, id: string, ...args: readonly any[]): any => {
+const executeCommand = (invokeCommand: ExtensionCommand, id: string, ...args: readonly unknown[]): unknown => {
   if (!allowedFileSystemCommands.has(id) && privilegedCommandPrefixes.some((prefix) => id.startsWith(prefix))) {
     throw new Error(`Isolated extensions cannot execute privileged command ${id}`)
   }
@@ -94,7 +94,7 @@ export const createExtensionCommandMap = (
     invokeCommand === invokeGlobalCommand
       ? CommandMapRef.commandMapRef
       : Object.fromEntries(
-          Object.keys(CommandMapRef.commandMapRef).map((method) => [method, (...args: readonly any[]) => invokeCommand(method, ...args)]),
+          Object.keys(CommandMapRef.commandMapRef).map((method) => [method, (...args: readonly unknown[]) => invokeCommand(method, ...args)]),
         )
   if (invokeCommand !== invokeGlobalCommand) {
     // Application runtimes must not bypass the scoped router through a legacy
@@ -102,10 +102,10 @@ export const createExtensionCommandMap = (
     return {
       ...inheritedCommands,
       ...terminalCommands,
-      'Extensions.createFileSystemWatcher': (clientId: number, options: any) =>
+      'Extensions.createFileSystemWatcher': (clientId: number, options: Parameters<typeof ExtensionFileWatcher.create>[2]) =>
         invokeCommand('Extensions.createFileSystemWatcher', clientId, options),
       'Extensions.disposeFileSystemWatcher': (clientId: number) => invokeCommand('Extensions.disposeFileSystemWatcher', clientId),
-      'Extensions.executeCommand': (id: string, ...args: readonly any[]) => executeCommand(invokeCommand, id, ...args),
+      'Extensions.executeCommand': (id: string, ...args: readonly unknown[]) => executeCommand(invokeCommand, id, ...args),
       'Extensions.getCacheFileHandle': (name: string) => invokeCommand('Extensions.getCacheFileHandle', name),
       'Extensions.registerFileChangeHandler': () => invokeCommand('Extensions.registerFileChangeHandler'),
       'Extensions.sendMessagePortToCacheWorker': (port: MessagePort) => invokeCommand('Extensions.sendMessagePortToCacheWorker', port),
@@ -114,12 +114,12 @@ export const createExtensionCommandMap = (
         if (!writeClipboardText) throw new Error('Clipboard access is unavailable for this extension runtime')
         return writeClipboardText(text)
       },
-    }
+    } as unknown as ExtensionCommandMap
   }
   return {
     ...inheritedCommands,
     ...terminalCommands,
-    'Extensions.createFileSystemWatcher'(clientId: number, options: any) {
+    'Extensions.createFileSystemWatcher'(clientId: number, options: Parameters<typeof ExtensionFileWatcher.create>[2]) {
       return ExtensionFileWatcher.create(extensionId, clientId, options)
     },
     'Extensions.createNodeRpcConnection'(rpcId: string) {
@@ -134,7 +134,7 @@ export const createExtensionCommandMap = (
     'Extensions.disposeFileSystemWatcher'(clientId: number) {
       return ExtensionFileWatcher.dispose(extensionId, clientId)
     },
-    'Extensions.executeCommand'(id: string, ...args: readonly any[]) {
+    'Extensions.executeCommand'(id: string, ...args: readonly unknown[]) {
       return executeCommand(invokeCommand, id, ...args)
     },
     'Extensions.getCacheFileHandle'(name: string) {
@@ -168,11 +168,11 @@ export const createExtensionCommandMap = (
       if (!writeClipboardText) throw new Error('Clipboard access is unavailable for this extension runtime')
       return writeClipboardText(text)
     },
-  }
+  } as unknown as ExtensionCommandMap
 }
 
 export const createExtensionCommandExecutor = (commandMap: ExtensionCommandMap): ExtensionCommand => {
-  return (method: string, ...params: readonly any[]): any => {
+  return (method: string, ...params: readonly unknown[]): unknown => {
     const command = commandMap[method]
     if (!command) {
       throw new CommandNotFoundError(method)

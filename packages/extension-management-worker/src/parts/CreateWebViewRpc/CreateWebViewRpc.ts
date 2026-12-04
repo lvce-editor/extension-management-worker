@@ -1,12 +1,16 @@
 import * as Assert from '@lvce-editor/assert'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { ExtensionRpcDeclaration } from '../DiscoveredExtension/DiscoveredExtension.ts'
 import * as ExtensionHostSubWorkerUrl from '../ExtensionHostSubWorkerUrl/ExtensionHostSubWorkerUrl.ts'
 import * as RendererWorkerIpcParentType from '../RendererWorkerIpcParentType/RendererWorkerIpcParentType.ts'
 
 /**
- * @deprecated use createWebViewWorkerRpc2 which passes the worker url as a parameter
- */
-export const createWebViewWorkerRpc = async (rpcInfo: any, port: MessagePort): Promise<void> => {
+@deprecated use createWebViewWorkerRpc2 which passes the worker url as a parameter
+*/
+export const createWebViewWorkerRpc = async (
+  rpcInfo: Pick<ExtensionRpcDeclaration, 'contentSecurityPolicy' | 'name' | 'traceId' | 'url'>,
+  port: MessagePort,
+): Promise<void> => {
   Assert.object(rpcInfo)
   Assert.object(port)
   // TODO this function is called from the iframe worker to create a direct

@@ -6,7 +6,7 @@ import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileCha
 import * as IsolatedExtensionHostWorkerState from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
 import * as RendererWorker from '../Rpc/Rpc.ts'
 
-type Invoke = typeof RendererWorker.invoke
+type Invoke = (method: string, extensionId: string) => Promise<unknown>
 
 export const disposeIsolatedExtensionHostWorker = async (extensionId: string, invoke: Invoke = RendererWorker.invoke): Promise<boolean> => {
   FileChangeHandlerRegistry.unregister(extensionId)

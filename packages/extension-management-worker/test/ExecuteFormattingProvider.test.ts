@@ -34,7 +34,7 @@ const createRpc = (
   }
 }
 
-const createExtensionsState = (webExtensions: readonly any[]): ExtensionsState => {
+const createExtensionsState = (webExtensions: ExtensionsState['webExtensions']): ExtensionsState => {
   return {
     activatedExtensions: Object.create(null),
     cachedActivationEvents: Object.create(null),

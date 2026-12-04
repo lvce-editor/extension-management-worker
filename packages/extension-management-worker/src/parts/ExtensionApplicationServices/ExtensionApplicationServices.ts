@@ -1,6 +1,7 @@
-/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import { PlainMessagePortRpc, type Rpc } from '@lvce-editor/rpc'
+import type { ExtensionRpcDeclaration } from '../DiscoveredExtension/DiscoveredExtension.ts'
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 import * as ExtensionHostSubWorkerUrl from '../ExtensionHostSubWorkerUrl/ExtensionHostSubWorkerUrl.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 import { getContentSecurityPolicy } from '../GetContentSecurityPolicy/GetContentSecurityPolicy.ts'
@@ -9,14 +10,14 @@ import * as RendererWorker from '../Rpc/Rpc.ts'
 
 interface Services {
   readonly children: Map<string, string | undefined>
-  readonly declarations: Map<string, any>
+  readonly declarations: Map<string, ExtensionRpcDeclaration & { readonly extensionId: string | undefined }>
   readonly extensionVersions: Map<string, number>
   nextChild: number
   readonly ports: Map<Rpc, string | undefined>
 }
 
 interface PortRpc extends Rpc {
-  readonly ipc: { execute: (command: string, ...args: readonly any[]) => Promise<any> }
+  readonly ipc: { execute: (command: string, ...args: readonly unknown[]) => Promise<unknown> }
 }
 
 const applications = new Map<number, Services>()
@@ -31,11 +32,11 @@ const getServices = (application: ExtensionsState.ExtensionsState): Services => 
   return services
 }
 
-export const register = (extension: any, platform: number): void => {
+export const register = (extension: DiscoveredExtension, platform: number): void => {
   const application = ExtensionsState.get(extension.applicationId)
   ExtensionsState.assertCurrentApplication(extension)
   const services = getServices(application)
-  const prefix = getUrlPrefix(platform, extension.path)
+  const prefix = getUrlPrefix(platform, extension.path!)
   const declarations = extension.rpc || []
   for (const info of declarations) {
     if (info.type !== 'web-worker') {
@@ -45,7 +46,7 @@ export const register = (extension: any, platform: number): void => {
   }
 }
 
-export const getRpcInfo = (application: ExtensionsState.ExtensionsState, id: string): any => {
+export const getRpcInfo = (application: ExtensionsState.ExtensionsState, id: string): ExtensionRpcDeclaration => {
   const info = getServices(application).declarations.get(id)
   if (!info) throw new Error(`Rpc not found ${id}`)
   return info
@@ -53,7 +54,7 @@ export const getRpcInfo = (application: ExtensionsState.ExtensionsState, id: str
 
 export const createWorker = async (
   application: ExtensionsState.ExtensionsState,
-  info: any,
+  info: Pick<ExtensionRpcDeclaration, 'contentSecurityPolicy' | 'name' | 'url'>,
   port: MessagePort,
   legacy = false,
   extensionId?: string,
@@ -101,12 +102,12 @@ export const createFileSystemPort = async (application: ExtensionsState.Extensio
   const rpc = (await PlainMessagePortRpc.create({ commandMap: {}, messagePort: port })) as PortRpc
   // Bind only this connection: registering callbacks globally would let the
   // second IDE replace the first IDE's filesystem routing.
-  rpc.ipc.execute = async (command: string, ...args: readonly any[]): Promise<any> => {
+  rpc.ipc.execute = async (command: string, ...args: readonly unknown[]): Promise<unknown> => {
     ExtensionsState.assertCurrentApplication(application)
     const method = command.startsWith('FileSystem.') ? command.slice('FileSystem.'.length) : ''
     if (!fileSystemMethods.has(method)) throw new Error(`Unsupported application filesystem command: ${command}`)
     const value = await RendererWorker.invoke('Application.execute', application.applicationId, command, ...args)
-    return method === 'stat' ? value.type : value
+    return method === 'stat' ? (value as { readonly type: unknown }).type : value
   }
   try {
     ExtensionsState.assertCurrentApplication(application)

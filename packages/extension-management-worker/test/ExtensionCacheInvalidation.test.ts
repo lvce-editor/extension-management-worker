@@ -45,7 +45,9 @@ afterEach(() => {
 
 test('disableExtension2 disposes the worker before deferring the cache invalidation', async () => {
   jest.useFakeTimers()
-  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as any)
+  IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as unknown as Parameters<
+    typeof IsolatedExtensionHostWorkerState.set
+  >[1])
 
   await disableExtension2('sample.extension', PlatformType.Test)
 
@@ -128,7 +130,7 @@ test('getAllExtensionsWithState caches shared-process discovery', async () => {
 
 test('concurrent extension discovery requests share the in-flight shared-process request', async () => {
   ExtensionsState.setPlatform(PlatformType.Test)
-  const { promise, resolve: resolveExtensions } = Promise.withResolvers<readonly any[]>()
+  const { promise, resolve: resolveExtensions } = Promise.withResolvers<readonly unknown[]>()
   state.sharedProcess?.[Symbol.dispose]()
   state.sharedProcess = SharedProcess.registerMockRpc({
     'ExtensionManagement.getAllExtensions'() {

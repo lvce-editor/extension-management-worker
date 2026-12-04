@@ -5,7 +5,7 @@ export const name = 'language-server.crash-on-completion'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/failing-native-language-servers/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   await Main.openUri(`${workspaceUri}/crash-on-completion.crash-on-completion`)
   await Editor.setCursor(0, 4)
 

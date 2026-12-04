@@ -14,7 +14,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
     const content = await FileSystem.readFile(`${memoryWorkspaceUri}/${relativePath}`)
     await FileSystem.writeFile(`${workspaceUri}/${relativePath}`, content)
   }
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const documentUri = `${workspaceUri}/src/completion.erl`
   const source = await FileSystem.readFile(documentUri)
   const expectedCompletionName = 'native_language_server_completion'
@@ -23,6 +23,7 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
   const expectedCompletion = `${expectedCompletionName}/0`
   let lastCompletionItems: readonly { readonly label?: string }[]
   let deadline: number | undefined
+  // eslint-disable-next-line e2e/no-manual-retry -- Language-server indexing continues after activation. Poll the provider before opening the editor UI.
   do {
     lastCompletionItems = await Extension.executeCompletionProvider(
       {

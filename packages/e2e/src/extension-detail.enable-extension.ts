@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'extension-detail.enable-extension'
 
+// Requires the integrated extension detail view and its enablement controls.
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, ExtensionDetail, Locator }) => {

@@ -5,7 +5,7 @@ export const name = 'language-server.typescript-native-diagnostics-unknown-name'
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const fixtureUri = import.meta.resolve('../fixtures/typescript-native-language-server/workspace')
   const workspaceUri = await FileSystem.loadFixture(fixtureUri)
-  await Workspace.setPath(workspaceUri)
+  await Workspace.setUri(workspaceUri)
   const text = 'const value = missingValue'
   const edits = await Extension.executeFormattingProvider({
     languageId: 'typescript-native-diagnostic-driver',

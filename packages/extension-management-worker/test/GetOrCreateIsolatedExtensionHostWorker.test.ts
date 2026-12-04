@@ -21,7 +21,7 @@ test('createIsolatedExtensionHostWorker launches extension main entry', async ()
     send: () => {},
   }
   const createRpc = async (options: {
-    readonly commandMap: any
+    readonly commandMap: unknown
     readonly isMessagePortOpen: boolean
     readonly send: (port: MessagePort) => Promise<void>
   }): Promise<Rpc> => {
@@ -61,7 +61,7 @@ test('createIsolatedExtensionHostWorker launches extension main entry with fallb
     send: () => {},
   }
   const createRpc = async (options: {
-    readonly commandMap: any
+    readonly commandMap: unknown
     readonly isMessagePortOpen: boolean
     readonly send: (port: MessagePort) => Promise<void>
   }): Promise<Rpc> => {
@@ -102,9 +102,9 @@ test('createIsolatedExtensionHostWorker exposes only the restricted node rpc fac
     path: '/extensions/builtin.prettier',
     rpc: [],
   })
-  let globalCommandMap: Readonly<Record<string, (...args: readonly any[]) => any>> = {}
+  let globalCommandMap: Readonly<Record<string, (...args: readonly unknown[]) => unknown>> = {}
   const createRpc = async (options: {
-    readonly commandMap: Readonly<Record<string, (...args: readonly any[]) => any>>
+    readonly commandMap: Readonly<Record<string, (...args: readonly unknown[]) => unknown>>
     readonly isMessagePortOpen: boolean
     readonly send: (port: MessagePort) => Promise<void>
   }) => {
@@ -115,7 +115,7 @@ test('createIsolatedExtensionHostWorker exposes only the restricted node rpc fac
       invoke: async () => undefined,
       invokeAndTransfer: async () => undefined,
       ipc: {
-        execute(method: string, ...params: readonly any[]): any {
+        execute(method: string, ...params: readonly unknown[]): unknown {
           return globalCommandMap[method](...params)
         },
       },

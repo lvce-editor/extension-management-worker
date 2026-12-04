@@ -16,7 +16,7 @@ const getHiddenExtensionIds = async (): Promise<readonly string[]> => {
 }
 
 const assertType: (type: string) => asserts type is Notification['type'] = (type) => {
-  if (type !== 'error' && type !== 'info' && type !== 'warning') {
+  if (!['error', 'info', 'warning'].includes(type)) {
     throw new TypeError(`Invalid notification type: ${type}`)
   }
 }

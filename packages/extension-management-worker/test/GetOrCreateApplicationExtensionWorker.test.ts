@@ -41,8 +41,8 @@ afterEach(() => {
 test('worker callbacks retain the application generation and file-watcher ownership', async () => {
   const invokeApplication = jest.fn((...args: readonly unknown[]) => args)
   Object.assign(CommandMapRef.commandMapRef, { 'Extensions.getPreference': () => 'legacy', 'Extensions.invokeForApplication': invokeApplication })
-  const send = jest.fn(async (..._args: readonly any[]) => {})
-  const rpc = { dispose: async () => {}, ipc: { execute: (_method: string, ..._args: readonly any[]): any => undefined } }
+  const send = jest.fn(async (..._args: readonly unknown[]) => {})
+  const rpc = { dispose: async () => {}, ipc: { execute: (_method: string, ..._args: readonly unknown[]): unknown => undefined } }
   const application = ExtensionsState.get('preview')
   await createIsolatedExtensionHostWorker(
     'sample',

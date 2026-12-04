@@ -56,7 +56,7 @@ jobs:
         id: npm-cache
         with:
           path: '**/node_modules'
-          key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
+          key: ${{ runner.os }}-${{ runner.arch }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
       - name: npm ci
         run: npm ci
         if: steps.npm-cache.outputs.cache-hit != 'true'
@@ -68,6 +68,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-24.04'
         with:
+          if-no-files-found: error
           name: dist
           path: ./.tmp/dist
 

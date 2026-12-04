@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'workspace-enable-extension.preserves-other-ids'
 
+// Requires the integrated workspace extension enablement commands and persisted workspace settings.
 export const skip = 1
 
 export const test: Test = async ({ Command, FileSystem, Workspace }) => {

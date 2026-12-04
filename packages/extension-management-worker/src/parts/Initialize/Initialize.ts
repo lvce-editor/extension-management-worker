@@ -23,7 +23,13 @@ const defaultDependencies: InitializeDependencies = {
   invokeRenderer: RendererWorker.invoke,
 }
 
-export const initialize = async (platform: number, developmentConfig: DevelopmentConfig = {}, dependencies = defaultDependencies) => {
+type InitializeArguments = readonly [platform: number, developmentConfig?: DevelopmentConfig, dependencies?: InitializeDependencies]
+
+export type InitializeCommand = (...args: InitializeArguments) => Promise<void>
+
+export const initialize: InitializeCommand = async (
+  ...[platform, developmentConfig = {}, dependencies = defaultDependencies]: InitializeArguments
+) => {
   ExtensionsState.setPlatform(platform)
   await Promise.all([dependencies.initializeMainProcess(platform), dependencies.initializeSharedProcess(platform)])
   const extensions = developmentConfig.extensions || []

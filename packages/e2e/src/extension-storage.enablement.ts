@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'extension-storage.enablement'
 
+// eslint-disable-next-line e2e/require-assertion -- The bundled storage fixture checks persisted values after each cache worker restart.
 export const test: Test = async () => {
   const fixtureUrl = import.meta.resolve('../.tmp/storage-persistence.js')
   const fixture = await import(fixtureUrl)

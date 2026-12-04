@@ -27,11 +27,11 @@ interface ExtensionManifest {
   readonly uri?: string
 }
 
-interface TextDocument {
+export interface TextDocument {
   readonly languageId: string
 }
 
-interface DiagnosticProviderResultPort {
+export interface DiagnosticProviderResultPort {
   postMessage(message: unknown): void
 }
 

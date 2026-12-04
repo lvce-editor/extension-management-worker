@@ -1,7 +1,7 @@
 import type { ExtensionManifest } from '../GetViewsTypes/GetViewsTypes.ts'
 import { toView } from '../ToView/ToView.ts'
 
-export const getExtensionViews = (extension: ExtensionManifest, assetDir: string, platform: number): readonly any[] => {
+export const getExtensionViews = (extension: ExtensionManifest, assetDir: string, platform: number): readonly ReturnType<typeof toView>[] => {
   if (!Array.isArray(extension.views)) {
     return []
   }

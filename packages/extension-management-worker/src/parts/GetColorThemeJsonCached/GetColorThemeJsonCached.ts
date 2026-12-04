@@ -3,11 +3,11 @@ import * as GetColorThemeJsonCacheKey from '../GetColorThemeJsonCacheKey/GetColo
 
 const cacheName = 'color-themes'
 
-export const getColorThemeJsonCached = async (source: string, validator: string, getJson: () => Promise<any>, forceReload = false): Promise<any> => {
+export const getColorThemeJsonCached = async <T>(source: string, validator: string, getJson: () => Promise<T>, forceReload = false): Promise<T> => {
   const cacheKey = GetColorThemeJsonCacheKey.getColorThemeJsonCacheKey(source)
   if (!forceReload) {
     try {
-      const cached = await CacheStorage.getJson(cacheKey, cacheName)
+      const cached = await CacheStorage.getJson<{ readonly validator: string; readonly json: T }>(cacheKey, cacheName)
       if (cached?.validator === validator) {
         return cached.json
       }

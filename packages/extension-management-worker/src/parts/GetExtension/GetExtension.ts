@@ -1,3 +1,4 @@
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 import * as ExtensionEnablementState from '../ExtensionEnablementState/ExtensionEnablementState.ts'
 import * as GetExtensions from '../GetExtensions/GetExtensions.ts'
 import * as WorkspaceExtensionEnablementStorage from '../WorkspaceExtensionEnablementStorage/WorkspaceExtensionEnablementStorage.ts'
@@ -17,7 +18,7 @@ const getEnablementState = (
   return disabled ? ExtensionEnablementState.DisabledGlobally : ExtensionEnablementState.EnabledGlobally
 }
 
-export const getExtension = async (id: string, assetDir: string, platform: number): Promise<any> => {
+export const getExtension = async (id: string, assetDir: string, platform: number): Promise<DiscoveredExtension | undefined> => {
   const allExtensions = await GetExtensions.getAllExtensions(assetDir, platform)
   for (const extension of allExtensions) {
     if (extension.id === id) {

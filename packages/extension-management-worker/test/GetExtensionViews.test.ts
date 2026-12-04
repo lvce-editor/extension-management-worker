@@ -31,5 +31,5 @@ test('getExtensionViews ignores extensions without manifest views', () => {
 })
 
 test('getExtensionViews ignores invalid manifest view ids', () => {
-  expect(getExtensionViews({ id: 'sample.extension', views: [{ id: 1 as any }] }, '', PlatformType.Remote)).toEqual([])
+  expect(getExtensionViews({ id: 'sample.extension', views: [{ id: 1 as unknown as string }] }, '', PlatformType.Remote)).toEqual([])
 })

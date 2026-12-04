@@ -1,4 +1,5 @@
 import type { Rpc } from '@lvce-editor/rpc'
+import type { CreateViewInstanceResult } from '../ExtensionView/ExtensionView.ts'
 import * as ActivateByEvent from '../ActivateByEvent/ActivateByEvent.ts'
 import { disposeExtensionRuntime } from '../DisposeExtensionRuntime/DisposeExtensionRuntime.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
@@ -19,7 +20,7 @@ interface ViewSnapshot {
 
 interface Dependencies {
   readonly activateByEvent: typeof ActivateByEvent.activateByEvent
-  readonly createViewInstance: typeof ExtensionView.createViewInstance
+  readonly createViewInstance: (...args: Readonly<Parameters<typeof ExtensionView.createViewInstance>>) => Promise<CreateViewInstanceResult>
   readonly disposeExtensionRuntime: typeof disposeExtensionRuntime
   readonly getRpc: typeof IsolatedExtensionHostWorkerState.get
   readonly getRuntimeStatus: typeof ExtensionsState.getRuntimeStatus

@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-
 import * as Assert from '@lvce-editor/assert'
+/* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import { PlatformType } from '@lvce-editor/constants'
 import { RendererWorker, SharedProcess } from '@lvce-editor/rpc-registry'
+import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import * as ExtensionsStateModule from '../ExtensionsState/ExtensionsState.ts'
 import { getExtensionEnablement } from '../GetExtensionEnablement/GetExtensionEnablement.ts'
@@ -11,20 +11,24 @@ import { getWebExtensions } from '../GetWebExtensions/GetWebExtensions.ts'
 import { canRunOnRemote, isExtensionCompatible } from '../IsExtensionCompatible/IsExtensionCompatible.ts'
 import * as WorkspaceExtensionEnablementStorage from '../WorkspaceExtensionEnablementStorage/WorkspaceExtensionEnablementStorage.ts'
 
-const withDisabledState = (extensions: readonly any[], disabledIds: readonly string[], enabledIds: readonly string[] = []): readonly any[] => {
+const withDisabledState = (
+  extensions: readonly DiscoveredExtension[],
+  disabledIds: readonly string[],
+  enabledIds: readonly string[] = [],
+): readonly DiscoveredExtension[] => {
   if (disabledIds.length === 0 && enabledIds.length === 0) {
     return extensions
   }
   const disabledIdsSet = new Set(disabledIds)
   const enabledIdsSet = new Set(enabledIds)
   return extensions.map((extension) => {
-    if (disabledIdsSet.has(extension.id)) {
+    if (disabledIdsSet.has(extension.id!)) {
       return {
         ...extension,
         disabled: true,
       }
     }
-    if (enabledIdsSet.has(extension.id) && extension.disabled === true) {
+    if (enabledIdsSet.has(extension.id!) && extension.disabled === true) {
       return {
         ...extension,
         disabled: false,
@@ -34,7 +38,11 @@ const withDisabledState = (extensions: readonly any[], disabledIds: readonly str
   })
 }
 
-const getExtensionsWithState = async (extensions: readonly any[], extensionsState: ExtensionsState, platform: number): Promise<readonly any[]> => {
+const getExtensionsWithState = async (
+  extensions: readonly DiscoveredExtension[],
+  extensionsState: ExtensionsState,
+  platform: number,
+): Promise<readonly DiscoveredExtension[]> => {
   if (extensionsState.applicationId !== undefined) {
     const byId = new Map(extensions.map((extension) => [extension.id, extension]))
     return withDisabledState(byId.values().toArray(), extensionsState.disabledIds).map((extension) => ({
@@ -56,7 +64,7 @@ const getExtensionsWithState = async (extensions: readonly any[], extensionsStat
   return withDisabledState(extensionsWithDisabledState, workspaceDisabledIds, workspaceEnabledIds)
 }
 
-const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: readonly string[]): Promise<readonly any[]> => {
+const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: readonly string[]): Promise<readonly DiscoveredExtension[]> => {
   const current = ExtensionsStateModule.get(extensionsState.applicationId)
   const requestedFields = fields === undefined ? undefined : [...new Set([...fields, 'id', 'disabled'])]
   const cached = current.cachedExtensions
@@ -68,8 +76,8 @@ const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: r
   }
   const extensions = Promise.try(() =>
     requestedFields === undefined
-      ? SharedProcess.invoke('ExtensionManagement.getAllExtensions')
-      : SharedProcess.invoke('ExtensionManagement.getAllExtensions', requestedFields),
+      ? (SharedProcess.invoke('ExtensionManagement.getAllExtensions') as Promise<readonly DiscoveredExtension[]>)
+      : (SharedProcess.invoke('ExtensionManagement.getAllExtensions', requestedFields) as Promise<readonly DiscoveredExtension[]>),
   )
   ExtensionsStateModule.update({ cachedExtensions: { extensions, fields: requestedFields } }, extensionsState.applicationId)
   void extensions.catch(() => {
@@ -83,9 +91,9 @@ const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: r
 }
 
 // Filter static contributions only; effective enablement must still be resolved.
-type ManifestFilter = (extension: any) => boolean
+type ManifestFilter = (extension: DiscoveredExtension) => boolean
 
-const filterManifests = (extensions: readonly any[], matchesManifest: ManifestFilter | undefined): readonly any[] => {
+const filterManifests = (extensions: readonly DiscoveredExtension[], matchesManifest: ManifestFilter | undefined): readonly DiscoveredExtension[] => {
   return matchesManifest === undefined ? extensions : extensions.filter(matchesManifest)
 }
 
@@ -94,7 +102,7 @@ const getLocalExtensionsWithState = async (
   platform: number,
   fields: readonly string[] | undefined,
   matchesManifest: ManifestFilter | undefined,
-): Promise<readonly any[]> => {
+): Promise<readonly DiscoveredExtension[]> => {
   const local = await getSharedProcessExtensions(extensionsState, fields)
   const candidates = [...local, ...extensionsState.webExtensions]
   // Application overlays must be resolved before filtering duplicate ids.
@@ -119,7 +127,7 @@ export const getAllExtensionsWithState = async (
     }
   }
   const meta = extensionsState.webExtensions
-  let extensions: readonly any[]
+  let extensions: readonly DiscoveredExtension[]
   if (resolvedPlatform === PlatformType.Web) {
     const cache = ExtensionsStateModule.getOrCreateWebExtensionsCache(extensionsState)
     const webExtensions = await getWebExtensions(resolvedAssetDir, cache)
@@ -147,7 +155,8 @@ export const getAllExtensionsWithState = async (
   if (fields === undefined) {
     return extensions
   }
-  return extensions.map((extension) =>
-    Object.fromEntries(fields.filter((field) => Object.hasOwn(extension, field)).map((field) => [field, extension[field]])),
+  return extensions.map(
+    (extension) =>
+      Object.fromEntries(fields.filter((field) => Object.hasOwn(extension, field)).map((field) => [field, extension[field]])) as DiscoveredExtension,
   )
 }

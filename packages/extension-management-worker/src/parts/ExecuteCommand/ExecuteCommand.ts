@@ -20,7 +20,7 @@ interface ExtensionManifest {
   readonly id?: string
   readonly path?: string
   readonly uri?: string
-  readonly workspaceTransport?: { readonly command: string }
+  readonly workspaceTransport?: { readonly command?: string }
 }
 
 const getExtensionId = (extension: ExtensionManifest): string => {
@@ -79,7 +79,7 @@ export const executeCommand = async (extensionsState: ExtensionsState, id: strin
   return executeRendererCommand(id, args, extensionsState.applicationId)
 }
 
-interface ExecuteCommandResult {
+export interface ExecuteCommandResult {
   readonly result: unknown
   readonly wasFound: boolean
 }

@@ -47,7 +47,7 @@ const validateExternalConnectSource = (source: string, applicationOrigin: string
   if (allowedConnectSchemeSources.has(source) || loopbackWildcardPortSourceRegex.test(source)) {
     return source
   }
-  if (source.includes('*') || source === `'none'` || source === 'http:' || source === 'ws:') {
+  if (source === `'none'` || source === 'http:' || source === 'ws:' || source.includes('*')) {
     throw new Error(`invalid isolated extension connect source ${source}`)
   }
   let url: URL

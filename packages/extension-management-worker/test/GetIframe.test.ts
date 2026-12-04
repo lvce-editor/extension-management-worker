@@ -11,7 +11,7 @@ test('getIframe creates iframe metadata from a contributed iframe', () => {
           credentialless: false,
           csp: "default-src 'self'",
           path: 'view.html',
-          sandbox: ['allow-scripts', 1 as any],
+          sandbox: ['allow-scripts', 1 as unknown as string],
         },
       },
       '',

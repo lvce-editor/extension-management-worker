@@ -1,10 +1,15 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 
 export const getLanguageServerRootUri = async (): Promise<string | undefined> => {
+  let workspaceUri: unknown
   try {
-    const workspacePath = await RendererWorker.invoke('Workspace.getPath')
-    return typeof workspacePath === 'string' && workspacePath ? workspacePath : undefined
+    workspaceUri = await RendererWorker.invoke('Workspace.getUri')
   } catch {
-    return undefined
+    try {
+      workspaceUri = await RendererWorker.invoke('Workspace.getPath')
+    } catch {
+      return undefined
+    }
   }
+  return typeof workspaceUri === 'string' && workspaceUri ? workspaceUri : undefined
 }

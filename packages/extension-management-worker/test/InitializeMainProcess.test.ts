@@ -12,9 +12,9 @@ const createDependencies = (): MainProcessDependencies => {
     send: jest.fn(),
   }
   return {
-    createRpc: jest.fn((options: Readonly<{ readonly send: (port: MessagePort) => Promise<void> }>) => {
+    createRpc: jest.fn(async (options: Readonly<{ readonly send: (port: MessagePort) => Promise<void> }>) => {
       const { port1 } = new MessageChannel()
-      void options.send(port1)
+      await options.send(port1)
       return rpc
     }),
     invokeRendererAndTransfer: jest.fn(async () => undefined),

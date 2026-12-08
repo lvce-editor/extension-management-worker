@@ -44,6 +44,44 @@ test('getStatusBarItems should collect items from isolated extension workers', a
   ])
 })
 
+test('getStatusBarItems skips a runtime that is disposed while its query is pending', async () => {
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => [{ name: 'one', text: 'One' }],
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+  IsolatedExtensionHostWorkerState.set('extension-2', {
+    // A disposed worker never responds.
+    invoke: async () => new Promise(() => {}),
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  const result = GetStatusBarItems.getStatusBarItems()
+  IsolatedExtensionHostWorkerState.remove('extension-2')
+
+  await expect(result).resolves.toEqual([{ extensionId: 'extension-1', name: 'one', text: 'One' }])
+})
+
+test('getStatusBarItems skips a runtime that is replaced while its query is pending', async () => {
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => new Promise(() => {}),
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  const result = GetStatusBarItems.getStatusBarItems()
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => [{ name: 'new', text: 'New' }],
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  await expect(result).resolves.toEqual([])
+})
+
+test('getStatusBarItems reports errors from a runtime that is still registered', async () => {
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => {
+      throw new Error('provider failed')
+    },
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  await expect(GetStatusBarItems.getStatusBarItems()).rejects.toThrow('provider failed')
+})
+
 test('getStatusBarItemContextMenuItems queries the matching isolated extension worker', async () => {
   IsolatedExtensionHostWorkerState.set('extension-1', {
     invoke: async (method: string, providerId: string) => {

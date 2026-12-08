@@ -5,6 +5,15 @@ const getItems = async (rpc: Rpc): Promise<readonly Readonly<Record<string, unkn
   return rpc.invoke('ExtensionApi.getStatusBarItems')
 }
 
+const getItemsUnlessRemoved = async (rpc: Rpc): Promise<readonly Readonly<Record<string, unknown>>[]> => {
+  const removed = async (): Promise<readonly Readonly<Record<string, unknown>>[]> => {
+    await IsolatedExtensionHostWorkerState.waitForRemoval(rpc)
+    return []
+  }
+  // Disabling an extension disposes its runtime, which then never answers a query that is still pending.
+  return Promise.race([getItems(rpc), removed()])
+}
+
 export const getStatusBarItems = async (applicationId?: string): Promise<readonly Readonly<Record<string, unknown>>[]> => {
   const extensionIds = IsolatedExtensionHostWorkerState.getIds(applicationId)
   const results = await Promise.all(
@@ -13,7 +22,7 @@ export const getStatusBarItems = async (applicationId?: string): Promise<readonl
       if (!rpc) {
         return []
       }
-      const items = await getItems(rpc)
+      const items = await getItemsUnlessRemoved(rpc)
       return items.map((item) => ({ ...item, extensionId }))
     }),
   )

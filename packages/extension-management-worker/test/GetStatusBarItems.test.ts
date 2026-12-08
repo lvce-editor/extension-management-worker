@@ -44,6 +44,32 @@ test('getStatusBarItems should collect items from isolated extension workers', a
   ])
 })
 
+test('getStatusBarItems skips a runtime that is disposed while its query is pending', async () => {
+  const { promise, reject } = Promise.withResolvers<never>()
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => [{ name: 'one', text: 'One' }],
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+  IsolatedExtensionHostWorkerState.set('extension-2', {
+    invoke: async () => promise,
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  const result = GetStatusBarItems.getStatusBarItems()
+  IsolatedExtensionHostWorkerState.remove('extension-2')
+  reject(new Error('Rpc was disposed before ExtensionApi.getStatusBarItems received a response'))
+
+  await expect(result).resolves.toEqual([{ extensionId: 'extension-1', name: 'one', text: 'One' }])
+})
+
+test('getStatusBarItems reports errors from a runtime that is still registered', async () => {
+  IsolatedExtensionHostWorkerState.set('extension-1', {
+    invoke: async () => {
+      throw new Error('provider failed')
+    },
+  } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
+
+  await expect(GetStatusBarItems.getStatusBarItems()).rejects.toThrow('provider failed')
+})
+
 test('getStatusBarItemContextMenuItems queries the matching isolated extension worker', async () => {
   IsolatedExtensionHostWorkerState.set('extension-1', {
     invoke: async (method: string, providerId: string) => {

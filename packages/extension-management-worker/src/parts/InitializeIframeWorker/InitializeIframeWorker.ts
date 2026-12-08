@@ -3,7 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import * as IframeWorkerState from '../IframeWorkerState/IframeWorkerState.ts'
 
 export const initializeIframeWorker = async (): Promise<Rpc> => {
-  const rpc = await LazyTransferMessagePortRpcParent.create({
+  const rpc = LazyTransferMessagePortRpcParent.create({
     commandMap: {},
     async send(port) {
       await RendererWorker.sendMessagePortToIconThemeWorker(port, 0)

@@ -13,8 +13,16 @@ export const getStatusBarItems = async (applicationId?: string): Promise<readonl
       if (!rpc) {
         return []
       }
-      const items = await getItems(rpc)
-      return items.map((item) => ({ ...item, extensionId }))
+      try {
+        const items = await getItems(rpc)
+        return items.map((item) => ({ ...item, extensionId }))
+      } catch (error) {
+        // Disabling an extension disposes its runtime, which can reject a query that is still pending.
+        if (IsolatedExtensionHostWorkerState.get(extensionId, applicationId) !== rpc) {
+          return []
+        }
+        throw error
+      }
     }),
   )
   return results.flat()

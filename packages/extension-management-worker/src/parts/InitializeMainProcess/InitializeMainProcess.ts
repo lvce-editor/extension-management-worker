@@ -28,7 +28,7 @@ export const initializeMainProcess = async (platform: number, dependencies: Main
   if (platform !== PlatformType.Electron) {
     return
   }
-  const rpc: Rpc = await dependencies.createRpc({
+  const rpc: Rpc = dependencies.createRpc({
     commandMap: CommandMapRef.commandMapRef,
     send(port) {
       return sendMessagePort(port, dependencies)

@@ -6,6 +6,7 @@ import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExten
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import * as ExtensionsStateModule from '../ExtensionsState/ExtensionsState.ts'
 import { getExtensionEnablement } from '../GetExtensionEnablement/GetExtensionEnablement.ts'
+import { getExtensionsEtag } from '../GetExtensionsEtag/GetExtensionsEtag.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
 import { getWebExtensions } from '../GetWebExtensions/GetWebExtensions.ts'
 import { canRunOnRemote, isExtensionCompatible } from '../IsExtensionCompatible/IsExtensionCompatible.ts'
@@ -64,6 +65,17 @@ const getExtensionsWithState = async (
   return withDisabledState(extensionsWithDisabledState, workspaceDisabledIds, workspaceEnabledIds)
 }
 
+const discoverSharedProcessExtensions = async (
+  etag: Promise<string | undefined>,
+  requestedFields: readonly string[] | undefined,
+): Promise<readonly DiscoveredExtension[]> => {
+  await etag
+  if (requestedFields === undefined) {
+    return SharedProcess.invoke('ExtensionManagement.getAllExtensions') as Promise<readonly DiscoveredExtension[]>
+  }
+  return SharedProcess.invoke('ExtensionManagement.getAllExtensions', requestedFields) as Promise<readonly DiscoveredExtension[]>
+}
+
 const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: readonly string[]): Promise<readonly DiscoveredExtension[]> => {
   const current = ExtensionsStateModule.get(extensionsState.applicationId)
   const requestedFields = fields === undefined ? undefined : [...new Set([...fields, 'id', 'disabled'])]
@@ -74,12 +86,10 @@ const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: r
       return cached.extensions
     }
   }
-  const extensions = Promise.try(() =>
-    requestedFields === undefined
-      ? (SharedProcess.invoke('ExtensionManagement.getAllExtensions') as Promise<readonly DiscoveredExtension[]>)
-      : (SharedProcess.invoke('ExtensionManagement.getAllExtensions', requestedFields) as Promise<readonly DiscoveredExtension[]>),
-  )
-  ExtensionsStateModule.update({ cachedExtensions: { extensions, fields: requestedFields } }, extensionsState.applicationId)
+  // Read the etag before discovery so that changes during discovery are detected later.
+  const etag = getExtensionsEtag()
+  const extensions = discoverSharedProcessExtensions(etag, requestedFields)
+  ExtensionsStateModule.update({ cachedExtensions: { etag, extensions, fields: requestedFields } }, extensionsState.applicationId)
   void extensions.catch(() => {
     try {
       ExtensionsStateModule.clearCachedExtensions(extensionsState.applicationId, extensions)

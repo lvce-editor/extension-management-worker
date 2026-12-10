@@ -441,5 +441,5 @@ test('projected desktop manifests still select and execute diagnostic providers'
   expect(providerRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', document]])
   expect(requestedFields).toEqual(expect.arrayContaining(['browser', 'diagnosticProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
   expect(requestedFields).not.toContain('description')
-  expect(sharedProcess.invocations).toHaveLength(1)
+  expect(sharedProcess.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })

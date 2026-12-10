@@ -125,7 +125,7 @@ test('getAllExtensionsWithState caches shared-process discovery', async () => {
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getAllExtensions']])
+  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
 })
 
 test('concurrent extension discovery requests share the in-flight shared-process request', async () => {
@@ -141,7 +141,7 @@ test('concurrent extension discovery requests share the in-flight shared-process
   const first = getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   const second = getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   await new Promise<void>((resolve) => setImmediate(resolve))
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getAllExtensions']])
+  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
   resolveExtensions([{ id: 'sample.extension', isolated: true }])
   await Promise.all([first, second])
 })
@@ -149,9 +149,11 @@ test('concurrent extension discovery requests share the in-flight shared-process
 test('failed extension discovery can be retried', async () => {
   ExtensionsState.setPlatform(PlatformType.Test)
   state.sharedProcess?.[Symbol.dispose]()
+  let discovery = 0
   state.sharedProcess = SharedProcess.registerMockRpc({
     'ExtensionManagement.getAllExtensions'() {
-      if (state.sharedProcess?.invocations.length === 1) {
+      discovery++
+      if (discovery === 1) {
         throw new Error('temporary failure')
       }
       return [{ id: 'sample.extension', isolated: true }]
@@ -162,7 +164,7 @@ test('failed extension discovery can be retried', async () => {
   await expect(getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)).resolves.toEqual([
     { id: 'sample.extension', isolated: true },
   ])
-  expect(state.sharedProcess.invocations).toHaveLength(2)
+  expect(discovery).toBe(2)
 })
 
 test('extension cache invalidation refreshes shared-process discovery', async () => {
@@ -180,7 +182,12 @@ test('extension cache invalidation refreshes shared-process discovery', async ()
   await invalidateExtensionsCache()
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getAllExtensions'], ['ExtensionManagement.getAllExtensions']])
+  expect(state.sharedProcess.invocations).toEqual([
+    ['ExtensionManagement.getExtensionsEtag'],
+    ['ExtensionManagement.getAllExtensions'],
+    ['ExtensionManagement.getExtensionsEtag'],
+    ['ExtensionManagement.getAllExtensions'],
+  ])
 })
 
 test('extension cache invalidation clears application discovery caches', async () => {
@@ -199,7 +206,7 @@ test('extension cache invalidation clears application discovery caches', async (
     await invalidateExtensionsCache()
     await getAllExtensionsWithState(ExtensionsState.get('cache-invalidation-test'), '/assets', PlatformType.Test)
 
-    expect(state.sharedProcess.invocations).toHaveLength(2)
+    expect(state.sharedProcess.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(2)
   } finally {
     ExtensionsState.removeApplication('cache-invalidation-test')
   }

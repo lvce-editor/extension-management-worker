@@ -127,7 +127,7 @@ test('activateByEvent does not notify the renderer again when an extension is al
   await activateByEvent('onCommand:test', '/assets', PlatformType.Electron)
   await jest.runAllTimersAsync()
 
-  expect(state.sharedProcess?.invocations).toHaveLength(1)
+  expect(state.sharedProcess?.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
   expect(getExtensionChangeInvocations()).toEqual([['Layout.handleExtensionsChanged']])
 })
 

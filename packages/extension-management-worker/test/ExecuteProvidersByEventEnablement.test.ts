@@ -40,7 +40,7 @@ test('unmatched provider events do not read global or workspace enablement', asy
   }
   expect(files.invocations).toEqual([])
   expect(renderer.invocations).toEqual([['Layout.getAssetDir']])
-  expect(shared.invocations).toHaveLength(1)
+  expect(shared.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
 test('matching providers keep reading current enablement instead of caching a disabled result', async () => {

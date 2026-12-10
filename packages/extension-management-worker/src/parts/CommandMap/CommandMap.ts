@@ -4,6 +4,7 @@ import type { ExtensionsState as ExtensionState } from '../ExtensionsState/Exten
 import { activateByEvent } from '../ActivateByEvent/ActivateByEvent.ts'
 import { addExtension } from '../AddExtension/AddExtension.ts'
 import { addWebExtension } from '../AddWebExtension/AddWebExtension.ts'
+import { checkForExtensionChanges } from '../CheckForExtensionChanges/CheckForExtensionChanges.ts'
 import { createWebViewWorkerRpc2 } from '../CreateWebViewRpc2/CreateWebViewRpc2.ts'
 import { createWebViewWorkerRpc } from '../CreateWebViewRpc/CreateWebViewRpc.ts'
 import { disableExtension2 } from '../DisableExtension2/DisableExtension2.ts'
@@ -236,6 +237,7 @@ export const commandMap = {
   'Extensions.activateByEvent': activateByEvent,
   'Extensions.addExtension': addExtension,
   'Extensions.addWebExtension': addWebExtension,
+  'Extensions.checkForExtensionChanges': checkForExtensionChanges,
   'Extensions.clearNotifications': clearNotifications,
   'Extensions.clearOutputChannel': wrapCommand(clearOutputChannel),
   'Extensions.connectWorkspaceFileWatcher': WorkspaceTransport.connectFileWatcher,

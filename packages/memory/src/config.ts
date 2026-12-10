@@ -5,7 +5,8 @@ import { root } from './root.ts'
 // Scoped hover and Code Lens routing: 619,804 -> 621,872 bytes (+0.33%).
 // Typed registry calls: macOS PR CI 622,660 -> 623,532 bytes (+0.14%).
 // Settling status bar queries of removed runtimes: macOS PR CI 623,532 -> 624,416 bytes (+0.14%).
-export const threshold = 624_750
+// Detecting extensions installed by other processes (etag check): macOS PR CI 624,416 -> 626,368 bytes (+0.31%).
+export const threshold = 626_700
 
 export const workerPath = join(root, '.tmp/dist/dist/extensionManagementWorkerMain.js')
 

@@ -40,7 +40,7 @@ test('diagnostic requests without a matching language avoid enablement filesyste
   expect(messages).toEqual(Array.from({ length: 3 }, () => [{ providerCount: 0, providerIds: [], type: 'providers' }, { type: 'done' }]).flat())
   expect(files.invocations).toEqual([])
   expect(renderer.invocations).toEqual([['Layout.getAssetDir']])
-  expect(shared.invocations).toHaveLength(1)
+  expect(shared.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
 test('matching default-disabled diagnostics can be enabled without a stale negative result', async () => {

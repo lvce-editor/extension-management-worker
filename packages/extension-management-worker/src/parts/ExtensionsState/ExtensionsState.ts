@@ -9,7 +9,12 @@ export interface ExtensionsState {
   readonly applicationId?: string | undefined
   readonly cachedActivationEvents: Readonly<Record<string, Promise<void>>>
   readonly cachedExtensions:
-    { readonly extensions: Promise<readonly DiscoveredExtension[]>; readonly fields: readonly string[] | undefined } | undefined
+    | {
+        readonly etag?: Promise<string | undefined>
+        readonly extensions: Promise<readonly DiscoveredExtension[]>
+        readonly fields: readonly string[] | undefined
+      }
+    | undefined
   readonly disabledIds: readonly string[]
   readonly platform: number
   readonly runtimeStatuses: Readonly<Record<string, RuntimeStatus>>
@@ -171,6 +176,17 @@ export const clearCachedExtensions = (applicationId?: string, expected?: Promise
     return
   }
   update({ cachedExtensions: undefined }, applicationId)
+}
+
+export const getCachedExtensionsEtags = (): readonly Promise<string | undefined>[] => {
+  const etags: Promise<string | undefined>[] = []
+  for (const extensionsState of [state.extensionsState, ...applications.values()]) {
+    const etag = extensionsState.cachedExtensions?.etag
+    if (etag) {
+      etags.push(etag)
+    }
+  }
+  return etags
 }
 
 export const clearAllCachedExtensions = (): void => {

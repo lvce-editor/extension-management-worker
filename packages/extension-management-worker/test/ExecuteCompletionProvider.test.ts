@@ -251,5 +251,5 @@ test('projected desktop manifests still select and execute completion providers'
   expect(providerRpc.invocations).toEqual([['ExtensionApi.executeCompletionProvider', document]])
   expect(requestedFields).toEqual(expect.arrayContaining(['browser', 'completionProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
   expect(requestedFields).not.toContain('description')
-  expect(sharedProcess.invocations).toHaveLength(1)
+  expect(sharedProcess.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })

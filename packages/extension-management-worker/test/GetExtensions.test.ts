@@ -31,7 +31,9 @@ test('projects source control actions before returning the RPC response', async 
   expect(await query('/assets', PlatformType.Test, [])).toEqual([{}, {}])
   expect(await query('/assets', PlatformType.Test, ['missing', 'toString'])).toEqual([{}, {}])
   expect(rpc.invocations).toEqual([
+    ['ExtensionManagement.getExtensionsEtag'],
     ['ExtensionManagement.getAllExtensions', ['source-control-actions', 'id', 'disabled']],
+    ['ExtensionManagement.getExtensionsEtag'],
     ['ExtensionManagement.getAllExtensions'],
   ])
 })
@@ -45,7 +47,7 @@ test('projects resolved enablement state and dynamic extension metadata', async 
     { disabled: true, id: 'git' },
     { id: 'dynamic' },
   ])
-  expect(rpc.invocations).toHaveLength(1)
+  expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
 test('rejects invalid field selectors', async () => {
@@ -88,7 +90,7 @@ test('requests projection before shared-process transport while retaining identi
     { disabled: true, name: 'Git' },
   ])
   expect(requestedFields).toEqual(['name', 'disabled', 'id'])
-  expect(rpc.invocations).toHaveLength(1)
+  expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
 test('reuses projected discovery for concurrent reordered fields and subsets', async () => {
@@ -100,7 +102,7 @@ test('reuses projected discovery for concurrent reordered fields and subsets', a
     Promise.all([query('/assets', PlatformType.Test, ['name', 'id']), query('/assets', PlatformType.Test, ['id', 'name'])]),
   ).resolves.toEqual([[{ id: 'sample', name: 'Sample' }], [{ id: 'sample', name: 'Sample' }]])
   await expect(query('/assets', PlatformType.Test, ['id'])).resolves.toEqual([{ id: 'sample' }])
-  expect(rpc.invocations).toHaveLength(1)
+  expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
 test('a projected cache cannot satisfy missing fields or a full-manifest request', async () => {
@@ -120,5 +122,5 @@ test('a projected cache cannot satisfy missing fields or a full-manifest request
   await expect(query('/assets', PlatformType.Test, ['name'])).resolves.toEqual([{ name: 'Sample' }])
   await expect(query('/assets', PlatformType.Test)).resolves.toEqual([manifest])
   await expect(query('/assets', PlatformType.Test, ['description'])).resolves.toEqual([{ description: 'Full metadata' }])
-  expect(rpc.invocations).toHaveLength(3)
+  expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(3)
 })

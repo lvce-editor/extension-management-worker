@@ -114,6 +114,9 @@ export const createIsolatedExtensionHostWorker = async (
               extensionId,
             )
           }
+          if (method === 'Extensions.disposeWebViewWorkerRpc') {
+            return ExtensionApplicationServices.disposeWorker(application, args[0], extensionId)
+          }
           const invokeApplication = (CommandMapRef.commandMapRef as ExtensionCommandMap)['Extensions.invokeForApplication']
           if (!invokeApplication) {
             throw new Error('Application extension command routing is not initialized')

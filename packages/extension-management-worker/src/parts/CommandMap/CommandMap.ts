@@ -159,6 +159,8 @@ const invokeForApplication = async (applicationId: string, method: string, ...ar
         args[0] as Parameters<typeof ExtensionApplicationServices.createWorker>[1],
         args[1] as MessagePort,
       )
+    case 'Extensions.disposeWebViewWorkerRpc':
+      return ExtensionApplicationServices.disposeWorker(application, args[0])
     case 'Extensions.getAllExtensions':
       return getAllExtensionsWithState(
         application,

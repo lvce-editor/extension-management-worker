@@ -58,7 +58,7 @@ export const createWorker = async (
   port: MessagePort,
   legacy = false,
   extensionId?: string,
-): Promise<void> => {
+): Promise<string> => {
   const services = getServices(application)
   const id = JSON.stringify([application.applicationId, application.applicationGeneration, 'child', ++services.nextChild])
   services.children.set(id, extensionId)
@@ -80,6 +80,15 @@ export const createWorker = async (
     await RendererWorker.invoke('LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', id)
     throw error
   }
+  return id
+}
+
+export const disposeWorker = async (application: ExtensionsState.ExtensionsState, id: unknown, extensionId?: string): Promise<void> => {
+  const services = getServices(application)
+  // Only the owner that launched a worker can dispose it.
+  if (typeof id !== 'string' || !services.children.has(id) || services.children.get(id) !== extensionId) return
+  services.children.delete(id)
+  await RendererWorker.invoke('LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', id)
 }
 
 const fileSystemMethods = new Set([

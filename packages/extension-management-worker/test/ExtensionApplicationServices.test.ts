@@ -130,6 +130,24 @@ test('reloading one extension disposes only its child workers and declarations',
   expect(terminate).toHaveBeenCalledTimes(2)
 })
 
+test('an extension disposes only its own child worker before the extension is disposed', async () => {
+  const application = ExtensionsState.get('preview')
+  const { port1, port2 } = new MessageChannel()
+  ports.push(port1, port2)
+  const sampleId = await Services.createWorker(application, { url: '/sample.js' }, port1, false, 'sample')
+  const otherId = await Services.createWorker(application, { url: '/other.js' }, port2, false, 'other')
+  expect(sampleId).toBe(String(launch.mock.calls[0][1]))
+  await Services.disposeWorker(application, otherId, 'sample')
+  await Services.disposeWorker(application, 'unknown', 'sample')
+  await Services.disposeWorker(application, 1, 'sample')
+  expect(terminate).not.toHaveBeenCalled()
+  await Services.disposeWorker(application, sampleId, 'sample')
+  await Services.disposeWorker(application, sampleId, 'sample')
+  expect(terminate.mock.calls).toEqual([[sampleId]])
+  await Services.dispose(application)
+  expect(terminate.mock.calls).toEqual([[sampleId], [otherId]])
+})
+
 test('a filesystem port opening during extension reload cannot register after disposal', async () => {
   const application = ExtensionsState.get('preview')
   const { port1, port2 } = new MessageChannel()

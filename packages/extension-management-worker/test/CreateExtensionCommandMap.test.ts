@@ -192,6 +192,13 @@ test('application watcher requests reach the scoped router without a caller-supp
   ])
 })
 
+test('application rpc worker disposal reaches the scoped router', async () => {
+  const scoped = jest.fn(async (..._args: readonly unknown[]) => {})
+  const commands = createExtensionCommandMap('trusted-runtime', scoped)
+  await commands['Extensions.disposeWebViewWorkerRpc']('child-id')
+  expect(scoped.mock.calls).toEqual([['Extensions.disposeWebViewWorkerRpc', 'child-id']])
+})
+
 test('terminal requests use the bound callback and cannot supply another owner', async () => {
   const run = jest.fn(async (_options: unknown) => 7)
   const commands = createExtensionCommandMap('runner', undefined, run)

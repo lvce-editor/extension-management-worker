@@ -9,7 +9,7 @@ export const createExtensionWorkerScope = (extensionId: string) => {
   const children = new Set<string>()
   let disposed = false
 
-  const createWorker = async (info: WorkerInfo, port: MessagePort, legacy = false): Promise<void> => {
+  const createWorker = async (info: WorkerInfo, port: MessagePort, legacy = false): Promise<string> => {
     if (disposed) throw new Error('Extension worker scope is disposed')
     // Each launch has its own identity, including across replacement runtimes.
     const id = JSON.stringify([extensionId, 'child', crypto.randomUUID()])
@@ -31,6 +31,15 @@ export const createExtensionWorkerScope = (extensionId: string) => {
       await RendererWorker.invoke('LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', id)
       throw error
     }
+    // The extension passes this id back when it disposes the rpc, so the worker
+    // doesn't stay alive (or listed) until the whole extension is disposed.
+    return id
+  }
+
+  const disposeWorker = async (id: unknown): Promise<void> => {
+    // Only workers launched by this extension can be disposed.
+    if (typeof id !== 'string' || !children.delete(id)) return
+    await RendererWorker.invoke('LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', id)
   }
 
   const dispose = async (): Promise<void> => {
@@ -48,6 +57,7 @@ export const createExtensionWorkerScope = (extensionId: string) => {
     commandMap: {
       'Extensions.createWebViewWorkerRpc': (info: WorkerInfo, port: MessagePort) => createWorker(info, port, true),
       'Extensions.createWebViewWorkerRpc2': (info: WorkerInfo, port: MessagePort) => createWorker(info, port),
+      'Extensions.disposeWebViewWorkerRpc': (id: unknown) => disposeWorker(id),
     },
     dispose,
   }

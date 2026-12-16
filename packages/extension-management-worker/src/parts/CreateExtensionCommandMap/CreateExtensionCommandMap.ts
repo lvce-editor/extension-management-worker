@@ -105,6 +105,7 @@ export const createExtensionCommandMap = (
       'Extensions.createFileSystemWatcher': (clientId: number, options: Parameters<typeof ExtensionFileWatcher.create>[2]) =>
         invokeCommand('Extensions.createFileSystemWatcher', clientId, options),
       'Extensions.disposeFileSystemWatcher': (clientId: number) => invokeCommand('Extensions.disposeFileSystemWatcher', clientId),
+      'Extensions.disposeWebViewWorkerRpc': (id: unknown) => invokeCommand('Extensions.disposeWebViewWorkerRpc', id),
       'Extensions.executeCommand': (id: string, ...args: readonly unknown[]) => executeCommand(invokeCommand, id, ...args),
       'Extensions.getCacheFileHandle': (name: string) => invokeCommand('Extensions.getCacheFileHandle', name),
       'Extensions.registerFileChangeHandler': () => invokeCommand('Extensions.registerFileChangeHandler'),

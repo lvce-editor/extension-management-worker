@@ -45,13 +45,13 @@ export const createColorThemeFromJson = (colorThemeId: string, colorThemeJson: u
     Logger.warn(`color theme json for "${colorThemeId}" cannot be converted to css, it must be of type object but was of type array`)
     return ''
   }
-  const { colors, tokenColors } = colorThemeJson as ColorThemeJson
+  const { colors, tokenColors = [] } = colorThemeJson as ColorThemeJson
   if (!colors) {
     return ''
   }
   const newColors = addFallbackColors(colors)
   const colorRules = Object.entries(newColors).map(toColorRule)
-  const tokenColorRules = (tokenColors || []).map(toTokenColorRule)
+  const tokenColorRules = tokenColors.map(toTokenColorRule)
   const extraRules: string[] = []
   if (colors.ContrastBorder) {
     extraRules.push(

@@ -1,3 +1,5 @@
 export const getOrigin = (): string => {
-  return globalThis.location?.origin || 'http://localhost'
+  // location is missing outside browser and worker contexts, for example in Node.js
+  const location = globalThis.location as WorkerLocation | undefined
+  return location?.origin || 'http://localhost'
 }

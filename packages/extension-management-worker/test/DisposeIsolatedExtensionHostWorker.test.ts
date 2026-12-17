@@ -24,6 +24,7 @@ test('disposeIsolatedExtensionHostWorker disposes and removes the worker', async
 })
 
 test('disposeIsolatedExtensionHostWorker clears runtime activation state', async () => {
+  // eslint-disable-next-line rpc/no-unawaited-promise-binding -- the test stores a settled activation promise in the extensions state on purpose
   const activation = Promise.resolve()
   IsolatedExtensionHostWorkerState.set('sample.extension', { dispose: async () => {} } as unknown as Parameters<
     typeof IsolatedExtensionHostWorkerState.set

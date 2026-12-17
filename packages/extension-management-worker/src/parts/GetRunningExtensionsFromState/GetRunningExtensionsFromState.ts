@@ -18,7 +18,7 @@ const statusNames: Readonly<Record<number, string>> = {
 
 export const getRunningExtensionsFromState = (
   extensions: readonly DiscoveredExtension[],
-  runtimeStatuses: Readonly<Record<string, RuntimeStatus>>,
+  runtimeStatuses: Readonly<Record<string, RuntimeStatus | undefined>>,
   assetDir: string,
   platform: number,
 ): readonly RunningExtension[] => {

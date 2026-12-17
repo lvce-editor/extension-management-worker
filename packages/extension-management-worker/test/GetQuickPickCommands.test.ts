@@ -22,7 +22,7 @@ test('returns enabled public commands and validates cache hashes', async () => {
     ],
     matchesCache: false,
   })
-  if (!response || Array.isArray(response) || !('hash' in response)) {
+  if (Array.isArray(response) || !('hash' in response)) {
     throw new Error('expected a command cache response')
   }
   await expect(GetQuickPickCommands.createQuickPickCommandResponse(extensions, response.hash)).resolves.toEqual({

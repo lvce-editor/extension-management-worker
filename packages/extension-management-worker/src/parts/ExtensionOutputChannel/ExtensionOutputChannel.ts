@@ -57,7 +57,8 @@ const isCommandNotFoundError = (error: unknown, command: string): boolean => {
   return error instanceof Error && error.message.includes(`Command not found ${command}`)
 }
 
-const getRegisteredOutputChannelIds = (snapshot: OutputChannelRegistrySnapshot): ReadonlySet<string> => {
+// The snapshot comes from the extension host over RPC and can be missing.
+const getRegisteredOutputChannelIds = (snapshot: OutputChannelRegistrySnapshot | null | undefined): ReadonlySet<string> => {
   if (!snapshot || !Array.isArray(snapshot.outputChannels)) {
     return new Set()
   }

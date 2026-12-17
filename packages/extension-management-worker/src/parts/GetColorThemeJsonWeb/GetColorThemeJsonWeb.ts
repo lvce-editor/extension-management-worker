@@ -15,13 +15,13 @@ const getJsonCached = async (url: string, forceReload: boolean): Promise<ColorTh
   try {
     const response = await fetch(url, { method: 'HEAD' })
     if (!response.ok) {
-      return GetJson.getJson<ColorThemeJson>(url)
+      return await GetJson.getJson<ColorThemeJson>(url)
     }
     const etag = response.headers.get('etag')
     if (!etag) {
-      return GetJson.getJson<ColorThemeJson>(url)
+      return await GetJson.getJson<ColorThemeJson>(url)
     }
-    return GetColorThemeJsonCached.getColorThemeJsonCached(url, etag, () => GetJson.getJson<ColorThemeJson>(url), forceReload)
+    return await GetColorThemeJsonCached.getColorThemeJsonCached(url, etag, () => GetJson.getJson<ColorThemeJson>(url), forceReload)
   } catch {
     return GetJson.getJson<ColorThemeJson>(url)
   }

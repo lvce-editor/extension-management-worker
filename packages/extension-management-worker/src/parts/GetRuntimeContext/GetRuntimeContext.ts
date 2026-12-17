@@ -16,7 +16,8 @@ const isMissingAssetDir = (assetDir: unknown): boolean => {
 const assetDirectories = new WeakMap<Rpc, Promise<string>>()
 
 const getDefaultAssetDir = (): Promise<string> => {
-  const rpc = getRpc(RpcId.RendererWorker)
+  // The renderer worker rpc is not registered until the renderer connects
+  const rpc = getRpc(RpcId.RendererWorker) as Rpc | undefined
   if (!rpc) {
     return RendererWorker.invoke('Layout.getAssetDir')
   }

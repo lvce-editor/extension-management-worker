@@ -26,7 +26,8 @@ const keyFor = (extensionId: string, clientId: number, application?: ExtensionsS
 export const create = async (
   extensionId: string,
   clientId: number,
-  options: WatchOptions,
+  // options come from an extension over RPC and are validated below
+  options: WatchOptions | null | undefined,
   application?: ExtensionsState.ExtensionsState,
 ): Promise<void> => {
   if (application) ExtensionsState.assertCurrentApplication(application)

@@ -30,7 +30,8 @@ interface LanguageServerCompletionItem {
   }
 }
 
-const sanitizeCompletionItem = (item: LanguageServerCompletionItem): Readonly<Record<string, unknown>> | undefined => {
+// Language servers are untrusted, so array entries can be null or malformed.
+const sanitizeCompletionItem = (item: LanguageServerCompletionItem | null | undefined): Readonly<Record<string, unknown>> | undefined => {
   if (!item || typeof item !== 'object' || typeof item.label !== 'string') {
     return undefined
   }

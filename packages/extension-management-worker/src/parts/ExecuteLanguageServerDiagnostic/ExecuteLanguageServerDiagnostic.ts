@@ -47,7 +47,8 @@ interface Diagnostic {
   readonly type: 'error' | 'warning'
 }
 
-const sanitizeDiagnostic = (diagnostic: LanguageServerDiagnostic): Diagnostic | undefined => {
+// Language servers are untrusted, so array entries can be null or malformed.
+const sanitizeDiagnostic = (diagnostic: LanguageServerDiagnostic | null | undefined): Diagnostic | undefined => {
   const start = diagnostic?.range?.start
   const end = diagnostic?.range?.end
   if (

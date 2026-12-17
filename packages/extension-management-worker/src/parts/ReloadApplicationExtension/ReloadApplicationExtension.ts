@@ -10,7 +10,12 @@ import * as RendererWorker from '../Rpc/Rpc.ts'
 
 const queues = new Map<number, Promise<void>>()
 
-const replace = async (application: ExtensionsState.ExtensionsState, extensionId: string, extension: DiscoveredExtension): Promise<void> => {
+// The extension can be passed over RPC without validation.
+const replace = async (
+  application: ExtensionsState.ExtensionsState,
+  extensionId: string,
+  extension: DiscoveredExtension | null | undefined,
+): Promise<void> => {
   ExtensionsState.assertCurrentApplication(application)
   if (!extension || typeof extension.id !== 'string' || !extension.id || typeof extension.browser !== 'string' || extension.isolated !== true) {
     throw new Error('Expected an isolated web extension')
@@ -55,7 +60,7 @@ const run = async (
   previous: Promise<void>,
   application: ExtensionsState.ExtensionsState,
   extensionId: string,
-  extension: DiscoveredExtension,
+  extension: DiscoveredExtension | null | undefined,
 ): Promise<void> => {
   try {
     await previous
@@ -65,7 +70,11 @@ const run = async (
   await replace(application, extensionId, extension)
 }
 
-export const reloadApplicationExtension = async (applicationId: string, extensionId: string, extension: DiscoveredExtension): Promise<void> => {
+export const reloadApplicationExtension = async (
+  applicationId: string,
+  extensionId: string,
+  extension: DiscoveredExtension | null | undefined,
+): Promise<void> => {
   const application = ExtensionsState.get(applicationId)
   const key = application.applicationGeneration!
   const previous = queues.get(key) || Promise.resolve()

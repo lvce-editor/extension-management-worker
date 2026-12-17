@@ -25,6 +25,7 @@ interface Manifest {
 export const resolveManifestKeymap = (extensions: readonly Manifest[], extensionId: string): NonNullable<Manifest['keyMap']> => {
   const extension = extensions.find((item) => item.id === extensionId && !item.disabled)
   const keymap = extension?.keyMap
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- keyMap comes from the extension manifest JSON, which is not validated before this point
   if (!keymap || typeof keymap !== 'object' || !keymap.modes || typeof keymap.modes !== 'object') {
     throw new Error(`Extension ${extensionId} does not contribute a keyMap`)
   }
@@ -33,6 +34,7 @@ export const resolveManifestKeymap = (extensions: readonly Manifest[], extension
     Object.entries(keymap.modes).map(([name, mode]: readonly [string, Mode]) => {
       const bindings = Object.fromEntries(
         Object.entries(mode.bindings).map(([key, binding]: readonly [string, Binding]) => {
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- keyMap comes from the extension manifest JSON, which is not validated before this point
           if (!binding || typeof binding.command !== 'string' || !commands.has(binding.command)) {
             throw new Error(`Keymap binding ${name}.${key} must call a command contributed by ${extensionId}`)
           }

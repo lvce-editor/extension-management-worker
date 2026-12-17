@@ -99,7 +99,7 @@ test('preserves runtimes when an older shared process cannot dispose one languag
   state.sharedProcess = SharedProcess.registerMockRpc({})
   const getExtensions = jest.fn(async () => [{ id: 'sample.first', preserveRuntimeOnWorkspaceChange: true }])
 
-  await expect(disposeAllExtensionRuntimes(getExtensions as unknown as Parameters<typeof disposeAllExtensionRuntimes>[0])).resolves.toBeUndefined()
+  await expect(disposeAllExtensionRuntimes(getExtensions)).resolves.toBeUndefined()
 
   expect(state.sharedProcess.invocations).toEqual([['LanguageServer.dispose', 'sample.second']])
   expect(IsolatedExtensionHostWorkerState.get('sample.first')).toBeDefined()

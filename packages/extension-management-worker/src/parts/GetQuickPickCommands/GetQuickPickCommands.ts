@@ -27,14 +27,15 @@ export interface ExtensionWithCommands {
 }
 
 export const createQuickPickCommandResponse = async (
-  extensions: readonly ExtensionWithCommands[],
+  // Extension manifests are not validated, so entries can be null or malformed.
+  extensions: readonly (ExtensionWithCommands | null | undefined)[],
   ifNonMatch?: string | null,
 ): Promise<readonly QuickPickCommand[] | QuickPickCommandResponse> => {
   const commands = extensions.flatMap((extension) => {
     if (!extension || extension.disabled || !Array.isArray(extension.commands)) {
       return []
     }
-    return extension.commands.filter((command: { readonly internal?: boolean }) => command && command.internal !== true)
+    return extension.commands.filter((command: { readonly internal?: boolean } | null | undefined) => command && command.internal !== true)
   })
   if (ifNonMatch === undefined) {
     return commands

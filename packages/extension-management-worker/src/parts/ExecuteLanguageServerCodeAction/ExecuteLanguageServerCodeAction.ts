@@ -85,7 +85,8 @@ const getOffset = (text: string, position: Position | undefined): number | undef
   return Math.min(lineStart + character, contentEnd)
 }
 
-const sanitizeTextEdit = (text: string, edit: LanguageServerTextEdit): OffsetBasedEdit | undefined => {
+// Language servers are untrusted, so array entries can be null or malformed.
+const sanitizeTextEdit = (text: string, edit: LanguageServerTextEdit | null | undefined): OffsetBasedEdit | undefined => {
   const startOffset = getOffset(text, edit?.range?.start)
   const endOffset = getOffset(text, edit?.range?.end)
   if (startOffset === undefined || endOffset === undefined || typeof edit?.newText !== 'string' || endOffset < startOffset) {
@@ -128,7 +129,7 @@ const getCodeActionEdits = (documentUri: string, action: LanguageServerCodeActio
   return edits
 }
 
-const sanitizeCodeAction = (text: string, documentUri: string, action: LanguageServerCodeAction): CodeAction | undefined => {
+const sanitizeCodeAction = (text: string, documentUri: string, action: LanguageServerCodeAction | null | undefined): CodeAction | undefined => {
   if (!action || typeof action !== 'object' || typeof action.title !== 'string') {
     return undefined
   }

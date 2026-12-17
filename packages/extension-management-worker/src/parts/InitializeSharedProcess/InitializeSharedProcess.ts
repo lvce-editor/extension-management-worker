@@ -33,7 +33,7 @@ const getRpcRemote = async (dependencies: SharedProcessDependencies) => {
       readonly url: string
     }
     const webSocket = dependencies.createWebSocket(url, protocols)
-    return dependencies.createWebSocketRpc({
+    return await dependencies.createWebSocketRpc({
       commandMap: CommandMapRef.commandMapRef,
       webSocket,
     })

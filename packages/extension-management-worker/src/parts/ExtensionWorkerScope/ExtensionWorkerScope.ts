@@ -25,6 +25,7 @@ export const createExtensionWorkerScope = (extensionId: string) => {
         info.name || '',
         policy,
       )
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- disposed is set by dispose() while the launch is pending; TypeScript keeps the narrowing from before the await
       if (disposed) throw new Error('Extension worker scope was disposed during launch')
     } catch (error) {
       children.delete(id)

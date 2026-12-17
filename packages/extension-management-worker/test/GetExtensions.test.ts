@@ -52,8 +52,8 @@ test('projects resolved enablement state and dynamic extension metadata', async 
 
 test('rejects invalid field selectors', async () => {
   const query = commandMap['Extensions.getAllExtensions']
-  await expect(query('/assets', PlatformType.Test, 'id' as unknown as readonly string[])).rejects.toThrow()
-  await expect(query('/assets', PlatformType.Test, [1] as unknown as readonly string[])).rejects.toThrow()
+  await expect(query('/assets', PlatformType.Test, 'id' as unknown as readonly string[])).rejects.toThrow('expected value to be of type array')
+  await expect(query('/assets', PlatformType.Test, [1] as unknown as readonly string[])).rejects.toThrow('expected value to be of type string')
 })
 
 test('reuses the static manifest while refreshing dynamic extension metadata', async () => {

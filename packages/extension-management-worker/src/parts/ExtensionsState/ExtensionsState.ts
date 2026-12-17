@@ -219,7 +219,7 @@ export const setRuntimeStatus = (status: RuntimeStatus, applicationId?: string):
 }
 
 export const updateRuntimeStatus = (id: string, statusUpdate: Partial<RuntimeStatus>, applicationId?: string): void => {
-  const previousStatus = get(applicationId).runtimeStatuses[id] || createEmptyRuntimeStatus(id)
+  const previousStatus = (get(applicationId).runtimeStatuses[id] as RuntimeStatus | undefined) || createEmptyRuntimeStatus(id)
   setRuntimeStatus(
     {
       ...previousStatus,

@@ -63,7 +63,7 @@ test.each([
   `worker-src 'self'`,
   `default-src 'self'`,
 ])('rejects unsafe policy %s', (directive) => {
-  expect(() => getContentSecurityPolicy([directive], workerUrl)).toThrow()
+  expect(() => getContentSecurityPolicy([directive], workerUrl)).toThrow(/isolated extension/)
 })
 
 test.each(['lvce', 'lvce-oss'])('allows %s desktop workers to read only their own asset directory', (scheme) => {

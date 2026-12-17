@@ -8,11 +8,11 @@ export interface StartWebRpcAudioStreamOptions {
 }
 
 export const startWebRtcAudioStream = async (options: StartWebRpcAudioStreamOptions): Promise<string> => {
-  return await RendererWorker.invokeAndTransfer('WebView.compatRendererProcessInvokeAndTransfer', 'WebRtc.startWebRtcAudioStream', options)
+  return RendererWorker.invokeAndTransfer('WebView.compatRendererProcessInvokeAndTransfer', 'WebRtc.startWebRtcAudioStream', options)
 }
 
 export const stopWebRtcAudioStream = async (uid: number): Promise<string> => {
-  return await RendererWorker.invoke('WebView.compatRendererProcessInvoke', 'WebRtc.stopWebRtcAudioStream', uid)
+  return RendererWorker.invoke('WebView.compatRendererProcessInvoke', 'WebRtc.stopWebRtcAudioStream', uid)
 }
 
 export interface SetRemoteDescriptionOptions {
@@ -35,5 +35,5 @@ export interface ReadMicLevelOptions {
 }
 
 export const readMicLevels = async (options: ReadMicLevelOptions): Promise<MicLevelsResult> => {
-  return await RendererWorker.invoke('WebView.compatRendererProcessInvoke', 'WebRtc.readMicLevels', options)
+  return RendererWorker.invoke('WebView.compatRendererProcessInvoke', 'WebRtc.readMicLevels', options)
 }

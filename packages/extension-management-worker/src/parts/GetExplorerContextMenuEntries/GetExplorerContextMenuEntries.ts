@@ -22,7 +22,11 @@ export interface MenuEntry {
 
 const event = 'onExplorerContextMenu'
 
-export const getExplorerContextMenuEntries = async (state: ExtensionsState, context: ExplorerContext): Promise<readonly MenuEntry[]> => {
+// The context comes from the explorer over RPC and is validated below.
+export const getExplorerContextMenuEntries = async (
+  state: ExtensionsState,
+  context: ExplorerContext | null | undefined,
+): Promise<readonly MenuEntry[]> => {
   if (!context || typeof context.uri !== 'string' || typeof context.isDirectory !== 'boolean') {
     throw new Error('Explorer context requires a uri and isDirectory flag')
   }

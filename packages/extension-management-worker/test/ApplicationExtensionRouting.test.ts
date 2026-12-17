@@ -172,7 +172,7 @@ test('notification popups are routed only to the calling application', async () 
     ['source', 'Notification.create', 'warning', 'Source warning'],
   ])
   await disposeExtensionApplication('preview')
-  await expect(invoke('preview', 'Extensions.showNotification', 'info', 'Late message')).rejects.toThrow()
+  await expect(invoke('preview', 'Extensions.showNotification', 'info', 'Late message')).rejects.toThrow('Extension application not found: preview')
   expect(execute).toHaveBeenCalledTimes(2)
 })
 

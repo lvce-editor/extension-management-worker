@@ -12,11 +12,11 @@ export const getColorThemeJson = async (colorThemeId: string, assetDir: string, 
   }
   try {
     const stat = await FileSystem.statWithMetadata(colorThemeUri)
-    if (typeof stat?.mtimeMs !== 'number' || typeof stat?.size !== 'number') {
+    if (typeof stat?.mtimeMs !== 'number' || typeof stat.size !== 'number') {
       return await FileSystem.readJson<ColorThemeJson>(colorThemeUri)
     }
     const validator = JSON.stringify({ mtimeMs: stat.mtimeMs, size: stat.size })
-    return GetColorThemeJsonCached.getColorThemeJsonCached(
+    return await GetColorThemeJsonCached.getColorThemeJsonCached(
       colorThemeUri,
       validator,
       () => FileSystem.readJson<ColorThemeJson>(colorThemeUri),

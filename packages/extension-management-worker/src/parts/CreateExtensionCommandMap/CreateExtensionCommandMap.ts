@@ -50,7 +50,8 @@ const privilegedCommandPrefixes = [
 ]
 
 const invokeGlobalCommand = (method: string, ...params: readonly unknown[]): unknown => {
-  const command = (CommandMapRef.commandMapRef as ExtensionCommandMap)[method]
+  // Extensions can invoke any method name, so the lookup can miss.
+  const command = (CommandMapRef.commandMapRef as ExtensionCommandMap)[method] as ExtensionCommandMap[string] | undefined
   if (!command) {
     throw new CommandNotFoundError(method)
   }
@@ -174,7 +175,8 @@ export const createExtensionCommandMap = (
 
 export const createExtensionCommandExecutor = (commandMap: ExtensionCommandMap): ExtensionCommand => {
   return (method: string, ...params: readonly unknown[]): unknown => {
-    const command = commandMap[method]
+    // Extensions can invoke any method name, so the lookup can miss.
+    const command = commandMap[method] as ExtensionCommandMap[string] | undefined
     if (!command) {
       throw new CommandNotFoundError(method)
     }

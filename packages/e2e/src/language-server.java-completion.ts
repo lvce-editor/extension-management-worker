@@ -37,7 +37,9 @@ export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locato
       offset,
     )
     // Server startup precedes the bounded wait for indexed completion results.
-    deadline ??= Date.now() + 10_000
+    // JDT LS cold start and Maven import can take much longer on shared CI runners.
+    // The deadline is still finite, so a server that never produces completions fails below.
+    deadline ??= Date.now() + 90_000
     if (lastCompletionItems.some((item) => item.label?.startsWith(expectedCompletion))) {
       break
     }

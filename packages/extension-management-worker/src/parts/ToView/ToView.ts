@@ -8,7 +8,7 @@ interface ContributedView {
   readonly id: string
   readonly iframe: ContributedViewIframe | undefined
   readonly kind: string
-  readonly preferredLocation: 'preview' | 'secondaryPreview' | 'sideBar'
+  readonly preferredLocation: 'preview' | 'secondaryPreview' | 'secondarySideBar' | 'sideBar'
   readonly selector?: readonly string[]
   readonly showSideBarHeader: boolean
   readonly title: string
@@ -20,8 +20,10 @@ import { getIcon } from '../GetIcon/GetIcon.ts'
 import { getIframe } from '../GetIframe/GetIframe.ts'
 import { getExtensionId } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensionHostWorkerRpc.ts'
 
-const getPreferredLocation = (preferredLocation: ManifestView['preferredLocation']): 'preview' | 'secondaryPreview' | 'sideBar' => {
-  if (preferredLocation === 'preview' || preferredLocation === 'secondaryPreview') {
+const getPreferredLocation = (
+  preferredLocation: ManifestView['preferredLocation'],
+): 'preview' | 'secondaryPreview' | 'secondarySideBar' | 'sideBar' => {
+  if (preferredLocation === 'preview' || preferredLocation === 'secondaryPreview' || preferredLocation === 'secondarySideBar') {
     return preferredLocation
   }
   return 'sideBar'

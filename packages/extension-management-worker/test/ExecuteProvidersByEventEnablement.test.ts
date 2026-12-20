@@ -90,3 +90,48 @@ test('application manifest overrides are resolved before filtering activation ev
     ExtensionsState.removeApplication(applicationId)
   }
 })
+
+test('matching providers resolve the disabled extensions file location once per renderer connection', async () => {
+  using renderer = RendererWorker.registerMockRpc({
+    'WebView.compatSharedProcessInvoke': () => '/config/disabled.json',
+    'Workspace.getPath': () => '',
+  })
+  using files = FileSystemWorker.registerMockRpc({
+    'FileSystem.exists': () => true,
+    'FileSystem.readFile': () => JSON.stringify({ disabledExtensions: [] }),
+  })
+  using _shared = SharedProcess.registerMockRpc({
+    'ExtensionManagement.getAllExtensions': () => [{ activation: ['onEditorTextDecoration'], id: 'decoration', isolated: true }],
+  })
+  for (let index = 0; index < 3; index++) {
+    expect(await getTextDecorationExtensions()).toEqual([expect.objectContaining({ id: 'decoration' })])
+  }
+  expect(renderer.invocations.filter(([method]) => method === 'WebView.compatSharedProcessInvoke')).toEqual([
+    ['WebView.compatSharedProcessInvoke', 'PlatformPaths.getDisabledExtensionsJsonUri'],
+  ])
+  expect(files.invocations.filter(([method]) => method === 'FileSystem.readFile')).toHaveLength(3)
+})
+
+test('a failed disabled extensions file location lookup is retried', async () => {
+  let fail = true
+  using renderer = RendererWorker.registerMockRpc({
+    'WebView.compatSharedProcessInvoke': () => {
+      if (fail) {
+        throw new Error('shared process unavailable')
+      }
+      return '/config/disabled.json'
+    },
+    'Workspace.getPath': () => '',
+  })
+  using _files = FileSystemWorker.registerMockRpc({
+    'FileSystem.exists': () => true,
+    'FileSystem.readFile': () => JSON.stringify({ disabledExtensions: ['decoration'] }),
+  })
+  using _shared = SharedProcess.registerMockRpc({
+    'ExtensionManagement.getAllExtensions': () => [{ activation: ['onEditorTextDecoration'], id: 'decoration', isolated: true }],
+  })
+  expect(await getTextDecorationExtensions()).toEqual([expect.not.objectContaining({ disabled: true })])
+  fail = false
+  expect(await getTextDecorationExtensions()).toEqual([expect.objectContaining({ disabled: true, id: 'decoration' })])
+  expect(renderer.invocations.filter(([method]) => method === 'WebView.compatSharedProcessInvoke')).toHaveLength(2)
+})

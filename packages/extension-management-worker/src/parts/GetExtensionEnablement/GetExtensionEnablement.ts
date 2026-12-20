@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 
 import { PlatformType } from '@lvce-editor/constants'
-import { FileSystemWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import { FileSystemWorker } from '@lvce-editor/rpc-registry'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import * as CacheStorage from '../CacheStorage/CacheStorage.ts'
 import * as DisabledExtensionsCacheKey from '../DisabledExtensionsCacheKey/DisabledExtensionsCacheKey.ts'
+import { getDisabledExtensionsJsonUri } from '../GetDisabledExtensionsJsonUri/GetDisabledExtensionsJsonUri.ts'
 
 export interface ExtensionEnablement {
   readonly disabledIds: readonly string[]
@@ -40,7 +41,7 @@ const getWebExtensionEnablement = async (): Promise<ExtensionEnablement> => {
 
 const getRemoteExtensionEnablement = async (): Promise<ExtensionEnablement> => {
   try {
-    const uri = await RendererWorker.invoke('WebView.compatSharedProcessInvoke', 'PlatformPaths.getDisabledExtensionsJsonUri')
+    const uri = await getDisabledExtensionsJsonUri()
     const exists = await FileSystemWorker.exists(uri)
     if (!exists) {
       return getExtensionEnablementFromData(undefined)

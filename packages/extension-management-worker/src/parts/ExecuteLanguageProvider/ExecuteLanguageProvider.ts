@@ -87,13 +87,13 @@ const getMatchingExtensions = async (
   assetDir: string,
   platform: number,
 ): Promise<readonly ExtensionManifest[]> => {
-  const extensions = await getAllExtensionsWithState(extensionsState, assetDir, platform)
-  return extensions.filter(
-    (extension): boolean =>
-      !extension.disabled &&
-      IsExtensionIsolated.isExtensionIsolated(extension) &&
-      contributesLanguageProvider(extension, kind, textDocument.languageId),
-  )
+  const contributes = (extension: ExtensionManifest): boolean =>
+    IsExtensionIsolated.isExtensionIsolated(extension) && contributesLanguageProvider(extension, kind, textDocument.languageId)
+  // Filtering by contribution first skips resolving extension enablement (a
+  // file system and workspace round trip) when no extension provides this
+  // language feature, for example for each typing pause in a plain text file.
+  const extensions = await getAllExtensionsWithState(extensionsState, assetDir, platform, undefined, contributes)
+  return extensions.filter((extension): boolean => !extension.disabled && contributes(extension))
 }
 
 const executeRpcLanguageProvider = async (

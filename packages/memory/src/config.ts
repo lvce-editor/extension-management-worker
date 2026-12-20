@@ -6,7 +6,8 @@ import { root } from './root.ts'
 // Typed registry calls: macOS PR CI 622,660 -> 623,532 bytes (+0.14%).
 // Settling status bar queries of removed runtimes: macOS PR CI 623,532 -> 624,416 bytes (+0.14%).
 // Detecting extensions installed by other processes (etag check): macOS PR CI 624,416 -> 626,368 bytes (+0.31%).
-export const threshold = 626_700
+// Resolving the disabled extensions file location once per connection: Linux 626,536 -> 626,876 bytes (+0.05%); macOS PR CI runs ~72 bytes higher.
+export const threshold = 627_100
 
 export const workerPath = join(root, '.tmp/dist/dist/extensionManagementWorkerMain.js')
 

@@ -65,6 +65,42 @@ test('toView preserves the secondary preview location', () => {
   expect(result.preferredLocation).toBe('secondaryPreview')
 })
 
+test('toView preserves the secondary side bar location', () => {
+  const result = toView(
+    {
+      id: 'sample.extension',
+      path: '/extensions/sample',
+      views: [],
+    },
+    {
+      id: 'sample.views.chat',
+      preferredLocation: 'secondarySideBar',
+    },
+    '',
+    PlatformType.Remote,
+  )
+
+  expect(result.preferredLocation).toBe('secondarySideBar')
+})
+
+test('toView falls back to the side bar for unknown locations', () => {
+  const result = toView(
+    {
+      id: 'sample.extension',
+      path: '/extensions/sample',
+      views: [],
+    },
+    {
+      id: 'sample.views.chat',
+      preferredLocation: 'auxiliaryBar' as unknown as 'sideBar',
+    },
+    '',
+    PlatformType.Remote,
+  )
+
+  expect(result.preferredLocation).toBe('sideBar')
+})
+
 test('toView returns a short asset url for builtin view icons', () => {
   const result = toView(
     {

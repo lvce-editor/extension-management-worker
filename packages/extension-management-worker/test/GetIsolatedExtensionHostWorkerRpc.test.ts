@@ -113,7 +113,7 @@ test('getRpc records and announces a provider-launched extension worker', async 
     ),
   ).resolves.toBe(rpc)
 
-  expect(ExtensionsState.getRuntimeStatus('builtin.eslint')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('builtin.eslint')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onDiagnostic:javascript',
       id: 'builtin.eslint',
@@ -141,7 +141,7 @@ test('getRpc records provider worker activation errors without announcing a runn
     ),
   ).rejects.toBe(error)
 
-  expect(ExtensionsState.getRuntimeStatus('builtin.eslint')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('builtin.eslint')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onDiagnostic:javascript',
       error: 'Failed to launch ESLint worker',

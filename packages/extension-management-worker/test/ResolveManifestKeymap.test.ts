@@ -10,7 +10,7 @@ const extension = { commands: [{ id: 'vim.handleKey' }], id: 'vim', keyMap }
 
 test('routes contributed keys through the extension command without mutating the manifest', () => {
   const result = resolveManifestKeymap([extension], 'vim')
-  expect(result.modes.normal.bindings.i).toEqual({ args: ['vim.handleKey', 'i'], command: 'ExtensionHost.executeCommand', mode: 'insert' })
+  expect(result.modes.normal.bindings.i).toStrictEqual({ args: ['vim.handleKey', 'i'], command: 'ExtensionHost.executeCommand', mode: 'insert' })
   expect(result.modes.normal.captureText).toBe(true)
   expect(extension.keyMap.modes.normal.bindings.i.command).toBe('vim.handleKey')
 })

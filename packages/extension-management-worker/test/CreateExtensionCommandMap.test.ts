@@ -43,7 +43,7 @@ test('application callbacks never invoke legacy commands or bypass privileged co
   await commands['Extensions.unregisterFileChangeHandler']()
   await commands['Extensions.executeCommand']('Main.openInput', 'memfs:///main.ts')
   await commands['Extensions.executeCommand']('FileSystem.getBlob', 'file:///workspace/heap.heapsnapshot')
-  expect(scoped.mock.calls).toEqual([
+  expect(scoped.mock.calls).toStrictEqual([
     ['Extensions.showNotification', 'info', 'hello'],
     ['Extensions.getPreference', 'editor.tabSize'],
     ['Extensions.registerFileChangeHandler'],
@@ -53,7 +53,7 @@ test('application callbacks never invoke legacy commands or bypass privileged co
   ])
   expect(() => commands['Extensions.executeCommand']('FileSystem.readFile', '/etc/passwd')).toThrow('privileged command')
   expect(legacy).not.toHaveBeenCalled()
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual([])
   expect(commands['Extensions.createNodeRpcConnection']).toBeUndefined()
 })
 
@@ -61,7 +61,7 @@ test('direct cache-worker ports use the trusted extension identity', async () =>
   using rpc = CacheWorker.registerMockRpc({ 'CacheWorker.handleExtensionMessagePort': () => undefined })
   const commandMap = createExtensionCommandMap('sample.extension')
   await commandMap['Extensions.sendMessagePortToCacheWorker']('extension-port')
-  expect(rpc.invocations).toEqual([['CacheWorker.handleExtensionMessagePort', 'extension-port', 'sample.extension']])
+  expect(rpc.invocations).toStrictEqual([['CacheWorker.handleExtensionMessagePort', 'extension-port', 'sample.extension']])
 })
 
 test('application cache-worker ports are passed through the scoped callback without an owner argument', async () => {
@@ -71,7 +71,7 @@ test('application cache-worker ports are passed through the scoped callback with
     return undefined
   })
   await commandMap['Extensions.sendMessagePortToCacheWorker']('extension-port')
-  expect(calls).toEqual([['Extensions.sendMessagePortToCacheWorker', 'extension-port']])
+  expect(calls).toStrictEqual([['Extensions.sendMessagePortToCacheWorker', 'extension-port']])
 })
 
 test('does not expose resolved node paths to extensions', async () => {
@@ -87,8 +87,8 @@ test('does not expose resolved node paths to extensions', async () => {
   })
   const commandMap = createExtensionCommandMap('extension-one')
 
-  expect(commandMap['Extensions.createNodeRpcConnection']).toEqual(expect.any(Function))
-  expect(commandMap['Extensions.createNodeRpcMessagePort']).toEqual(expect.any(Function))
+  expect(commandMap['Extensions.createNodeRpcConnection']).toStrictEqual(expect.any(Function))
+  expect(commandMap['Extensions.createNodeRpcMessagePort']).toStrictEqual(expect.any(Function))
   expect(commandMap['Extensions.getNodeRpcInfo']).toBeUndefined()
 })
 
@@ -129,7 +129,7 @@ test('createExtensionCommandExecutor rejects unknown commands', () => {
 test('secret storage commands are bound to the calling extension', () => {
   const commandMap = createExtensionCommandMap('sample.extension')
 
-  expect(commandMap).toEqual(
+  expect(commandMap).toStrictEqual(
     expect.objectContaining({
       'Extensions.deleteSecret': expect.any(Function),
       'Extensions.getSecret': expect.any(Function),
@@ -141,7 +141,7 @@ test('secret storage commands are bound to the calling extension', () => {
 test('notification commands are bound to the calling extension', () => {
   const commandMap = createExtensionCommandMap('sample.extension')
 
-  expect(commandMap['Extensions.showNotification']).toEqual(expect.any(Function))
+  expect(commandMap['Extensions.showNotification']).toStrictEqual(expect.any(Function))
 })
 
 test('file change registrations are bound to the calling extension', () => {
@@ -150,10 +150,10 @@ test('file change registrations are bound to the calling extension', () => {
 
   firstCommandMap['Extensions.registerFileChangeHandler']()
   secondCommandMap['Extensions.registerFileChangeHandler']()
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toEqual(['extension-one', 'extension-two'])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual(['extension-one', 'extension-two'])
 
   firstCommandMap['Extensions.unregisterFileChangeHandler']()
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toEqual(['extension-two'])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual(['extension-two'])
 })
 
 test.each([
@@ -186,7 +186,7 @@ test('application watcher requests reach the scoped router without a caller-supp
   const options = { roots: ['file:///workspace'] }
   await commands['Extensions.createFileSystemWatcher'](1, options)
   await commands['Extensions.disposeFileSystemWatcher'](1)
-  expect(scoped.mock.calls).toEqual([
+  expect(scoped.mock.calls).toStrictEqual([
     ['Extensions.createFileSystemWatcher', 1, options],
     ['Extensions.disposeFileSystemWatcher', 1],
   ])
@@ -196,7 +196,7 @@ test('application rpc worker disposal reaches the scoped router', async () => {
   const scoped = jest.fn(async (..._args: readonly unknown[]) => {})
   const commands = createExtensionCommandMap('trusted-runtime', scoped)
   await commands['Extensions.disposeWebViewWorkerRpc']('child-id')
-  expect(scoped.mock.calls).toEqual([['Extensions.disposeWebViewWorkerRpc', 'child-id']])
+  expect(scoped.mock.calls).toStrictEqual([['Extensions.disposeWebViewWorkerRpc', 'child-id']])
 })
 
 test('terminal requests use the bound callback and cannot supply another owner', async () => {

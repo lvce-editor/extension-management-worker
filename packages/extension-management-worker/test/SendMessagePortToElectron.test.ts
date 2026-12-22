@@ -23,6 +23,6 @@ test('forwards the message port and initial command to the renderer worker', asy
 
   await sendMessagePortToElectron(channel.port1, 'HandleMessagePort.handleMessagePort')
 
-  expect(invocations).toEqual([channel.port1, 'HandleMessagePort.handleMessagePort', RpcId.EmbedsWorker])
+  expect(invocations).toStrictEqual([channel.port1, 'HandleMessagePort.handleMessagePort', RpcId.EmbedsWorker])
   channel.port2.close()
 })

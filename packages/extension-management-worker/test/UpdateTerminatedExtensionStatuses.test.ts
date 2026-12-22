@@ -69,7 +69,7 @@ test('marks an unresponsive isolated extension as terminated', async () => {
     async () => {},
   )
 
-  expect(ExtensionsState.getRuntimeStatus(status.id)).toEqual({
+  expect(ExtensionsState.getRuntimeStatus(status.id)).toStrictEqual({
     ...status,
     error: 'Extension worker stopped responding',
     status: RuntimeStatusType.Terminated,

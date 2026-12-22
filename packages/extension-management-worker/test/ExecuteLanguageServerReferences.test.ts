@@ -41,7 +41,7 @@ test('fromLanguageServerResult sanitizes, normalizes, groups, and sorts location
       ],
       textDocument,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       endColumnIndex: 14,
       endRowIndex: 0,
@@ -67,7 +67,7 @@ test('fromLanguageServerResult sanitizes, normalizes, groups, and sorts location
 })
 
 test('fromLanguageServerResult ignores non-array results', () => {
-  expect(fromLanguageServerResult(null, { languageId: 'zig' })).toEqual([])
+  expect(fromLanguageServerResult(null, { languageId: 'zig' })).toStrictEqual([])
 })
 
 test('executeLanguageServerReferences ignores incomplete documents and unmatched contributions', async () => {
@@ -84,10 +84,10 @@ test('executeLanguageServerReferences ignores incomplete documents and unmatched
     uri: 'file:///extension',
   }
 
-  await expect(executeLanguageServerReferences(rpc, extension, { languageId: 'zig', uri: 'file:///main.zig' }, 0)).resolves.toEqual([])
-  await expect(executeLanguageServerReferences(rpc, extension, { languageId: 'typescript', text: '', uri: 'file:///main.ts' }, 0)).resolves.toEqual(
-    [],
-  )
+  await expect(executeLanguageServerReferences(rpc, extension, { languageId: 'zig', uri: 'file:///main.zig' }, 0)).resolves.toStrictEqual([])
+  await expect(
+    executeLanguageServerReferences(rpc, extension, { languageId: 'typescript', text: '', uri: 'file:///main.ts' }, 0),
+  ).resolves.toStrictEqual([])
 })
 
 test('executeLanguageServerReferences invokes the shared process', async () => {
@@ -144,7 +144,7 @@ test('executeLanguageServerReferences invokes the shared process', async () => {
         textDocument,
         8,
       ),
-    ).resolves.toEqual([
+    ).resolves.toStrictEqual([
       {
         endColumnIndex: 14,
         endRowIndex: 0,
@@ -153,7 +153,7 @@ test('executeLanguageServerReferences invokes the shared process', async () => {
         uri: textDocument.uri,
       },
     ])
-    expect(invocations).toEqual([
+    expect(invocations).toStrictEqual([
       {
         argv: [],
         extensionId: 'builtin.language-features-zig',

@@ -35,10 +35,10 @@ test('language features without a contributing extension do not read global or w
     ['linked editing range', 'provideLinkedEditingRanges'],
     ['document link', 'provideDocumentLinks'],
   ]) {
-    await expect(executeLanguageProvider(ExtensionsState.get(), kind, method, textDocument, 0)).resolves.toEqual({ found: false })
+    await expect(executeLanguageProvider(ExtensionsState.get(), kind, method, textDocument, 0)).resolves.toStrictEqual({ found: false })
   }
-  expect(files.invocations).toEqual([])
-  expect(renderer.invocations.filter(([method]) => method !== 'Layout.getAssetDir')).toEqual([])
+  expect(files.invocations).toStrictEqual([])
+  expect(renderer.invocations.filter(([method]) => method !== 'Layout.getAssetDir')).toStrictEqual([])
 })
 
 test('a contributing extension disabled in the global enablement file is not executed', async () => {
@@ -55,7 +55,7 @@ test('a contributing extension disabled in the global enablement file is not exe
     'ExtensionManagement.getAllExtensions': () => [{ activation: ['onLanguage:plaintext'], id: 'links', isolated: true }],
   })
 
-  await expect(executeLanguageProvider(ExtensionsState.get(), 'document link', 'provideDocumentLinks', textDocument)).resolves.toEqual({
+  await expect(executeLanguageProvider(ExtensionsState.get(), 'document link', 'provideDocumentLinks', textDocument)).resolves.toStrictEqual({
     found: false,
   })
   expect(files.invocations.filter(([method]) => method === 'FileSystem.readFile')).toHaveLength(1)

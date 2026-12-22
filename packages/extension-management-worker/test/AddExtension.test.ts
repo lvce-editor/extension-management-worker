@@ -31,9 +31,9 @@ test('addExtension - dynamically adds extension and clears cache', async () => {
   const result = await addExtension(extension)
 
   expect(result).toBe(extension)
-  expect(ExtensionsState.get().webExtensions).toEqual([extension])
+  expect(ExtensionsState.get().webExtensions).toStrictEqual([extension])
   expect(ExtensionsState.get().cachedExtensions).toBeUndefined()
-  expect(state.rendererWorker.invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
 })
 
 test('addExtension - refreshes status bar items', async () => {
@@ -50,5 +50,5 @@ test('addExtension - refreshes status bar items', async () => {
     statusBarItems: [{ text: 'Ready' }],
   })
 
-  expect(state.rendererWorker.invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated'], ['Layout.getStatusBarVisible']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated'], ['Layout.getStatusBarVisible']])
 })

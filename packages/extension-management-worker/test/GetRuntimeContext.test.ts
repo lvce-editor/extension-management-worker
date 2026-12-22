@@ -77,12 +77,12 @@ test('getRuntimeContext resolves empty assetDir and missing platform from render
     },
   })
 
-  await expect(getRuntimeContext('', 0)).resolves.toEqual({
+  await expect(getRuntimeContext('', 0)).resolves.toStrictEqual({
     assetDir: '/static',
     platform: PlatformType.Remote,
   })
 
-  expect(state.rendererWorker.invocations).toEqual([['Layout.getAssetDir'], ['Layout.getPlatform']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['Layout.getAssetDir'], ['Layout.getPlatform']])
 })
 
 test('getRuntimeContext preserves an explicit remote platform for static http asset dirs', async () => {
@@ -93,7 +93,7 @@ test('getRuntimeContext preserves an explicit remote platform for static http as
     },
   })
 
-  await expect(getRuntimeContext('', PlatformType.Remote)).resolves.toEqual({
+  await expect(getRuntimeContext('', PlatformType.Remote)).resolves.toStrictEqual({
     assetDir: '/static',
     platform: PlatformType.Remote,
   })
@@ -110,7 +110,7 @@ test('getRuntimeContext infers web platform for static http asset dirs', async (
     },
   })
 
-  await expect(getRuntimeContext('', 0)).resolves.toEqual({
+  await expect(getRuntimeContext('', 0)).resolves.toStrictEqual({
     assetDir: '/static',
     platform: PlatformType.Web,
   })
@@ -119,7 +119,7 @@ test('getRuntimeContext infers web platform for static http asset dirs', async (
 test('getRuntimeContext preserves remote platform outside http static builds', async () => {
   setLocation('file:')
 
-  await expect(getRuntimeContext('/static', PlatformType.Remote)).resolves.toEqual({
+  await expect(getRuntimeContext('/static', PlatformType.Remote)).resolves.toStrictEqual({
     assetDir: '/static',
     platform: PlatformType.Remote,
   })
@@ -128,7 +128,7 @@ test('getRuntimeContext preserves remote platform outside http static builds', a
 test('getRuntimeContext preserves an explicit remote platform for absolute http asset urls', async () => {
   setLocation('https:')
 
-  await expect(getRuntimeContext('https://cdn.example.com/assets', PlatformType.Remote)).resolves.toEqual({
+  await expect(getRuntimeContext('https://cdn.example.com/assets', PlatformType.Remote)).resolves.toStrictEqual({
     assetDir: 'https://cdn.example.com/assets',
     platform: PlatformType.Remote,
   })
@@ -179,14 +179,14 @@ test('getAllExtensionsWithState reads static web extensions for the web platform
     },
   })
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '', PlatformType.Web)).resolves.toEqual([
+  await expect(getAllExtensionsWithState(createExtensionsState(), '', PlatformType.Web)).resolves.toStrictEqual([
     {
       id: 'sample.extension',
       isWeb: true,
       path: '/static/extensions/sample.extension',
     },
   ])
-  expect(state.fileSystemWorker.invocations).toEqual([])
+  expect(state.fileSystemWorker.invocations).toStrictEqual([])
 })
 
 test('getAllExtensionsWithState applies an explicit web enable to an extension disabled by default', async () => {
@@ -220,7 +220,7 @@ test('getAllExtensionsWithState applies an explicit web enable to an extension d
     },
   })
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '/static', PlatformType.Web)).resolves.toEqual([
+  await expect(getAllExtensionsWithState(createExtensionsState(), '/static', PlatformType.Web)).resolves.toStrictEqual([
     {
       disabled: false,
       id: 'builtin.gpt-voice',
@@ -258,7 +258,7 @@ test('getAllExtensionsWithState reads remote extensions when served over http', 
     },
   })
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '', PlatformType.Remote)).resolves.toEqual([
+  await expect(getAllExtensionsWithState(createExtensionsState(), '', PlatformType.Remote)).resolves.toStrictEqual([
     {
       compatibility: {
         web: false,
@@ -276,8 +276,8 @@ test('application runtime discovery queries its own layout when there is no glob
     'Application.execute': async (_applicationId: string, command: string) =>
       command === 'Layout.getAssetDir' ? '/preview/assets' : PlatformType.Web,
   })
-  await expect(getRuntimeContext('', 0, 'preview')).resolves.toEqual({ assetDir: '/preview/assets', platform: PlatformType.Web })
-  expect(state.rendererWorker.invocations).toEqual([
+  await expect(getRuntimeContext('', 0, 'preview')).resolves.toStrictEqual({ assetDir: '/preview/assets', platform: PlatformType.Web })
+  expect(state.rendererWorker.invocations).toStrictEqual([
     ['Application.execute', 'preview', 'Layout.getAssetDir'],
     ['Application.execute', 'preview', 'Layout.getPlatform'],
   ])

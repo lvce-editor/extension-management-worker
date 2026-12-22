@@ -87,13 +87,13 @@ test('activateByEvent notifies the renderer after an extension starts running', 
     'Layout.handleExtensionsChanged'() {},
   })
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: true,
   })
   await jest.runAllTimersAsync()
 
-  expect(getExtensionChangeInvocations()).toEqual([['Layout.handleExtensionsChanged']])
+  expect(getExtensionChangeInvocations()).toStrictEqual([['Layout.handleExtensionsChanged']])
 })
 
 test('activateByEvent records the extension as running before notifying the renderer', async () => {
@@ -101,20 +101,20 @@ test('activateByEvent records the extension as running before notifying the rend
   state.rendererWorker = RendererWorker.registerMockRpc({
     async 'Layout.handleExtensionsChanged'() {
       const result = await activateByEvent('onCommand:test', '/assets', PlatformType.Electron)
-      expect(result).toEqual({
+      expect(result).toStrictEqual({
         error: undefined,
         hasActivatedExtensions: true,
       })
     },
   })
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: true,
   })
   await jest.runAllTimersAsync()
 
-  expect(getExtensionChangeInvocations()).toEqual([['Layout.handleExtensionsChanged']])
+  expect(getExtensionChangeInvocations()).toStrictEqual([['Layout.handleExtensionsChanged']])
 })
 
 test('activateByEvent does not notify the renderer again when an extension is already running', async () => {
@@ -128,7 +128,7 @@ test('activateByEvent does not notify the renderer again when an extension is al
   await jest.runAllTimersAsync()
 
   expect(state.sharedProcess?.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
-  expect(getExtensionChangeInvocations()).toEqual([['Layout.handleExtensionsChanged']])
+  expect(getExtensionChangeInvocations()).toStrictEqual([['Layout.handleExtensionsChanged']])
 })
 
 test('concurrent activateByEvent calls notify the renderer once', async () => {
@@ -143,7 +143,7 @@ test('concurrent activateByEvent calls notify the renderer once', async () => {
   ])
   await jest.runAllTimersAsync()
 
-  expect(getExtensionChangeInvocations()).toEqual([['Layout.handleExtensionsChanged']])
+  expect(getExtensionChangeInvocations()).toStrictEqual([['Layout.handleExtensionsChanged']])
 })
 
 test('activateByEvent resolves before notifying the renderer', async () => {
@@ -155,7 +155,7 @@ test('activateByEvent resolves before notifying the renderer', async () => {
     },
   })
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: true,
   })
@@ -180,7 +180,7 @@ test('activateByEvent returns hasActivatedExtensions false when no extensions ma
 
   const result = await activateByEvent('onCommand:test', '/assets', 2)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: undefined,
     hasActivatedExtensions: false,
   })
@@ -206,7 +206,7 @@ test('activateByEvent skips extensions that are incompatible with web', async ()
     },
   })
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Web)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Web)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: false,
   })
@@ -233,7 +233,7 @@ test('activateByEvent converts non-error failures to errors', async () => {
     },
   })
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     error: new Error('Failed with string'),
     hasActivatedExtensions: false,
   })
@@ -242,7 +242,7 @@ test('activateByEvent converts non-error failures to errors', async () => {
 test('activateByEvent returns hasActivatedExtensions false when event is none and no extensions are activating', async () => {
   const result = await activateByEvent('none', '', 1)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: undefined,
     hasActivatedExtensions: false,
   })
@@ -291,7 +291,7 @@ test('activateByEvent resolves empty web context before reading extensions', asy
     },
   })
 
-  await expect(activateByEvent('onCommand:test', '', PlatformType.Web)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '', PlatformType.Web)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: false,
   })

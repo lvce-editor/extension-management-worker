@@ -43,7 +43,7 @@ test('getColorThemeJson loads web themes from the asset directory', async () => 
     ok: true,
   } as Response)
 
-  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toEqual({ colors: { EditorBackground: '#000' } })
+  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toStrictEqual({ colors: { EditorBackground: '#000' } })
   expect(fetchSpy).toHaveBeenCalledWith('/assets/extensions/builtin.theme-dark/color-theme.json')
   expect(fetchSpy).toHaveBeenNthCalledWith(1, '/assets/extensions/builtin.theme-dark/color-theme.json', { method: 'HEAD' })
 })
@@ -69,8 +69,8 @@ test('web color theme JSON is reused when the ETag is unchanged', async () => {
   ]
   const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(async () => responses.shift() as unknown as Response)
 
-  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toEqual({ colors: { EditorBackground: '#000' } })
-  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toEqual({ colors: { EditorBackground: '#000' } })
+  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toStrictEqual({ colors: { EditorBackground: '#000' } })
+  await expect(getColorThemeJson('dark', PlatformType.Web, '/assets')).resolves.toStrictEqual({ colors: { EditorBackground: '#000' } })
   expect(fetchSpy).toHaveBeenCalledTimes(3)
 })
 
@@ -81,7 +81,7 @@ test('getColorThemeJson remote returns an empty object when no theme matches', a
     },
   })
 
-  await expect(getColorThemeJson('missing', PlatformType.Remote, '/assets')).resolves.toEqual({})
+  await expect(getColorThemeJson('missing', PlatformType.Remote, '/assets')).resolves.toStrictEqual({})
 })
 
 test('getColorThemeJsonRemote reads a matching contributed theme', async () => {
@@ -110,7 +110,7 @@ test('getColorThemeJsonRemote reads a matching contributed theme', async () => {
     },
   })
 
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
   expect(state.rendererWorker.invocations).toContainEqual(['FileSystem.readJson', 'extensions/sample.theme/themes/sample.json'])
 })
 
@@ -144,8 +144,8 @@ test('remote color theme JSON is reused from persistent cache while file metadat
     },
   })
 
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
   expect(readCount).toBe(1)
 })
 
@@ -178,9 +178,9 @@ test('remote color theme JSON is reloaded when file metadata changes', async () 
     },
   })
 
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
   mtimeMs++
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#456' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#456' } })
   expect(readCount).toBe(2)
 })
 
@@ -212,8 +212,10 @@ test('remote color theme JSON reload bypasses unchanged metadata cache', async (
     },
   })
 
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote, true)).resolves.toEqual({ colors: { EditorBackground: '#456' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote, true)).resolves.toStrictEqual({
+    colors: { EditorBackground: '#456' },
+  })
   expect(readCount).toBe(2)
 })
 
@@ -240,5 +242,5 @@ test('remote color theme JSON loads normally when persistent cache is unavailabl
     },
   })
 
-  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toEqual({ colors: { EditorBackground: '#123' } })
+  await expect(getColorThemeJsonRemote('sample', '/assets', PlatformType.Remote)).resolves.toStrictEqual({ colors: { EditorBackground: '#123' } })
 })

@@ -126,7 +126,7 @@ test('getColorThemeNamesFromExtensions handles missing, enabled, and disabled co
         disabled: true,
       },
     ]),
-  ).resolves.toEqual(['dark', 'light'])
+  ).resolves.toStrictEqual(['dark', 'light'])
 })
 
 test('handleRpcInfos ignores invalid extension rpc contributions', () => {
@@ -144,7 +144,7 @@ test('handleRpcInfos stores rpc contributions with absolute urls without mutatin
   handleRpcInfos(extension, PlatformType.Web)
   handleRpcInfos(extension, PlatformType.Web)
 
-  expect(getRpcInfo('utility-branches-rpc')).toEqual({
+  expect(getRpcInfo('utility-branches-rpc')).toStrictEqual({
     id: 'utility-branches-rpc',
     url: '/extensions/sample/worker.js',
   })
@@ -177,7 +177,7 @@ test('getRpcInfo throws for unknown rpc', () => {
 })
 
 test('getRuntimeStatus returns an empty status and then a stored status', async () => {
-  await expect(getRuntimeStatus('sample.extension')).resolves.toEqual({
+  await expect(getRuntimeStatus('sample.extension')).resolves.toStrictEqual({
     activationEndTime: 0,
     activationEvent: '',
     activationStartTime: 0,
@@ -190,7 +190,9 @@ test('getRuntimeStatus returns an empty status and then a stored status', async 
     status: 0,
   })
   ExtensionsState.updateRuntimeStatus('sample.extension', { status: 1 })
-  await expect(getRuntimeStatus('sample.extension')).resolves.toEqual(expect.objectContaining({ id: 'sample.extension', memoryUsage: 0, status: 1 }))
+  await expect(getRuntimeStatus('sample.extension')).resolves.toStrictEqual(
+    expect.objectContaining({ id: 'sample.extension', memoryUsage: 0, status: 1 }),
+  )
 })
 
 test('getExtension returns matching extension or undefined', async () => {
@@ -200,6 +202,6 @@ test('getExtension returns matching extension or undefined', async () => {
     },
   })
 
-  await expect(getExtension('two', '/assets', PlatformType.Electron)).resolves.toEqual({ id: 'two' })
+  await expect(getExtension('two', '/assets', PlatformType.Electron)).resolves.toStrictEqual({ id: 'two' })
   await expect(getExtension('missing', '/assets', PlatformType.Electron)).resolves.toBeUndefined()
 })

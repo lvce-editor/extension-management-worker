@@ -31,7 +31,7 @@ test('toView converts manifest view metadata', () => {
       '',
       PlatformType.Remote,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     css: 'http://localhost/remote/extensions/sample/media/view.css',
     eventListeners,
     extensionId: 'sample.extension',

@@ -31,9 +31,11 @@ afterEach(() => {
 })
 
 test('ordinary providers and inactive optional servers preserve worker dispatch', async () => {
-  await expect(executeOptionalLanguageServer(createRpc(), {}, 'completion', '', textDocument, [])).resolves.toEqual({ handled: false })
-  await expect(executeOptionalLanguageServer(createRpc(false), extension, 'completion', '', textDocument, [])).resolves.toEqual({ handled: false })
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'completion', '', { languageId: 'css' }, [])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), {}, 'completion', '', textDocument, [])).resolves.toStrictEqual({ handled: false })
+  await expect(executeOptionalLanguageServer(createRpc(false), extension, 'completion', '', textDocument, [])).resolves.toStrictEqual({
+    handled: false,
+  })
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'completion', '', { languageId: 'css' }, [])).resolves.toStrictEqual({
     handled: false,
   })
 })
@@ -61,7 +63,7 @@ test.each([
       },
     }),
   )
-  await expect(executeOptionalLanguageServer(createRpc(), extension, kind, '', textDocument, [3])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, kind, '', textDocument, [3])).resolves.toStrictEqual({
     handled: true,
     result: expected,
   })
@@ -74,11 +76,11 @@ test.each([
 })
 
 test('editor conveniences with no LSP equivalent never invoke the worker', async () => {
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'brace completion', '', textDocument, [])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'brace completion', '', textDocument, [])).resolves.toStrictEqual({
     handled: true,
     result: undefined,
   })
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'hover', '', { languageId: 'typescript' }, [])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'hover', '', { languageId: 'typescript' }, [])).resolves.toStrictEqual({
     handled: true,
     result: undefined,
   })
@@ -97,7 +99,7 @@ test.each([
   expect(response.handled).toBe(true)
   const textMatcher = { text: expect.any(String) }
   const expected = result && typeof result === 'object' && 'contents' in result ? textMatcher : undefined
-  expect(response.result).toEqual(expected)
+  expect(response.result).toStrictEqual(expected)
 })
 
 test('converts prepareRename and rename edits, including other documents', async () => {
@@ -110,7 +112,7 @@ test('converts prepareRename and rename edits, including other documents', async
   )
   let result: unknown = { placeholder: 'value', range }
   disposables.push(SharedProcess.registerMockRpc({ 'LanguageServer.feature': () => result }))
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'prepareRename', textDocument, [6])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'prepareRename', textDocument, [6])).resolves.toStrictEqual({
     handled: true,
     result: { placeholder: 'value', range: { length: 5, start: 6 } },
   })
@@ -119,11 +121,11 @@ test('converts prepareRename and rename edits, including other documents', async
     result: { placeholder: 'value' },
   })
   result = null
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'prepareRename', textDocument, [6])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'prepareRename', textDocument, [6])).resolves.toStrictEqual({
     handled: true,
     result: undefined,
   })
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'provideRename', textDocument, [6, 'next'])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'provideRename', textDocument, [6, 'next'])).resolves.toStrictEqual({
     handled: true,
     result: undefined,
   })
@@ -131,7 +133,7 @@ test('converts prepareRename and rename edits, including other documents', async
     changes: { [textDocument.uri]: [{ newText: 'next', range }] },
     documentChanges: [{ edits: [{ newText: 'next', range }], textDocument: { uri: 'file:///workspace/other.ts' } }],
   }
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'provideRename', textDocument, [6, 'next'])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'rename', 'provideRename', textDocument, [6, 'next'])).resolves.toStrictEqual({
     handled: true,
     result: {
       canRename: true,
@@ -157,7 +159,7 @@ test('a missing registry command means inactive, while other activation failures
       throw new Error('command ExtensionApi.getLanguageServerRegistrySnapshot not found')
     },
   }
-  await expect(executeOptionalLanguageServer(missing, extension, 'completion', '', textDocument, [])).resolves.toEqual({ handled: false })
+  await expect(executeOptionalLanguageServer(missing, extension, 'completion', '', textDocument, [])).resolves.toStrictEqual({ handled: false })
   const failed = {
     ...rpc,
     invoke: async () => {
@@ -183,7 +185,7 @@ test('signature documentation is converted from LSP markup to editor strings', a
       }),
     }),
   )
-  await expect(executeOptionalLanguageServer(createRpc(), extension, 'signature help', '', textDocument, [3])).resolves.toEqual({
+  await expect(executeOptionalLanguageServer(createRpc(), extension, 'signature help', '', textDocument, [3])).resolves.toStrictEqual({
     handled: true,
     result: {
       activeParameter: 0,
@@ -215,8 +217,8 @@ test('waits for optional backend activation before taking the registry snapshot'
     optionalLanguageServers: [{ ...extension.optionalLanguageServers[0], activationCommand: 'typescript.awaitActivation' }],
   }
   const result = executeOptionalLanguageServer(rpc, manifest, 'completion', '', textDocument, [])
-  expect(calls).toEqual(['ExtensionApi.executeCommand', 'typescript.awaitActivation'])
+  expect(calls).toStrictEqual(['ExtensionApi.executeCommand', 'typescript.awaitActivation'])
   ready.resolve()
-  await expect(result).resolves.toEqual({ handled: false })
-  expect(calls).toEqual(['ExtensionApi.executeCommand', 'typescript.awaitActivation', 'ExtensionApi.getLanguageServerRegistrySnapshot'])
+  await expect(result).resolves.toStrictEqual({ handled: false })
+  expect(calls).toStrictEqual(['ExtensionApi.executeCommand', 'typescript.awaitActivation', 'ExtensionApi.getLanguageServerRegistrySnapshot'])
 })

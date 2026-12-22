@@ -46,7 +46,7 @@ test('a replaced application cannot receive late activation status', async () =>
   ExtensionsState.removeApplication('preview')
   ExtensionsState.createApplication('preview', 1, [])
   gate.resolve({} as Rpc)
-  expect(await result).toEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
+  expect(await result).toStrictEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
   expect(ExtensionsState.getRuntimeStatus('sample', 'preview')).toBeUndefined()
 })
 
@@ -65,7 +65,7 @@ test('records an isolated extension as activated', async () => {
   )
 
   expect(getOrCreate).toHaveBeenCalledWith('sample.extension', '/extensions/sample/main.js', 'Sample Worker', `default-src 'none';`)
-  expect(ExtensionsState.getRuntimeStatus('sample.extension')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('sample.extension')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onView:sample',
       id: 'sample.extension',
@@ -83,7 +83,7 @@ test('records an isolated extension activation error', async () => {
   await expect(
     activateIsolatedExtension('sample.extension', '/extensions/sample/main.js', 'Sample Worker', '', 'onView:sample', getOrCreate),
   ).rejects.toBe(error)
-  expect(ExtensionsState.getRuntimeStatus('sample.extension')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('sample.extension')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onView:sample',
       error: 'Failed to launch worker',

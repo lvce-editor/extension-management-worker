@@ -47,8 +47,8 @@ afterEach(() => {
 })
 
 test('exposes the legacy source control provider discovery command', async () => {
-  await expect(commandMap['ExtensionHostSourceControl.getEnabledProviderIds']('file', '/workspace')).resolves.toEqual(['git'])
-  expect(invocations).toEqual([['ExtensionApi.executeSourceControlIsActive', 'git', 'file', '/workspace']])
+  await expect(commandMap['ExtensionHostSourceControl.getEnabledProviderIds']('file', '/workspace')).resolves.toStrictEqual(['git'])
+  expect(invocations).toStrictEqual([['ExtensionApi.executeSourceControlIsActive', 'git', 'file', '/workspace']])
 })
 
 test.each([
@@ -69,7 +69,7 @@ test.each([
 ])('routes %s to the isolated source control provider', async (command: string, methodName: string, args: readonly unknown[]) => {
   const invoke = commandMap[command as keyof typeof commandMap] as (...params: readonly unknown[]) => unknown
   await expect(invoke('git', ...args)).resolves.toBe(`ExtensionApi.${methodName}`)
-  expect(invocations).toEqual([[`ExtensionApi.${methodName}`, 'git', ...args]])
+  expect(invocations).toStrictEqual([[`ExtensionApi.${methodName}`, 'git', ...args]])
 })
 
 test('throws when the requested provider is not registered', async () => {
@@ -77,5 +77,5 @@ test('throws when the requested provider is not registered', async () => {
 })
 
 test('keeps missing source control icon definitions optional', async () => {
-  await expect(commandMap['ExtensionHostSourceControl.getIconDefinitions']()).resolves.toEqual([])
+  await expect(commandMap['ExtensionHostSourceControl.getIconDefinitions']()).resolves.toStrictEqual([])
 })

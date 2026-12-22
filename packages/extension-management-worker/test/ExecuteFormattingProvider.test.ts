@@ -117,10 +117,10 @@ test('executeFormattingProvider asks matching isolated formatting providers and 
   IsolatedExtensionHostWorkerState.set('extension-one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-two', secondRpc.rpc)
 
-  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toEqual(firstResult)
+  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toStrictEqual(firstResult)
 
-  expect(firstRpc.invocations).toEqual([['ExtensionApi.executeFormattingProvider', textDocument]])
-  expect(secondRpc.invocations).toEqual([['ExtensionApi.executeFormattingProvider', textDocument]])
+  expect(firstRpc.invocations).toStrictEqual([['ExtensionApi.executeFormattingProvider', textDocument]])
+  expect(secondRpc.invocations).toStrictEqual([['ExtensionApi.executeFormattingProvider', textDocument]])
 })
 
 test('executeFormattingProvider returns empty edits when no matching isolated formatting provider exists', async () => {
@@ -141,7 +141,7 @@ test('executeFormattingProvider returns empty edits when no matching isolated fo
     ExecuteFormattingProvider.executeFormattingProvider(extensionsState, {
       languageId: 'javascript',
     }),
-  ).resolves.toEqual([])
+  ).resolves.toStrictEqual([])
 })
 
 test('executeFormattingProvider ignores disabled formatting provider contributions', async () => {
@@ -164,9 +164,9 @@ test('executeFormattingProvider ignores disabled formatting provider contributio
   const rpc = createRpc([{ inserted: 'ignored' }])
   IsolatedExtensionHostWorkerState.set('extension-javascript', rpc.rpc)
 
-  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toEqual([])
+  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toStrictEqual([])
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeFormattingProvider routes language server contributions through the shared process', async () => {
@@ -210,14 +210,14 @@ test('executeFormattingProvider routes language server contributions through the
   } as never)
   IsolatedExtensionHostWorkerState.set('builtin.language-features-elm', extensionRpc.rpc)
 
-  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toEqual([
+  await expect(ExecuteFormattingProvider.executeFormattingProvider(extensionsState, textDocument)).resolves.toStrictEqual([
     {
       endOffset: textDocument.text.length,
       inserted: 'module Main exposing (main)\n\nmain =\n    1\n',
       startOffset: 0,
     },
   ])
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     {
       argv: [],
       extensionId: 'builtin.language-features-elm',

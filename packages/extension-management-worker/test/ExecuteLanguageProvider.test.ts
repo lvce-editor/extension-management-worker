@@ -54,10 +54,10 @@ test('executes the matching isolated definition provider', async () => {
     },
   ])
   const textDocument = { languageId: 'typescript', text: 'value', uri: '/test.ts' }
-  await expect(ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'definition', 'provideDefinition', textDocument, 2)).resolves.toEqual(
-    { found: true, result: { uri: '/definition.ts' } },
-  )
-  expect(invocations).toEqual([['ExtensionApi.executeLanguageProvider', 'definition', 'provideDefinition', textDocument, 2]])
+  await expect(
+    ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'definition', 'provideDefinition', textDocument, 2),
+  ).resolves.toStrictEqual({ found: true, result: { uri: '/definition.ts' } })
+  expect(invocations).toStrictEqual([['ExtensionApi.executeLanguageProvider', 'definition', 'provideDefinition', textDocument, 2]])
 })
 
 test('executes the matching isolated document symbol provider', async () => {
@@ -83,11 +83,11 @@ test('executes the matching isolated document symbol provider', async () => {
 
   await expect(
     ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'document symbol', 'provideDocumentSymbols', textDocument),
-  ).resolves.toEqual({
+  ).resolves.toStrictEqual({
     found: true,
     result: [{ endOffset: 5, kind: 12, name: 'value', selectionEndOffset: 5, selectionStartOffset: 0, startOffset: 0 }],
   })
-  expect(invocations).toEqual([['ExtensionApi.executeLanguageProvider', 'document symbol', 'provideDocumentSymbols', textDocument]])
+  expect(invocations).toStrictEqual([['ExtensionApi.executeLanguageProvider', 'document symbol', 'provideDocumentSymbols', textDocument]])
 })
 
 test('routes language server definition contributions through the shared process', async () => {
@@ -135,7 +135,7 @@ test('routes language server definition contributions through the shared process
   try {
     await expect(
       ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'definition', 'provideDefinition', textDocument, 30),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       found: true,
       result: {
         endColumnIndex: 8,
@@ -199,7 +199,7 @@ test('routes language server reference contributions through the shared process'
   try {
     await expect(
       ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'reference', 'provideReferences2', textDocument, 8),
-    ).resolves.toEqual({
+    ).resolves.toStrictEqual({
       found: true,
       result: [
         {
@@ -219,7 +219,7 @@ test('routes language server reference contributions through the shared process'
 test('reports no provider when no activation event matches', async () => {
   await expect(
     ExecuteLanguageProvider.executeLanguageProvider(createExtensionsState([]), 'definition', 'provideDefinition', { languageId: 'typescript' }, 2),
-  ).resolves.toEqual({ found: false })
+  ).resolves.toStrictEqual({ found: false })
 })
 
 test('reports no provider when the matching extension is disabled', async () => {
@@ -245,9 +245,9 @@ test('reports no provider when the matching extension is disabled', async () => 
 
   await expect(
     ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'definition', 'provideDefinition', { languageId: 'typescript' }, 2),
-  ).resolves.toEqual({ found: false })
+  ).resolves.toStrictEqual({ found: false })
 
-  expect(invocations).toEqual([])
+  expect(invocations).toStrictEqual([])
 })
 
 test('merges matching code action provider results', async () => {
@@ -293,12 +293,12 @@ test('merges matching code action provider results', async () => {
   ])
   const textDocument = { languageId: 'javascript', text: 'const value = "test"', uri: '/test.js' }
 
-  await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, 15)).resolves.toEqual([
+  await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, 15)).resolves.toStrictEqual([
     { name: 'Organize Imports' },
     { name: "Fix 'quotes' problem" },
   ])
-  expect(firstInvocations).toEqual([['ExtensionApi.executeLanguageProvider', 'code action', 'provideCodeActions', textDocument, 15]])
-  expect(secondInvocations).toEqual([['ExtensionApi.executeLanguageProvider', 'code action', 'provideCodeActions', textDocument, 15]])
+  expect(firstInvocations).toStrictEqual([['ExtensionApi.executeLanguageProvider', 'code action', 'provideCodeActions', textDocument, 15]])
+  expect(secondInvocations).toStrictEqual([['ExtensionApi.executeLanguageProvider', 'code action', 'provideCodeActions', textDocument, 15]])
 })
 
 test('routes language server code action contributions through the shared process', async () => {
@@ -358,7 +358,7 @@ test('routes language server code action contributions through the shared proces
   IsolatedExtensionHostWorkerState.set('builtin.language-features-elm', rpc)
 
   try {
-    await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, 37)).resolves.toEqual([
+    await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, 37)).resolves.toStrictEqual([
       {
         edits: [
           {
@@ -370,7 +370,7 @@ test('routes language server code action contributions through the shared proces
         name: 'Remove unused import `Task`',
       },
     ])
-    expect(invocations).toEqual([
+    expect(invocations).toStrictEqual([
       {
         argv: [],
         extensionId: 'builtin.language-features-elm',
@@ -452,7 +452,7 @@ test('merges explicit and language server code actions from the same extension',
   IsolatedExtensionHostWorkerState.set('builtin.language-features-erlang', rpc)
 
   try {
-    await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, textDocument.text.length)).resolves.toEqual([
+    await expect(ExecuteLanguageProvider.executeCodeActionProviders(extensionsState, textDocument, textDocument.text.length)).resolves.toStrictEqual([
       {
         edits: [{ endOffset: textDocument.text.length, inserted: '.', startOffset: textDocument.text.length }],
         name: "Add missing '.'",
@@ -462,7 +462,7 @@ test('merges explicit and language server code actions from the same extension',
         name: 'Ignore unused variable',
       },
     ])
-    expect(extensionInvocations).toEqual([
+    expect(extensionInvocations).toStrictEqual([
       ['ExtensionApi.executeLanguageProvider', 'code action', 'provideCodeActions', textDocument, textDocument.text.length],
       ['ExtensionApi.getLanguageServerRegistrySnapshot'],
     ])
@@ -472,7 +472,9 @@ test('merges explicit and language server code actions from the same extension',
 })
 
 test('returns no code actions when no provider matches', async () => {
-  await expect(ExecuteLanguageProvider.executeCodeActionProviders(createExtensionsState([]), { languageId: 'javascript' }, 0)).resolves.toEqual([])
+  await expect(ExecuteLanguageProvider.executeCodeActionProviders(createExtensionsState([]), { languageId: 'javascript' }, 0)).resolves.toStrictEqual(
+    [],
+  )
 })
 
 test('rejects an invalid code action provider result', async () => {
@@ -511,17 +513,19 @@ test('executes the requested source action in the matching isolated provider', a
   IsolatedExtensionHostWorkerState.set('typescript', rpc)
   const extensionsState = createExtensionsState([{ activation: ['onCodeAction:typescript'], id: 'typescript', isolated: true }])
   const textDocument = { languageId: 'typescript', text: 'a', uri: '/c.ts' }
-  await expect(ExecuteLanguageProvider.executeSourceActionProvider(extensionsState, textDocument, 'source.addMissingImports')).resolves.toEqual({
-    found: true,
-    result: edits,
-  })
-  expect(invocations).toEqual([['ExtensionApi.executeSourceActionProvider', textDocument, 'source.addMissingImports']])
+  await expect(ExecuteLanguageProvider.executeSourceActionProvider(extensionsState, textDocument, 'source.addMissingImports')).resolves.toStrictEqual(
+    {
+      found: true,
+      result: edits,
+    },
+  )
+  expect(invocations).toStrictEqual([['ExtensionApi.executeSourceActionProvider', textDocument, 'source.addMissingImports']])
 })
 
 test('reports when no source action provider matches the document', async () => {
   await expect(
     ExecuteLanguageProvider.executeSourceActionProvider(createExtensionsState([]), { languageId: 'typescript' }, 'source.addMissingImports'),
-  ).resolves.toEqual({ found: false })
+  ).resolves.toStrictEqual({ found: false })
 })
 
 test('an active optional server overrides static definition activation without calling worker providers', async () => {
@@ -549,8 +553,8 @@ test('an active optional server overrides static definition activation without c
   try {
     await expect(
       ExecuteLanguageProvider.executeLanguageProvider(extensionsState, 'definition', 'provideDefinition', textDocument, 2),
-    ).resolves.toEqual({ found: true, result: undefined })
-    expect(invocations).toEqual(['ExtensionApi.getLanguageServerRegistrySnapshot', 'ExtensionApi.getLanguageServerRegistrySnapshot'])
+    ).resolves.toStrictEqual({ found: true, result: undefined })
+    expect(invocations).toStrictEqual(['ExtensionApi.getLanguageServerRegistrySnapshot', 'ExtensionApi.getLanguageServerRegistrySnapshot'])
   } finally {
     shared[Symbol.dispose]()
   }
@@ -588,9 +592,9 @@ test('routes file references to the explicit provider without invoking a symbol 
       'provideFileReferences',
       document,
     ),
-  ).resolves.toEqual({ found: true, result: [{ uri: '/consumer.ts' }] })
-  expect(invocations).toEqual([['ExtensionApi.executeLanguageProvider', 'file reference', 'provideFileReferences', document]])
+  ).resolves.toStrictEqual({ found: true, result: [{ uri: '/consumer.ts' }] })
+  expect(invocations).toStrictEqual([['ExtensionApi.executeLanguageProvider', 'file reference', 'provideFileReferences', document]])
   await expect(
     ExecuteLanguageProvider.executeLanguageProvider(createExtensionsState([symbolOnly]), 'file reference', 'provideFileReferences', document),
-  ).resolves.toEqual({ found: false })
+  ).resolves.toStrictEqual({ found: false })
 })

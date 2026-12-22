@@ -176,7 +176,7 @@ test('disableWorkspaceExtension appends without duplicating ids', async () => {
   await disableWorkspaceExtension('sample.two')
   await disableWorkspaceExtension('sample.one')
 
-  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}').disabledExtensions).toEqual(['sample.one', 'sample.two'])
+  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}').disabledExtensions).toStrictEqual(['sample.one', 'sample.two'])
 })
 
 test('enableWorkspaceExtension records an enabled workspace override', async () => {
@@ -184,7 +184,7 @@ test('enableWorkspaceExtension records an enabled workspace override', async () 
 
   await enableWorkspaceExtension('sample.extension')
 
-  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}')).toEqual({
+  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}')).toStrictEqual({
     disabledExtensions: [],
     enabledExtensions: ['sample.extension'],
     workspace: DefaultWorkspaceUri,
@@ -197,7 +197,7 @@ test('workspace enable and disable overrides are mutually exclusive', async () =
   await enableWorkspaceExtension('sample.extension')
   await disableWorkspaceExtension('sample.extension')
 
-  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}')).toEqual({
+  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}')).toStrictEqual({
     disabledExtensions: ['sample.extension'],
     enabledExtensions: [],
     workspace: DefaultWorkspaceUri,
@@ -212,8 +212,8 @@ test('workspace state is isolated by workspace hash', async () => {
   workspaceUri = WorkspaceTwoUri
   await enableWorkspaceExtension('sample.two')
 
-  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}').disabledExtensions).toEqual(['sample.one'])
-  expect(JSON.parse(mockFileSystem.files.get(WorkspaceTwoStorageUri) || '{}').enabledExtensions).toEqual(['sample.two'])
+  expect(JSON.parse(mockFileSystem.files.get(DefaultStorageUri) || '{}').disabledExtensions).toStrictEqual(['sample.one'])
+  expect(JSON.parse(mockFileSystem.files.get(WorkspaceTwoStorageUri) || '{}').enabledExtensions).toStrictEqual(['sample.two'])
 })
 
 test('workspace state is cached independently for each workspace', async () => {
@@ -241,14 +241,16 @@ test('workspace actions fail without an open workspace', async () => {
 
   await expect(disableWorkspaceExtension('sample.extension')).rejects.toThrow('without an open workspace')
   await expect(enableWorkspaceExtension('sample.extension')).rejects.toThrow('without an open workspace')
-  expect(mockFileSystem.files).toEqual(new Map())
+  expect(mockFileSystem.files).toStrictEqual(new Map())
 })
 
 test('malformed workspace state is ignored while reading effective extensions', async () => {
   registerMocks(createMockFileSystem([[DefaultStorageUri, 'not json']]))
   registerSharedProcess([{ id: 'sample.extension' }])
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toEqual([{ id: 'sample.extension' }])
+  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toStrictEqual([
+    { id: 'sample.extension' },
+  ])
 })
 
 test('malformed workspace state is not overwritten by a workspace action', async () => {
@@ -266,7 +268,7 @@ test('workspace disable overrides a globally enabled extension', async () => {
   registerMocks(createMockFileSystem([[DefaultStorageUri, '{"disabledExtensions":["sample.extension"]}']]))
   registerSharedProcess([{ id: 'sample.extension' }])
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toEqual([
+  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toStrictEqual([
     { disabled: true, id: 'sample.extension' },
   ])
 })
@@ -275,14 +277,16 @@ test('workspace enable overrides a globally disabled extension', async () => {
   registerMocks(createMockFileSystem([[DefaultStorageUri, '{"enabledExtensions":["sample.extension"]}']]))
   registerSharedProcess([{ id: 'sample.extension' }])
 
-  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toEqual([{ id: 'sample.extension' }])
+  await expect(getAllExtensionsWithState(createExtensionsState(), '/assets', PlatformType.Electron)).resolves.toStrictEqual([
+    { id: 'sample.extension' },
+  ])
 })
 
 test('getExtension reports globally enabled state when there is no override', async () => {
   registerMocks()
   registerSharedProcess([{ id: 'sample.extension' }])
 
-  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     enablementState: 3,
     hasWorkspace: true,
     id: 'sample.extension',
@@ -293,7 +297,7 @@ test('getExtension reports workspace disabled state', async () => {
   registerMocks(createMockFileSystem([[DefaultStorageUri, '{"disabledExtensions":["sample.extension"]}']]))
   registerSharedProcess([{ id: 'sample.extension' }])
 
-  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     disabled: true,
     enablementState: 2,
     hasWorkspace: true,
@@ -305,7 +309,7 @@ test('getExtension reports numeric globally disabled state', async () => {
   registerMocks()
   registerSharedProcess([{ disabled: true, id: 'sample.extension' }])
 
-  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     disabled: true,
     enablementState: 1,
     hasWorkspace: true,
@@ -317,7 +321,7 @@ test('getExtension reports numeric workspace enabled state', async () => {
   registerMocks(createMockFileSystem([[DefaultStorageUri, '{"enabledExtensions":["sample.extension"]}']]))
   registerSharedProcess([{ disabled: true, id: 'sample.extension' }])
 
-  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(getExtension('sample.extension', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     disabled: false,
     enablementState: 4,
     hasWorkspace: true,
@@ -357,7 +361,7 @@ test('activateByEvent skips workspace disabled extensions', async () => {
     },
   ])
 
-  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toEqual({
+  await expect(activateByEvent('onCommand:test', '/assets', PlatformType.Electron)).resolves.toStrictEqual({
     error: undefined,
     hasActivatedExtensions: false,
   })
@@ -389,13 +393,13 @@ test('resolves a new storage location when the workspace changes', async () => {
   )
 
   const first = await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablement()
-  expect(first.disabledIds).toEqual(['sample.one'])
+  expect(first.disabledIds).toStrictEqual(['sample.one'])
   workspaceUri = WorkspaceTwoUri
   const second = await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablement()
-  expect(second.disabledIds).toEqual(['sample.two'])
+  expect(second.disabledIds).toStrictEqual(['sample.two'])
   workspaceUri = DefaultWorkspaceUri
   const revisited = await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablement()
-  expect(revisited.disabledIds).toEqual(['sample.one'])
+  expect(revisited.disabledIds).toStrictEqual(['sample.one'])
   expect(getConfigUri).toHaveBeenCalledTimes(3)
 })
 
@@ -420,7 +424,7 @@ test('retries file storage after a transient config URI failure', async () => {
 
   await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablementSafe()
   const enablement = await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablement()
-  expect(enablement.disabledIds).toEqual(['sample.one'])
+  expect(enablement.disabledIds).toStrictEqual(['sample.one'])
   await WorkspaceExtensionEnablementStorage.getWorkspaceExtensionEnablement()
   expect(getConfigUri).toHaveBeenCalledTimes(2)
 })

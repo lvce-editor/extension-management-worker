@@ -97,10 +97,10 @@ test('executeSignatureHelpProvider asks matching isolated providers and returns 
   IsolatedExtensionHostWorkerState.set('extension-one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-two', secondRpc.rpc)
 
-  await expect(ExecuteSignatureHelpProvider.executeSignatureHelpProvider(extensionsState, textDocument, 3)).resolves.toEqual(firstResult)
+  await expect(ExecuteSignatureHelpProvider.executeSignatureHelpProvider(extensionsState, textDocument, 3)).resolves.toStrictEqual(firstResult)
 
-  expect(firstRpc.invocations).toEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
-  expect(secondRpc.invocations).toEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
+  expect(firstRpc.invocations).toStrictEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
+  expect(secondRpc.invocations).toStrictEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
 })
 
 test('executeSignatureHelpProvider returns undefined when no matching provider exists', async () => {
@@ -135,7 +135,7 @@ test('executeSignatureHelpProvider ignores disabled providers', async () => {
   IsolatedExtensionHostWorkerState.set('extension-typescript', rpc.rpc)
 
   await expect(ExecuteSignatureHelpProvider.executeSignatureHelpProvider(extensionsState, textDocument)).resolves.toBeUndefined()
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeSignatureHelpProvider ignores non-isolated providers', async () => {
@@ -173,5 +173,5 @@ test('executeSignatureHelpProvider propagates isolated provider errors', async (
   await expect(ExecuteSignatureHelpProvider.executeSignatureHelpProvider(extensionsState, textDocument, 3)).rejects.toThrow(
     'isolated signature help failed',
   )
-  expect(rpc.invocations).toEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
+  expect(rpc.invocations).toStrictEqual([['ExtensionApi.executeSignatureHelpProvider', textDocument, 3]])
 })

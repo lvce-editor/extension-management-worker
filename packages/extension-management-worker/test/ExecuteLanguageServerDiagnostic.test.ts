@@ -72,7 +72,7 @@ test('executeLanguageServerDiagnostic invokes the shared process and sanitizes d
     },
   })
 
-  await expect(executeLanguageServerDiagnostic(createRpc(), extension, textDocument)).resolves.toEqual([
+  await expect(executeLanguageServerDiagnostic(createRpc(), extension, textDocument)).resolves.toStrictEqual([
     {
       code: 'W0004',
       columnIndex: 10,
@@ -92,7 +92,7 @@ test('executeLanguageServerDiagnostic invokes the shared process and sanitizes d
       type: 'error',
     },
   ])
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     {
       argv: ['--stdio'],
       extensionId: 'test.markdown-language-server',
@@ -109,7 +109,9 @@ test('executeLanguageServerDiagnostic invokes the shared process and sanitizes d
 test('executeLanguageServerDiagnostic ignores incomplete documents and unmatched contributions', async () => {
   const rpc = createRpc()
 
-  await expect(executeLanguageServerDiagnostic(rpc, extension, { languageId: 'markdown', uri: 'file:///README.md' })).resolves.toEqual([])
-  await expect(executeLanguageServerDiagnostic(rpc, extension, { languageId: 'markdown', text: '' })).resolves.toEqual([])
-  await expect(executeLanguageServerDiagnostic(rpc, extension, { languageId: 'plaintext', text: '', uri: 'file:///README.txt' })).resolves.toEqual([])
+  await expect(executeLanguageServerDiagnostic(rpc, extension, { languageId: 'markdown', uri: 'file:///README.md' })).resolves.toStrictEqual([])
+  await expect(executeLanguageServerDiagnostic(rpc, extension, { languageId: 'markdown', text: '' })).resolves.toStrictEqual([])
+  await expect(
+    executeLanguageServerDiagnostic(rpc, extension, { languageId: 'plaintext', text: '', uri: 'file:///README.txt' }),
+  ).resolves.toStrictEqual([])
 })

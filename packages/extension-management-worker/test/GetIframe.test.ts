@@ -17,7 +17,7 @@ test('getIframe creates iframe metadata from a contributed iframe', () => {
       '',
       PlatformType.Remote,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     credentialless: false,
     csp: "default-src 'self'",
     sandbox: ['allow-scripts'],

@@ -52,23 +52,23 @@ afterEach(() => {
 })
 
 test('returns disabled extension ids from test state', async () => {
-  await expect(getDisabledExtensionIds(createExtensionsState(['sample.disabled']), PlatformType.Test)).resolves.toEqual(['sample.disabled'])
+  await expect(getDisabledExtensionIds(createExtensionsState(['sample.disabled']), PlatformType.Test)).resolves.toStrictEqual(['sample.disabled'])
 })
 
 test('returns an empty array when the web cache is missing', async () => {
   mockCacheWorker()
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toEqual([])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toStrictEqual([])
 })
 
 test('returns an empty array when cache storage is unavailable', async () => {
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toEqual([])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toStrictEqual([])
 })
 
 test('returns an empty array when the web cache has no disabled extension array', async () => {
   mockCacheWorker({})
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toEqual([])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toStrictEqual([])
 })
 
 test('returns valid disabled extension ids from the web cache', async () => {
@@ -76,7 +76,7 @@ test('returns valid disabled extension ids from the web cache', async () => {
     disabledExtensions: ['sample.disabled', null, 1, 'other.disabled'],
   })
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toEqual(['sample.disabled', 'other.disabled'])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Web)).resolves.toStrictEqual(['sample.disabled', 'other.disabled'])
 })
 
 test('returns an empty array when the desktop disabled extensions file is missing', async () => {
@@ -91,7 +91,7 @@ test('returns an empty array when the desktop disabled extensions file is missin
     },
   })
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Electron)).resolves.toEqual([])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Electron)).resolves.toStrictEqual([])
 })
 
 test('returns valid disabled extension ids from the desktop disabled extensions file', async () => {
@@ -111,7 +111,7 @@ test('returns valid disabled extension ids from the desktop disabled extensions 
     },
   })
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Remote)).resolves.toEqual(['sample.disabled', 'other.disabled'])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Remote)).resolves.toStrictEqual(['sample.disabled', 'other.disabled'])
 })
 
 test('returns an empty array when reading desktop disabled extension ids fails', async () => {
@@ -121,6 +121,6 @@ test('returns an empty array when reading desktop disabled extension ids fails',
     },
   })
 
-  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Electron)).resolves.toEqual([])
+  await expect(getDisabledExtensionIds(createExtensionsState(), PlatformType.Electron)).resolves.toStrictEqual([])
 })
 state.cacheWorker = undefined

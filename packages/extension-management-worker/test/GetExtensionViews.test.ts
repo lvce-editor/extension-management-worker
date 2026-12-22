@@ -12,7 +12,7 @@ test('getExtensionViews converts manifest views without starting an extension wo
       '',
       PlatformType.Remote,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       extensionId: 'sample.extension',
       icon: '',
@@ -27,9 +27,9 @@ test('getExtensionViews converts manifest views without starting an extension wo
 })
 
 test('getExtensionViews ignores extensions without manifest views', () => {
-  expect(getExtensionViews({ id: 'sample.extension' }, '', PlatformType.Remote)).toEqual([])
+  expect(getExtensionViews({ id: 'sample.extension' }, '', PlatformType.Remote)).toStrictEqual([])
 })
 
 test('getExtensionViews ignores invalid manifest view ids', () => {
-  expect(getExtensionViews({ id: 'sample.extension', views: [{ id: 1 as unknown as string }] }, '', PlatformType.Remote)).toEqual([])
+  expect(getExtensionViews({ id: 'sample.extension', views: [{ id: 1 as unknown as string }] }, '', PlatformType.Remote)).toStrictEqual([])
 })

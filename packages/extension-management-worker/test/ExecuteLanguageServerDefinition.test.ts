@@ -26,7 +26,7 @@ test('fromLanguageServerResult converts a same-document location to offsets', ()
       ],
       textDocument,
     ),
-  ).toEqual({
+  ).toStrictEqual({
     endColumnIndex: 8,
     endOffset: 8,
     endRowIndex: 0,
@@ -57,7 +57,7 @@ test('fromLanguageServerResult converts a cross-document location link', () => {
         uri: 'file:///workspace/src/Main.elm',
       },
     ),
-  ).toEqual({
+  ).toStrictEqual({
     endColumnIndex: 9,
     endOffset: 0,
     endRowIndex: 5,
@@ -171,7 +171,7 @@ test('executeLanguageServerDefinition invokes the shared process', async () => {
         3,
       ),
     ).resolves.toMatchObject({ startOffset: 0, uri: textDocument.uri })
-    expect(invocations).toEqual([
+    expect(invocations).toStrictEqual([
       {
         argv: [],
         extensionId: 'builtin.language-features-elm',

@@ -60,9 +60,9 @@ test('disposeIsolatedExtensionHostWorker clears runtime activation state', async
 
   await disposeIsolatedExtensionHostWorker('sample.extension')
 
-  expect(ExtensionsState.get().activatedExtensions).toEqual({ 'sample.other': activation })
-  expect(ExtensionsState.get().cachedActivationEvents).toEqual({ 'sample.other': activation })
-  expect(ExtensionsState.get().runtimeStatuses).toEqual({
+  expect(ExtensionsState.get().activatedExtensions).toStrictEqual({ 'sample.other': activation })
+  expect(ExtensionsState.get().cachedActivationEvents).toStrictEqual({ 'sample.other': activation })
+  expect(ExtensionsState.get().runtimeStatuses).toStrictEqual({
     'sample.other': expect.objectContaining({
       id: 'sample.other',
     }),
@@ -113,5 +113,5 @@ test('retired runtime views cannot send save or disposal requests to the termina
 
   expect(rpc.invoke).not.toHaveBeenCalled()
   expect(ExtensionViewInstanceState.get(1)).toBeUndefined()
-  expect(ExtensionViewInstanceState.get(2)).toEqual({ extensionId: 'sample.other', rpc: otherRpc, status: 'ready', viewId: 'other.view' })
+  expect(ExtensionViewInstanceState.get(2)).toStrictEqual({ extensionId: 'sample.other', rpc: otherRpc, status: 'ready', viewId: 'other.view' })
 })

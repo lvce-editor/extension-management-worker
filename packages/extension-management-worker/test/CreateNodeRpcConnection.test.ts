@@ -30,12 +30,12 @@ test('creates a remote capability for the calling extension and declared rpc', a
     },
   })
 
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toEqual({
+  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toStrictEqual({
     protocols: ['lvce-rpc', 'lvce-capability.token'],
     type: 'websocket',
     url: 'wss://example.com/websocket/capability',
   })
-  expect(invocations).toEqual([['builtin.git', 'git-client']])
+  expect(invocations).toStrictEqual([['builtin.git', 'git-client']])
 })
 
 test('rejects legacy node declarations', async () => {
@@ -78,7 +78,7 @@ test('uses direct message ports only when the Electron renderer supports them', 
     },
   })
 
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toEqual({ type: 'message-port' })
+  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toStrictEqual({ type: 'message-port' })
 })
 
 test('rejects a node process when direct Electron connections are unsupported', async () => {
@@ -144,7 +144,7 @@ test('transfers approved Electron node rpc ports', async () => {
   })
 
   await expect(createNodeRpcMessagePort('builtin.git', 'git-client', port1)).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['ExtensionNodeRpc.createMessagePort', port1, 'builtin.git', 'git-client']])
+  expect(mockRpc.invocations).toStrictEqual([['ExtensionNodeRpc.createMessagePort', port1, 'builtin.git', 'git-client']])
   port2.close()
 })
 

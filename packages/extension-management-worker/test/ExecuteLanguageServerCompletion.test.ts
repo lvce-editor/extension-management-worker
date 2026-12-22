@@ -82,7 +82,7 @@ test('executeLanguageServerCompletion invokes the shared-process proxy and sanit
     uri: 'file:///workspace/test.ts',
   }
 
-  await expect(executeLanguageServerCompletion(rpc, extension, textDocument, 3)).resolves.toEqual([
+  await expect(executeLanguageServerCompletion(rpc, extension, textDocument, 3)).resolves.toStrictEqual([
     {
       flags: 0,
       insertText: 'console',
@@ -109,7 +109,7 @@ test('executeLanguageServerCompletion invokes the shared-process proxy and sanit
       snippet: 'labelCompletion',
     },
   ])
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     {
       argv: ['--lsp', '--stdio'],
       extensionId: 'test.typescript-native',
@@ -167,8 +167,10 @@ test('executeLanguageServerCompletion logs language server failures and returns 
         },
         4,
       ),
-    ).resolves.toEqual([])
-    expect(warningMessages).toEqual([['[Language Server] Completion failed: Language server exited with code 1 and signal null: fixture stderr']])
+    ).resolves.toStrictEqual([])
+    expect(warningMessages).toStrictEqual([
+      ['[Language Server] Completion failed: Language server exited with code 1 and signal null: fixture stderr'],
+    ])
   } finally {
     console.warn = originalWarn
     sharedProcess[Symbol.dispose]()
@@ -212,9 +214,9 @@ test('executeLanguageServerCompletion ignores incomplete documents and unmatched
     uri: 'file:///test/extension',
   }
 
-  await expect(executeLanguageServerCompletion(rpc, extension, { languageId: 'typescript', uri: 'file:///test.ts' }, 0)).resolves.toEqual([])
-  await expect(executeLanguageServerCompletion(rpc, extension, { languageId: 'typescript', text: '' }, 0)).resolves.toEqual([])
-  await expect(executeLanguageServerCompletion(rpc, extension, { languageId: 'javascript', text: '', uri: 'file:///test.js' }, 0)).resolves.toEqual(
-    [],
-  )
+  await expect(executeLanguageServerCompletion(rpc, extension, { languageId: 'typescript', uri: 'file:///test.ts' }, 0)).resolves.toStrictEqual([])
+  await expect(executeLanguageServerCompletion(rpc, extension, { languageId: 'typescript', text: '' }, 0)).resolves.toStrictEqual([])
+  await expect(
+    executeLanguageServerCompletion(rpc, extension, { languageId: 'javascript', text: '', uri: 'file:///test.js' }, 0),
+  ).resolves.toStrictEqual([])
 })

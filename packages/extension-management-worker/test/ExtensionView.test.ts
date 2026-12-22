@@ -172,20 +172,20 @@ test('proxies virtual dom view lifecycle to isolated extension rpc', async () =>
   })
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     ok: true,
     result: {
       dom: [],
       type: 'setDom',
     },
   })
-  await expect(dispatchViewEvent('sample.views.testing', 1, { type: 'click' }, '/assets', 2)).resolves.toEqual({
+  await expect(dispatchViewEvent('sample.views.testing', 1, { type: 'click' }, '/assets', 2)).resolves.toStrictEqual({
     patches: [],
     type: 'setPatches',
   })
   await disposeViewInstance('sample.views.testing', 1, '/assets', 2)
 
-  expect(mock.invocations).toEqual([
+  expect(mock.invocations).toStrictEqual([
     ['ExtensionApi.getViewRegistrySnapshot'],
     ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}],
     ['ExtensionApi.dispatchViewEvent', 1, { type: 'click' }],
@@ -253,7 +253,7 @@ test('keeps an extension worker while another contributed view instance is open'
 test('disposeViewInstance does not activate a worker for a missing instance', async () => {
   await disposeViewInstance('sample.views.testing', 1, '/assets', 2)
 
-  expect(IsolatedExtensionHostWorkerState.getIds()).toEqual([])
+  expect(IsolatedExtensionHostWorkerState.getIds()).toStrictEqual([])
 })
 
 test('createViewInstance resolves empty web context before loading a virtual dom view', async () => {
@@ -295,7 +295,7 @@ test('createViewInstance resolves empty web context before loading a virtual dom
   const mock = createRpc()
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '', PlatformType.Web)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '', PlatformType.Web)).resolves.toStrictEqual({
     ok: true,
     result: {
       dom: [],
@@ -303,7 +303,10 @@ test('createViewInstance resolves empty web context before loading a virtual dom
     },
   })
 
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewRegistrySnapshot'], ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}]])
+  expect(mock.invocations).toStrictEqual([
+    ['ExtensionApi.getViewRegistrySnapshot'],
+    ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}],
+  ])
 })
 
 test('proxies focus selector in virtual dom view lifecycle results', async () => {
@@ -329,7 +332,7 @@ test('proxies focus selector in virtual dom view lifecycle results', async () =>
   })
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     ok: true,
     result: {
       dom: [],
@@ -337,12 +340,12 @@ test('proxies focus selector in virtual dom view lifecycle results', async () =>
       type: 'setDom',
     },
   })
-  await expect(dispatchViewEvent('sample.views.testing', 1, { type: 'click' }, '/assets', 2)).resolves.toEqual({
+  await expect(dispatchViewEvent('sample.views.testing', 1, { type: 'click' }, '/assets', 2)).resolves.toStrictEqual({
     focusSelector: '[name="newCardTitle:list-1"]',
     patches: [],
     type: 'setPatches',
   })
-  await expect(renderViewInstance('sample.views.testing', 1, '/assets', 2)).resolves.toEqual({
+  await expect(renderViewInstance('sample.views.testing', 1, '/assets', 2)).resolves.toStrictEqual({
     focusSelector: '[name="newCardTitle:list-1"]',
     patches: [],
     type: 'setPatches',
@@ -377,7 +380,7 @@ test('returns event listeners registered through the isolated extension api', as
   })
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     eventListeners,
     ok: true,
     result: {
@@ -394,14 +397,14 @@ test('createViewInstance returns error result when rpc creation fails', async ()
     },
   })
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     error: expect.objectContaining({
       message: 'Failed to get extensions',
       name: 'Error',
     }),
     ok: false,
   })
-  expect(ExtensionViewInstanceState.get(1)).toEqual({
+  expect(ExtensionViewInstanceState.get(1)).toStrictEqual({
     error: expect.objectContaining({
       message: 'Failed to get extensions',
       name: 'Error',
@@ -433,14 +436,14 @@ test('createViewInstance returns error result when extension create fails', asyn
   })
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     error: expect.objectContaining({
       message: 'create failed',
       name: 'Error',
     }),
     ok: false,
   })
-  expect(ExtensionViewInstanceState.get(1)).toEqual({
+  expect(ExtensionViewInstanceState.get(1)).toStrictEqual({
     error: expect.objectContaining({
       message: 'create failed',
       name: 'Error',
@@ -476,7 +479,10 @@ test('disposeViewInstance removes error state without invoking extension rpc', a
   await disposeViewInstance('sample.views.testing', 1, '/assets', 2)
 
   expect(ExtensionViewInstanceState.get(1)).toBeUndefined()
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewRegistrySnapshot'], ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}]])
+  expect(mock.invocations).toStrictEqual([
+    ['ExtensionApi.getViewRegistrySnapshot'],
+    ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}],
+  ])
 })
 
 test('view lifecycle calls no-op after failed createViewInstance', async () => {
@@ -505,7 +511,10 @@ test('view lifecycle calls no-op after failed createViewInstance', async () => {
 
   await expect(dispatchViewEvent('sample.views.testing', 1, { type: 'click' }, '/assets', 2)).resolves.toBeUndefined()
   await expect(saveViewInstanceState('sample.views.testing', 1, '/assets', 2)).resolves.toBeUndefined()
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewRegistrySnapshot'], ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}]])
+  expect(mock.invocations).toStrictEqual([
+    ['ExtensionApi.getViewRegistrySnapshot'],
+    ['ExtensionApi.createViewInstance', 'sample.views.testing', 1, {}],
+  ])
 })
 
 test('requestViewRerender asks renderer worker to rerender viewlet instance', async () => {
@@ -515,7 +524,7 @@ test('requestViewRerender asks renderer worker to rerender viewlet instance', as
 
   await requestViewRerender(1)
 
-  expect(state.rendererWorker.invocations).toEqual([['Viewlet.executeViewletCommand', 1, 'rerender']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['Viewlet.executeViewletCommand', 1, 'rerender']])
 })
 
 test('showViewContextMenu asks renderer worker to show extension view menu', async () => {
@@ -525,7 +534,9 @@ test('showViewContextMenu asks renderer worker to show extension view menu', asy
 
   await showViewContextMenu(1, 'sample.views.testing', 'sample.card', 10, 20)
 
-  expect(state.rendererWorker.invocations).toEqual([['ExtensionManagement.showViewContextMenu', 1, 'sample.views.testing', 'sample.card', 10, 20]])
+  expect(state.rendererWorker.invocations).toStrictEqual([
+    ['ExtensionManagement.showViewContextMenu', 1, 'sample.views.testing', 'sample.card', 10, 20],
+  ])
 })
 
 test('renderViewInstance proxies to isolated extension rpc', async () => {
@@ -536,12 +547,12 @@ test('renderViewInstance proxies to isolated extension rpc', async () => {
     viewId: 'sample.views.testing',
   })
 
-  await expect(renderViewInstance('sample.views.testing', 1, '', 2)).resolves.toEqual({
+  await expect(renderViewInstance('sample.views.testing', 1, '', 2)).resolves.toStrictEqual({
     patches: [],
     type: 'setPatches',
   })
 
-  expect(mock.invocations).toEqual([['ExtensionApi.renderViewInstance', 1]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.renderViewInstance', 1]])
 })
 
 test('createViewInstance exposes stateful view metadata', async () => {
@@ -560,7 +571,7 @@ test('createViewInstance exposes stateful view metadata', async () => {
   })
   IsolatedExtensionHostWorkerState.set('extension-one', mock.rpc)
 
-  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toEqual({
+  await expect(createViewInstance('sample.views.testing', 1, {}, '/assets', 2)).resolves.toStrictEqual({
     ok: true,
     result: {
       dom: [],
@@ -578,13 +589,13 @@ test('gets and sets stateful view state through isolated extension rpc', async (
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewInstanceState('sample.views.testing', 1, '', 2)).resolves.toEqual({ count: 1 })
-  await expect(setViewInstanceState('sample.views.testing', 1, { count: 2 }, '', 2)).resolves.toEqual({
+  await expect(getViewInstanceState('sample.views.testing', 1, '', 2)).resolves.toStrictEqual({ count: 1 })
+  await expect(setViewInstanceState('sample.views.testing', 1, { count: 2 }, '', 2)).resolves.toStrictEqual({
     patches: [],
     type: 'setPatches',
   })
 
-  expect(mock.invocations).toEqual([
+  expect(mock.invocations).toStrictEqual([
     ['ExtensionApi.getViewInstanceState', 1],
     ['ExtensionApi.setViewInstanceState', 1, { count: 2 }],
   ])
@@ -600,7 +611,7 @@ test('setViewInstanceActive proxies to isolated extension rpc', async () => {
 
   await setViewInstanceActive('sample.views.testing', 1, true, '', 2)
 
-  expect(mock.invocations).toEqual([['ExtensionApi.setViewInstanceActive', 1, true]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.setViewInstanceActive', 1, true]])
 })
 
 test('setViewInstanceActive ignores extension api versions without the optional command', async () => {
@@ -618,7 +629,7 @@ test('setViewInstanceActive ignores extension api versions without the optional 
   })
 
   await expect(setViewInstanceActive('sample.views.testing', 1, false, '', 2)).resolves.toBeUndefined()
-  expect(mock.invocations).toEqual([['ExtensionApi.setViewInstanceActive', 1, false]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.setViewInstanceActive', 1, false]])
 })
 
 test('setViewInstanceActive rethrows extension errors', async () => {
@@ -657,7 +668,7 @@ test('getViewMenuEntries proxies to isolated extension rpc', async () => {
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toEqual([
+  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toStrictEqual([
     {
       command: 'sample.open',
       flags: 0,
@@ -666,7 +677,7 @@ test('getViewMenuEntries proxies to isolated extension rpc', async () => {
     },
   ])
 
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewMenuEntries', 1, 'sample.card']])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.getViewMenuEntries', 1, 'sample.card']])
 })
 
 test('getViewActions proxies to isolated extension rpc', async () => {
@@ -677,7 +688,7 @@ test('getViewActions proxies to isolated extension rpc', async () => {
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toEqual([
+  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toStrictEqual([
     {
       command: 'sample.refresh',
       icon: 'Refresh',
@@ -685,7 +696,7 @@ test('getViewActions proxies to isolated extension rpc', async () => {
     },
   ])
 
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewActions', 1]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.getViewActions', 1]])
 })
 
 test('getViewActionsDom proxies to isolated extension rpc', async () => {
@@ -696,7 +707,7 @@ test('getViewActionsDom proxies to isolated extension rpc', async () => {
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewActionsDom('sample.views.testing', 1, '', 2)).resolves.toEqual([
+  await expect(getViewActionsDom('sample.views.testing', 1, '', 2)).resolves.toStrictEqual([
     {
       childCount: 0,
       className: 'CustomAction',
@@ -704,7 +715,7 @@ test('getViewActionsDom proxies to isolated extension rpc', async () => {
     },
   ])
 
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewActionsDom', 1]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.getViewActionsDom', 1]])
 })
 
 test('getViewActionsDom returns undefined when the optional extension api command is unavailable', async () => {
@@ -722,7 +733,7 @@ test('getViewActionsDom returns undefined when the optional extension api comman
   })
 
   await expect(getViewActionsDom('sample.views.testing', 1, '', 2)).resolves.toBeUndefined()
-  expect(mock.invocations).toEqual([['ExtensionApi.getViewActionsDom', 1]])
+  expect(mock.invocations).toStrictEqual([['ExtensionApi.getViewActionsDom', 1]])
 })
 
 test('getViewActionsDom rethrows extension errors', async () => {
@@ -740,7 +751,7 @@ test('getViewActionsDom rethrows extension errors', async () => {
 })
 
 test('getViewMenuEntries returns empty array for disposed or failed instances', async () => {
-  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toEqual([])
+  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toStrictEqual([])
   ExtensionViewInstanceState.set(1, {
     error: {
       message: 'create failed',
@@ -750,11 +761,11 @@ test('getViewMenuEntries returns empty array for disposed or failed instances', 
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toEqual([])
+  await expect(getViewMenuEntries('sample.views.testing', 1, 'sample.card', '', 2)).resolves.toStrictEqual([])
 })
 
 test('getViewActions returns empty array for disposed or failed instances', async () => {
-  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toEqual([])
+  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toStrictEqual([])
   ExtensionViewInstanceState.set(1, {
     error: {
       message: 'create failed',
@@ -764,7 +775,7 @@ test('getViewActions returns empty array for disposed or failed instances', asyn
     viewId: 'sample.views.testing',
   })
 
-  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toEqual([])
+  await expect(getViewActions('sample.views.testing', 1, '', 2)).resolves.toStrictEqual([])
 })
 
 test('getViewActionsDom returns undefined for disposed or failed instances', async () => {
@@ -804,8 +815,8 @@ test('identical view contributions use separate application workers and leave th
   IsolatedExtensionHostWorkerState.set('extension-one', source.rpc, 'source')
   IsolatedExtensionHostWorkerState.set('extension-one', preview.rpc, 'preview')
   try {
-    expect(await createViewInstance('sample.views.testing', 101, {}, '/assets', 1, 'source')).toEqual(expect.objectContaining({ ok: true }))
-    expect(await createViewInstance('sample.views.testing', 102, {}, '/assets', 1, 'preview')).toEqual(expect.objectContaining({ ok: true }))
+    expect(await createViewInstance('sample.views.testing', 101, {}, '/assets', 1, 'source')).toStrictEqual(expect.objectContaining({ ok: true }))
+    expect(await createViewInstance('sample.views.testing', 102, {}, '/assets', 1, 'preview')).toStrictEqual(expect.objectContaining({ ok: true }))
     await dispatchViewEvent('sample.views.testing', 102, { type: 'click' }, '/assets', 1)
     expect(preview.invocations).toContainEqual(['ExtensionApi.dispatchViewEvent', 102, { type: 'click' }])
     expect(source.invocations).not.toContainEqual(['ExtensionApi.dispatchViewEvent', 102, { type: 'click' }])
@@ -855,7 +866,7 @@ test.each([
   await disposeViewInstance('sample.views.testing', 1, '/assets', 2)
   const disposalsWhileOpening = mock.disposals.length
   resume.resolve()
-  await expect(opening).resolves.toEqual(expect.objectContaining({ ok: !fail }))
+  await expect(opening).resolves.toStrictEqual(expect.objectContaining({ ok: !fail }))
   expect(disposalsWhileOpening).toBe(0)
   expect(IsolatedExtensionHostWorkerState.get('extension-one')).toBe(fail ? undefined : rpc)
   await disposeViewInstance('sample.views.testing', 2, '/assets', 2)

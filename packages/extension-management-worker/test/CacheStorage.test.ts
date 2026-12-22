@@ -28,8 +28,8 @@ test('reads JSON from cache-worker and preserves missing values', async () => {
     },
   })
 
-  await expect(CacheStorage.getJson('/present')).resolves.toEqual({ name: '秘密🔐' })
-  await expect(CacheStorage.getJson('/string')).resolves.toEqual({ name: 'declared string' })
+  await expect(CacheStorage.getJson('/present')).resolves.toStrictEqual({ name: '秘密🔐' })
+  await expect(CacheStorage.getJson('/string')).resolves.toStrictEqual({ name: 'declared string' })
   await expect(CacheStorage.getJson('/missing')).resolves.toBeUndefined()
 })
 
@@ -54,7 +54,7 @@ test('writes JSON through cache-worker with the existing cache metadata', async 
 
   await CacheStorage.setJson('/extensions', { enabled: ['秘密🔐'] })
 
-  expect(stored).toEqual({
+  expect(stored).toStrictEqual({
     body: '{"enabled":["秘密🔐"]}',
     cacheName: 'Extensions',
     contentType: 'application/json',

@@ -41,8 +41,8 @@ test('routes declared extension commands with the captured clicked resource', as
   const calls = register([{ args: ['wrong-resource'], command: 'runner.run', id: 'run', label: 'Run' }])
   ExtensionsState.update({ platform: 1, webExtensions: [extension] })
   const entries = await getExplorerContextMenuEntries(ExtensionsState.get(), context)
-  expect(calls).toEqual([['ExtensionApi.getExplorerContextMenuEntries', context]])
-  expect(entries).toEqual([
+  expect(calls).toStrictEqual([['ExtensionApi.getExplorerContextMenuEntries', context]])
+  expect(entries).toStrictEqual([
     { args: ['runner.run', context.uri], command: 'ExtensionHost.executeCommand', flags: 0, id: '["runner","run"]', label: 'Run' },
   ])
 })
@@ -50,14 +50,14 @@ test('routes declared extension commands with the captured clicked resource', as
 test.each([{ disabled: true }, { activation: [] }, { isolated: false }])('does not query unavailable providers %j', async (override) => {
   const calls = register([{ command: 'runner.run', id: 'run', label: 'Run' }])
   ExtensionsState.update({ platform: 1, webExtensions: [{ ...extension, ...override }] })
-  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toEqual([])
-  expect(calls).toEqual([])
+  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toStrictEqual([])
+  expect(calls).toStrictEqual([])
 })
 
 test('filters undeclared commands and malformed contributions', async () => {
   register([null, {}, { command: 'Layout.runInTerminal', id: 'unsafe', label: 'Run' }, { command: 'runner.run', id: '', label: 'Run' }])
   ExtensionsState.update({ platform: 1, webExtensions: [extension] })
-  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toEqual([])
+  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toStrictEqual([])
 })
 
 test('a failed provider does not break the built-in menu', async () => {
@@ -71,5 +71,5 @@ test('a failed provider does not break the built-in menu', async () => {
   }
   IsolatedExtensionHostWorkerState.set('runner', rpc)
   ExtensionsState.update({ platform: 1, webExtensions: [extension] })
-  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toEqual([])
+  expect(await getExplorerContextMenuEntries(ExtensionsState.get(), context)).toStrictEqual([])
 })

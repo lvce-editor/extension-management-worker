@@ -44,26 +44,26 @@ test('updates disabled extension state for test platform', async () => {
   ExtensionsState.update({ disabledIds: ['existing.extension'] })
 
   await ExtensionStorage.disableExtension2('sample.extension', PlatformType.Test)
-  expect(ExtensionsState.get().disabledIds).toEqual(['existing.extension', 'sample.extension'])
+  expect(ExtensionsState.get().disabledIds).toStrictEqual(['existing.extension', 'sample.extension'])
 
   await ExtensionStorage.enableExtension2('sample.extension', PlatformType.Test)
-  expect(ExtensionsState.get().disabledIds).toEqual(['existing.extension'])
+  expect(ExtensionsState.get().disabledIds).toStrictEqual(['existing.extension'])
 })
 
 test('web platform creates and updates cached disabled extensions', async () => {
   const cache = mockCacheWorker()
 
   await ExtensionStorage.disableExtension2('sample.extension', PlatformType.Web)
-  expect(cache.getData()).toEqual({ disabledExtensions: ['sample.extension'], enabledExtensions: [] })
+  expect(cache.getData()).toStrictEqual({ disabledExtensions: ['sample.extension'], enabledExtensions: [] })
 
   await ExtensionStorage.disableExtension2('other.extension', PlatformType.Web)
-  expect(cache.getData()).toEqual({ disabledExtensions: ['sample.extension', 'other.extension'], enabledExtensions: [] })
+  expect(cache.getData()).toStrictEqual({ disabledExtensions: ['sample.extension', 'other.extension'], enabledExtensions: [] })
 
   await ExtensionStorage.enableExtension2('sample.extension', PlatformType.Web)
-  expect(cache.getData()).toEqual({ disabledExtensions: ['other.extension'], enabledExtensions: ['sample.extension'] })
+  expect(cache.getData()).toStrictEqual({ disabledExtensions: ['other.extension'], enabledExtensions: ['sample.extension'] })
 
   await ExtensionStorage.disableExtension2('sample.extension', PlatformType.Web)
-  expect(cache.getData()).toEqual({ disabledExtensions: ['other.extension', 'sample.extension'], enabledExtensions: [] })
+  expect(cache.getData()).toStrictEqual({ disabledExtensions: ['other.extension', 'sample.extension'], enabledExtensions: [] })
 })
 
 test('web platform handles cached data without disabled extensions', async () => {
@@ -71,7 +71,7 @@ test('web platform handles cached data without disabled extensions', async () =>
 
   await ExtensionStorage.enableExtension2('sample.extension', PlatformType.Web)
 
-  expect(cache.getData()).toEqual({ disabledExtensions: [], enabledExtensions: ['sample.extension'] })
+  expect(cache.getData()).toStrictEqual({ disabledExtensions: [], enabledExtensions: ['sample.extension'] })
 })
 
 test('desktop platform delegates disabling to the shared process', async () => {
@@ -81,7 +81,7 @@ test('desktop platform delegates disabling to the shared process', async () => {
 
   await ExtensionStorage.disableExtension2('sample.extension', PlatformType.Electron)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.disable', 'sample.extension']])
+  expect(state.sharedProcess.invocations).toStrictEqual([['ExtensionManagement.disable', 'sample.extension']])
 })
 
 test('desktop platform delegates enabling to the shared process', async () => {
@@ -91,5 +91,5 @@ test('desktop platform delegates enabling to the shared process', async () => {
 
   await ExtensionStorage.enableExtension2('sample.extension', PlatformType.Electron)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.enable', 'sample.extension']])
+  expect(state.sharedProcess.invocations).toStrictEqual([['ExtensionManagement.enable', 'sample.extension']])
 })

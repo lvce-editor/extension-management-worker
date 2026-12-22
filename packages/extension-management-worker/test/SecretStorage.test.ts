@@ -35,7 +35,7 @@ test('electron secret storage delegates directly to the main process', async () 
   await SecretStorage.storeSecret('sample.extension', 'token', 'new-value')
   await SecretStorage.deleteSecret('sample.extension', 'token')
 
-  expect(state.mainProcess.invocations).toEqual([
+  expect(state.mainProcess.invocations).toStrictEqual([
     ['SecretStorage.get', 'sample.extension', 'token'],
     ['SecretStorage.store', 'sample.extension', 'token', 'new-value'],
     ['SecretStorage.delete', 'sample.extension', 'token'],
@@ -72,5 +72,5 @@ test('web and remote secret storage uses extension-scoped cache entries', async 
   await SecretStorage.deleteSecret('sample.extension', 'api/token')
   await expect(SecretStorage.getSecret('sample.extension', 'api/token')).resolves.toBeUndefined()
 
-  expect(openedCacheNames).toEqual(Array(9).fill(SecretStorage.cacheName))
+  expect(openedCacheNames).toStrictEqual(Array(9).fill(SecretStorage.cacheName))
 })

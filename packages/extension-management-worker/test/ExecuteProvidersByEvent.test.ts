@@ -53,11 +53,11 @@ test('invokes every isolated extension matching the activation event', async () 
     { activation: ['onDebug:node'], id: 'legacy-extension' },
   ])
 
-  await expect(executeProvidersByEvent(state, 'onDebug:node', 'Debug.resume', 'node')).resolves.toEqual(['result'])
-  expect(invocations).toEqual([['Debug.resume', 'node']])
+  await expect(executeProvidersByEvent(state, 'onDebug:node', 'Debug.resume', 'node')).resolves.toStrictEqual(['result'])
+  expect(invocations).toStrictEqual([['Debug.resume', 'node']])
 })
 
 test('returns an empty array when no isolated extension matches', async () => {
   const state = createExtensionsState([{ activation: ['onDebug:other'], id: 'sample-extension', isolated: true }])
-  await expect(executeProvidersByEvent(state, 'onDebug:node', 'Debug.resume', 'node')).resolves.toEqual([])
+  await expect(executeProvidersByEvent(state, 'onDebug:node', 'Debug.resume', 'node')).resolves.toStrictEqual([])
 })

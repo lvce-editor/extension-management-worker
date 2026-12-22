@@ -63,7 +63,7 @@ test('handleFileChanges removes registrations without a live worker', async () =
 
   await handleFileChanges()
 
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual([])
 })
 
 test('file saves only notify extensions in the owning application', async () => {
@@ -82,8 +82,8 @@ test('file saves only notify extensions in the owning application', async () => 
   expect(source).toHaveBeenCalledWith('ExtensionApi.handleFileChanges', changes)
   expect(preview).not.toHaveBeenCalled()
   expect(defaultWorker).not.toHaveBeenCalled()
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('source')).toEqual(['sample'])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('source')).toStrictEqual(['sample'])
   FileChangeHandlerRegistry.unregister('sample', 'source')
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('source')).toEqual([])
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toEqual(['sample'])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('source')).toStrictEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toStrictEqual(['sample'])
 })

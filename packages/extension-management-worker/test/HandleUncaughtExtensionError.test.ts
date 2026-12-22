@@ -38,7 +38,7 @@ test('prettifies and prints an uncaught extension error', async () => {
 
   await handleUncaughtExtensionError(error)
 
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     ['Errors.prepare', error],
     ['Errors.print', prettyError, '[Extension] Uncaught Error: '],
   ])

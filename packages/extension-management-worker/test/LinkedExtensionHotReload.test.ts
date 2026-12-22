@@ -27,7 +27,7 @@ test('handleLinkedExtensionChange - restarts the matching linked extension after
   expect(restartLinkedExtension).not.toHaveBeenCalled()
 
   await jest.advanceTimersByTimeAsync(1)
-  expect(restartLinkedExtension.mock.calls[0]).toEqual([{ id: 'sample.extension', linked: true, symlink: '/extension' }, '/assets', 2])
+  expect(restartLinkedExtension.mock.calls[0]).toStrictEqual([{ id: 'sample.extension', linked: true, symlink: '/extension' }, '/assets', 2])
 })
 
 test('handleLinkedExtensionChange - debounces rebuild bursts', async () => {

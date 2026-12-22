@@ -27,7 +27,7 @@ test('returns activated extensions ordered by activation time', () => {
     'sample.slow': createStatus('sample.slow', RuntimeStatusType.Activated, 25, 'onStartupFinished'),
   }
 
-  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toEqual([
+  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toStrictEqual([
     {
       activationEvent: 'onStartupFinished',
       activationTime: 25,
@@ -50,7 +50,7 @@ test('returns activated extensions ordered by activation time', () => {
 })
 
 test('returns an empty array when no extensions are running', () => {
-  expect(getRunningExtensionsFromState([{ id: 'sample.extension' }], {}, '/assets', 0)).toEqual([])
+  expect(getRunningExtensionsFromState([{ id: 'sample.extension' }], {}, '/assets', 0)).toStrictEqual([])
 })
 
 test('resolves relative running extension icons', () => {
@@ -68,7 +68,7 @@ test('resolves relative running extension icons', () => {
     'builtin.git': createStatus('builtin.git', RuntimeStatusType.Activated, 5),
   }
 
-  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toEqual([
+  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toStrictEqual([
     {
       activationEvent: '',
       activationTime: 5,
@@ -104,7 +104,7 @@ test('returns failed and terminated extensions with their status details', () =>
     },
   }
 
-  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toEqual([
+  expect(getRunningExtensionsFromState(extensions, runtimeStatuses, '/assets', 0)).toStrictEqual([
     expect.objectContaining({
       error: 'Extension worker stopped responding',
       id: 'sample.terminated',

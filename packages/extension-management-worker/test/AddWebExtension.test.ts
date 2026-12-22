@@ -26,7 +26,7 @@ test('addWebExtension - skips duplicate uri', async () => {
 
   expect(result).toBeUndefined()
   expect(fetchSpy).not.toHaveBeenCalled()
-  expect(ExtensionsState.get().webExtensions).toEqual([{ uri: 'https://example.com/extension' }])
+  expect(ExtensionsState.get().webExtensions).toStrictEqual([{ uri: 'https://example.com/extension' }])
 })
 
 test('addWebExtension - adds new uri once and clears cache', async () => {
@@ -46,12 +46,12 @@ test('addWebExtension - adds new uri once and clears cache', async () => {
   const result = await addWebExtension(uri)
 
   expect(fetchSpy).toHaveBeenCalledWith(`${uri}/extension.json`)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...manifest,
     path: uri,
     uri,
   })
-  expect(ExtensionsState.get().webExtensions).toEqual([
+  expect(ExtensionsState.get().webExtensions).toStrictEqual([
     {
       ...manifest,
       path: uri,
@@ -59,7 +59,7 @@ test('addWebExtension - adds new uri once and clears cache', async () => {
     },
   ])
   expect(ExtensionsState.get().cachedExtensions).toBeUndefined()
-  expect(state.rendererWorker.invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
 })
 
 test('addWebExtension - refreshes status bar items using path as fallback id', async () => {
@@ -78,5 +78,5 @@ test('addWebExtension - refreshes status bar items using path as fallback id', a
 
   await addWebExtension(uri)
 
-  expect(state.rendererWorker.invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated'], ['Layout.getStatusBarVisible']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated'], ['Layout.getStatusBarVisible']])
 })

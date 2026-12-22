@@ -113,10 +113,10 @@ test('executeHoverProvider asks matching isolated hover providers and returns th
   IsolatedExtensionHostWorkerState.set('extension-one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-two', secondRpc.rpc)
 
-  await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, textDocument, 4)).resolves.toEqual(firstResult)
+  await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, textDocument, 4)).resolves.toStrictEqual(firstResult)
 
-  expect(firstRpc.invocations).toEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
-  expect(secondRpc.invocations).toEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
+  expect(firstRpc.invocations).toStrictEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
+  expect(secondRpc.invocations).toStrictEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
 })
 
 test('executeHoverProvider returns undefined when no matching isolated hover provider exists', async () => {
@@ -164,7 +164,7 @@ test('executeHoverProvider ignores disabled hover provider contributions', async
 
   await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, textDocument)).resolves.toBeUndefined()
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeHoverProvider ignores non-isolated hover provider contributions', async () => {
@@ -191,7 +191,7 @@ test('executeHoverProvider ignores non-isolated hover provider contributions', a
     }),
   ).resolves.toBeUndefined()
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeHoverProvider propagates isolated hover provider errors', async () => {
@@ -217,7 +217,7 @@ test('executeHoverProvider propagates isolated hover provider errors', async () 
 
   await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, textDocument, 4)).rejects.toThrow('isolated hover failed')
 
-  expect(rpc.invocations).toEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
+  expect(rpc.invocations).toStrictEqual([['ExtensionApi.executeHoverProvider', textDocument, 4]])
 })
 
 test.each<{
@@ -244,7 +244,7 @@ test.each<{
     IsolatedExtensionHostWorkerState.set('generic', generic.rpc)
     IsolatedExtensionHostWorkerState.set('file-specific', fileSpecific.rpc)
     const document = { languageId, uri }
-    await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, document, 10)).resolves.toEqual({ documentation: expected })
+    await expect(ExecuteHoverProvider.executeHoverProvider(extensionsState, document, 10)).resolves.toStrictEqual({ documentation: expected })
     expect(fileSpecific.invocations).toHaveLength(Number(scoped))
     expect(generic.invocations).toHaveLength(Number(fallback))
   },

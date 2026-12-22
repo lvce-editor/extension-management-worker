@@ -58,13 +58,16 @@ const setBackend = (active: boolean): void => {
 test('inactive optional-only contributions leave completion, diagnostics, formatting, hover and signatures empty', async () => {
   setBackend(false)
   const state = createState()
-  await expect(executeCompletionProvider(state, document, 3)).resolves.toEqual([])
-  await expect(executeDiagnosticProvider(state, document)).resolves.toEqual([])
-  await expect(executeFormattingProvider(state, document)).resolves.toEqual([])
+  await expect(executeCompletionProvider(state, document, 3)).resolves.toStrictEqual([])
+  await expect(executeDiagnosticProvider(state, document)).resolves.toStrictEqual([])
+  await expect(executeFormattingProvider(state, document)).resolves.toStrictEqual([])
   await expect(executeHoverProvider(state, document)).resolves.toBeUndefined()
   await expect(executeSignatureHelpProvider(state, document)).resolves.toBeUndefined()
-  await expect(executeLanguageProvider(state, 'definition', 'provideDefinition', document, 3)).resolves.toEqual({ found: true, result: undefined })
-  await expect(executeLanguageProvider(state, 'code action', 'provideCodeActions', document, 3)).resolves.toEqual({ found: true, result: [] })
+  await expect(executeLanguageProvider(state, 'definition', 'provideDefinition', document, 3)).resolves.toStrictEqual({
+    found: true,
+    result: undefined,
+  })
+  await expect(executeLanguageProvider(state, 'code action', 'provideCodeActions', document, 3)).resolves.toStrictEqual({ found: true, result: [] })
 })
 
 test('active optional-only contributions route every provider family without worker calls', async () => {
@@ -84,12 +87,12 @@ test('active optional-only contributions route every provider family without wor
     }),
   )
   const state = createState()
-  await expect(executeCompletionProvider(state, document, 3)).resolves.toEqual([])
-  await expect(executeDiagnosticProvider(state, document)).resolves.toEqual([])
-  await expect(executeFormattingProvider(state, document)).resolves.toEqual([])
+  await expect(executeCompletionProvider(state, document, 3)).resolves.toStrictEqual([])
+  await expect(executeDiagnosticProvider(state, document)).resolves.toStrictEqual([])
+  await expect(executeFormattingProvider(state, document)).resolves.toStrictEqual([])
   await expect(executeHoverProvider(state, document)).resolves.toBeUndefined()
-  await expect(executeSignatureHelpProvider(state, document)).resolves.toEqual([])
-  await expect(executeOrganizeImportsProvider(state, document)).resolves.toEqual({ found: true, result: [] })
-  await expect(executeSourceActionProvider(state, document, 'source.sortImports')).resolves.toEqual({ found: true, result: [] })
-  expect(requests).toEqual(['complete', 'diagnostic', 'format', 'feature', 'feature', 'codeAction', 'codeAction'])
+  await expect(executeSignatureHelpProvider(state, document)).resolves.toStrictEqual([])
+  await expect(executeOrganizeImportsProvider(state, document)).resolves.toStrictEqual({ found: true, result: [] })
+  await expect(executeSourceActionProvider(state, document, 'source.sortImports')).resolves.toStrictEqual({ found: true, result: [] })
+  expect(requests).toStrictEqual(['complete', 'diagnostic', 'format', 'feature', 'feature', 'codeAction', 'codeAction'])
 })

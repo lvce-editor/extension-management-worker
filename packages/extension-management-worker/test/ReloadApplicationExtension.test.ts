@@ -37,11 +37,11 @@ test('replaces only the selected application extension and keeps its application
   expect(Rpcs.get('sample', 'source')).toBe(sibling)
   expect(Rpcs.get('other', 'preview')).toBe(sibling)
   expect(Rpcs.get('sample', 'preview')).toBeUndefined()
-  expect(ExtensionsState.get('source').webExtensions).toEqual([extension])
-  expect(ExtensionsState.get('preview').webExtensions).toEqual([replacement, { ...extension, id: 'other' }])
+  expect(ExtensionsState.get('source').webExtensions).toStrictEqual([extension])
+  expect(ExtensionsState.get('preview').webExtensions).toStrictEqual([replacement, { ...extension, id: 'other' }])
   expect(ExtensionsState.get('preview').applicationGeneration).toBe(generation)
   expect(ExtensionsState.getRuntimeStatus('sample', 'preview')).toBeUndefined()
-  expect(renderer.invocations).toEqual([
+  expect(renderer.invocations).toStrictEqual([
     ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', JSON.stringify(['preview', generation, 'sample'])],
   ])
 })
@@ -70,8 +70,8 @@ test('rejects invalid replacements before touching workers', async () => {
   await expect(reloadApplicationExtension('preview', 'sample', {})).rejects.toThrow('isolated web extension')
   await expect(reloadApplicationExtension('preview', 'missing', replacement)).rejects.toThrow('not found')
   await expect(reloadApplicationExtension('preview', 'sample', { ...replacement, id: 'other' })).rejects.toThrow('Duplicate')
-  expect(renderer.invocations).toEqual([])
-  expect(ExtensionsState.get('preview').webExtensions[0]).toEqual(extension)
+  expect(renderer.invocations).toStrictEqual([])
+  expect(ExtensionsState.get('preview').webExtensions[0]).toStrictEqual(extension)
 })
 
 test('queued replacements cannot mutate a recreated application', async () => {
@@ -80,6 +80,6 @@ test('queued replacements cannot mutate a recreated application', async () => {
   ExtensionsState.removeApplication('preview')
   ExtensionsState.createApplication('preview', 1, [extension])
   await expect(reload).rejects.toThrow('Stale extension application')
-  expect(renderer.invocations).toEqual([])
-  expect(ExtensionsState.get('preview').webExtensions).toEqual([extension])
+  expect(renderer.invocations).toStrictEqual([])
+  expect(ExtensionsState.get('preview').webExtensions).toStrictEqual([extension])
 })

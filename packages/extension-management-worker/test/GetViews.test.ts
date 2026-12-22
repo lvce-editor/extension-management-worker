@@ -81,7 +81,7 @@ test('getViews reads contributed views from extension manifests without starting
     },
   })
 
-  await expect(getViews('', PlatformType.Web)).resolves.toEqual([
+  await expect(getViews('', PlatformType.Web)).resolves.toStrictEqual([
     {
       css: '/static/extensions/extension-one/media/view.css',
       eventListeners,

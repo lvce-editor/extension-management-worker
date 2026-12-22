@@ -43,8 +43,8 @@ test('enableExtension2 delegates desktop enabling to the shared process', async 
 
   await enableExtension2('sample.extension', PlatformType.Remote)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.enable', 'sample.extension']])
-  expect(getRendererWorker().invocations).toEqual([
+  expect(state.sharedProcess.invocations).toStrictEqual([['ExtensionManagement.enable', 'sample.extension']])
+  expect(getRendererWorker().invocations).toStrictEqual([
     ['Workspace.getPath'],
     ['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', false],
   ])

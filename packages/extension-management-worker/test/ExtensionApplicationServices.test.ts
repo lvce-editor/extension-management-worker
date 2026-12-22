@@ -79,7 +79,7 @@ test('batch file hashes use the owning application filesystem port', async () =>
     await Services.createFileSystemPort(ExtensionsState.get(id), port1)
     const peer = await PlainMessagePortRpc.create({ commandMap: {}, messagePort: port2 })
     peers.push(peer)
-    expect(await peer.invoke('FileSystem.getFileHashes', uris)).toEqual([`${id}-hash`, null])
+    expect(await peer.invoke('FileSystem.getFileHashes', uris)).toStrictEqual([`${id}-hash`, null])
     expect(execute).toHaveBeenLastCalledWith(id, 'FileSystem.getFileHashes', uris)
   }
 })
@@ -143,9 +143,9 @@ test('an extension disposes only its own child worker before the extension is di
   expect(terminate).not.toHaveBeenCalled()
   await Services.disposeWorker(application, sampleId, 'sample')
   await Services.disposeWorker(application, sampleId, 'sample')
-  expect(terminate.mock.calls).toEqual([[sampleId]])
+  expect(terminate.mock.calls).toStrictEqual([[sampleId]])
   await Services.dispose(application)
-  expect(terminate.mock.calls).toEqual([[sampleId], [otherId]])
+  expect(terminate.mock.calls).toStrictEqual([[sampleId], [otherId]])
 })
 
 test('a filesystem port opening during extension reload cannot register after disposal', async () => {

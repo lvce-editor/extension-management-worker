@@ -23,7 +23,7 @@ test('gets the access token from the auth worker', async () => {
       refresh: 'if-needed',
     }),
   ).resolves.toBe('token-1')
-  expect(state.authWorker.invocations).toEqual([
+  expect(state.authWorker.invocations).toStrictEqual([
     ['Auth.getAccessToken', {}],
     ['Auth.getAccessToken', { refresh: 'if-needed' }],
   ])

@@ -50,8 +50,8 @@ afterEach(() => {
 test('disposes all language servers and isolated extension hosts', async () => {
   await disposeAllExtensionRuntimes(getNoExtensions)
 
-  expect(state.sharedProcess?.invocations).toEqual([['LanguageServer.disposeAll']])
-  expect(state.rendererWorker?.invocations).toEqual([
+  expect(state.sharedProcess?.invocations).toStrictEqual([['LanguageServer.disposeAll']])
+  expect(state.rendererWorker?.invocations).toStrictEqual([
     ['Layout.getPlatform'],
     ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.first'],
     ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.second'],
@@ -60,7 +60,7 @@ test('disposes all language servers and isolated extension hosts', async () => {
   expect(disposeSecond).toHaveBeenCalledTimes(1)
   expect(IsolatedExtensionHostWorkerState.get('sample.first')).toBeUndefined()
   expect(IsolatedExtensionHostWorkerState.get('sample.second')).toBeUndefined()
-  expect(ExtensionsState.get().runtimeStatuses).toEqual({})
+  expect({ ...ExtensionsState.get().runtimeStatuses }).toStrictEqual({})
 })
 
 test('falls back to per-extension language server disposal with older shared processes', async () => {
@@ -71,7 +71,7 @@ test('falls back to per-extension language server disposal with older shared pro
 
   await disposeAllExtensionRuntimes(getNoExtensions)
 
-  expect(state.sharedProcess.invocations).toEqual([
+  expect(state.sharedProcess.invocations).toStrictEqual([
     ['LanguageServer.disposeAll'],
     ['LanguageServer.dispose', 'sample.first'],
     ['LanguageServer.dispose', 'sample.second'],
@@ -83,8 +83,8 @@ test('preserves workspace-independent extension runtimes', async () => {
 
   await disposeAllExtensionRuntimes(getExtensions)
 
-  expect(state.sharedProcess?.invocations).toEqual([['LanguageServer.dispose', 'sample.second']])
-  expect(state.rendererWorker?.invocations).toEqual([
+  expect(state.sharedProcess?.invocations).toStrictEqual([['LanguageServer.dispose', 'sample.second']])
+  expect(state.rendererWorker?.invocations).toStrictEqual([
     ['Layout.getPlatform'],
     ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.second'],
   ])
@@ -101,7 +101,7 @@ test('preserves runtimes when an older shared process cannot dispose one languag
 
   await expect(disposeAllExtensionRuntimes(getExtensions)).resolves.toBeUndefined()
 
-  expect(state.sharedProcess.invocations).toEqual([['LanguageServer.dispose', 'sample.second']])
+  expect(state.sharedProcess.invocations).toStrictEqual([['LanguageServer.dispose', 'sample.second']])
   expect(IsolatedExtensionHostWorkerState.get('sample.first')).toBeDefined()
 })
 
@@ -153,6 +153,6 @@ test('hot reload disposes runtimes even when extensions opt out of workspace-cha
   await commandMap['Extensions.disposeForHotReload']()
   expect(disposeFirst).toHaveBeenCalledTimes(1)
   expect(disposeSecond).toHaveBeenCalledTimes(1)
-  expect(IsolatedExtensionHostWorkerState.getIds()).toEqual([])
-  expect(state.sharedProcess?.invocations).toEqual([['LanguageServer.disposeAll']])
+  expect(IsolatedExtensionHostWorkerState.getIds()).toStrictEqual([])
+  expect(state.sharedProcess?.invocations).toStrictEqual([['LanguageServer.disposeAll']])
 })

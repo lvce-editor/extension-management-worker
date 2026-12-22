@@ -37,9 +37,9 @@ test('diagnostic requests without a matching language avoid enablement filesyste
       },
     )
   }
-  expect(messages).toEqual(Array.from({ length: 3 }, () => [{ providerCount: 0, providerIds: [], type: 'providers' }, { type: 'done' }]).flat())
-  expect(files.invocations).toEqual([])
-  expect(renderer.invocations).toEqual([['Layout.getAssetDir']])
+  expect(messages).toStrictEqual(Array.from({ length: 3 }, () => [{ providerCount: 0, providerIds: [], type: 'providers' }, { type: 'done' }]).flat())
+  expect(files.invocations).toStrictEqual([])
+  expect(renderer.invocations).toStrictEqual([['Layout.getAssetDir']])
   expect(shared.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
@@ -67,8 +67,8 @@ test('matching default-disabled diagnostics can be enabled without a stale negat
     invokeAndTransfer: async () => {},
     send() {},
   })
-  expect(await executeDiagnosticProvider(ExtensionsState.get(), { languageId: 'plaintext' })).toEqual([])
+  expect(await executeDiagnosticProvider(ExtensionsState.get(), { languageId: 'plaintext' })).toStrictEqual([])
   enabled = true
-  expect(await executeDiagnosticProvider(ExtensionsState.get(), { languageId: 'plaintext' })).toEqual(diagnostics)
+  expect(await executeDiagnosticProvider(ExtensionsState.get(), { languageId: 'plaintext' })).toStrictEqual(diagnostics)
   expect(files.invocations.filter(([method]) => method === 'FileSystem.readFile')).toHaveLength(2)
 })

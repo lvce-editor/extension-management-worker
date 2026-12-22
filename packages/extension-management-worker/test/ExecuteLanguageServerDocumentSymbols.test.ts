@@ -46,7 +46,7 @@ test('converts nested language server document symbols to offsets', () => {
       ],
       textDocument,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       children: [
         {
@@ -84,7 +84,7 @@ test('uses the full range when a selection range is omitted', () => {
       ],
       textDocument,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       endOffset: 9,
       kind: 12,
@@ -114,7 +114,7 @@ test('converts same-document SymbolInformation results', () => {
       ],
       textDocument,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       endOffset: 9,
       kind: 12,
@@ -146,8 +146,8 @@ test('ignores invalid and cross-document symbols', () => {
       ],
       textDocument,
     ),
-  ).toEqual([])
-  expect(fromLanguageServerResult(undefined, textDocument)).toEqual([])
+  ).toStrictEqual([])
+  expect(fromLanguageServerResult(undefined, textDocument)).toStrictEqual([])
 })
 
 test('ignores incomplete documents and unmatched language servers', async () => {
@@ -161,8 +161,8 @@ test('ignores incomplete documents and unmatched language servers', async () => 
   } as Rpc
   const extension = { languageServers: [{ id: 'tsserver', languageId: 'typescript' }], uri: 'file:///extension' }
 
-  await expect(executeLanguageServerDocumentSymbols(rpc, extension, { languageId: 'typescript', uri: textDocument.uri })).resolves.toEqual([])
-  await expect(executeLanguageServerDocumentSymbols(rpc, extension, { ...textDocument, languageId: 'javascript' })).resolves.toEqual([])
+  await expect(executeLanguageServerDocumentSymbols(rpc, extension, { languageId: 'typescript', uri: textDocument.uri })).resolves.toStrictEqual([])
+  await expect(executeLanguageServerDocumentSymbols(rpc, extension, { ...textDocument, languageId: 'javascript' })).resolves.toStrictEqual([])
 })
 
 test('invokes the shared-process document symbol method', async () => {
@@ -205,8 +205,8 @@ test('invokes the shared-process document symbol method', async () => {
         },
         textDocument,
       ),
-    ).resolves.toEqual([])
-    expect(invocations).toEqual([
+    ).resolves.toStrictEqual([])
+    expect(invocations).toStrictEqual([
       {
         argv: ['--stdio'],
         extensionId: 'builtin.language-features-typescript-lsp',

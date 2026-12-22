@@ -23,7 +23,7 @@ test('showQuickPick forwards items and options to the renderer worker', async ()
     }),
   ).resolves.toBe(selectedItem)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ExtensionHostQuickPick.showQuickPick',
       {

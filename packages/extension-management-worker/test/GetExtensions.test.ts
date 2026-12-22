@@ -26,11 +26,11 @@ test('projects source control actions before returning the RPC response', async 
   })
   const query = commandMap['Extensions.getAllExtensions']
   const result = await query('/assets', PlatformType.Test, ['source-control-actions'])
-  expect(structuredClone(result)).toEqual([{ 'source-control-actions': actions }, {}])
-  expect(await query('/assets', PlatformType.Test)).toEqual([manifest, { id: 'theme' }])
-  expect(await query('/assets', PlatformType.Test, [])).toEqual([{}, {}])
-  expect(await query('/assets', PlatformType.Test, ['missing', 'toString'])).toEqual([{}, {}])
-  expect(rpc.invocations).toEqual([
+  expect(structuredClone(result)).toStrictEqual([{ 'source-control-actions': actions }, {}])
+  expect(await query('/assets', PlatformType.Test)).toStrictEqual([manifest, { id: 'theme' }])
+  expect(await query('/assets', PlatformType.Test, [])).toStrictEqual([{}, {}])
+  expect(await query('/assets', PlatformType.Test, ['missing', 'toString'])).toStrictEqual([{}, {}])
+  expect(rpc.invocations).toStrictEqual([
     ['ExtensionManagement.getExtensionsEtag'],
     ['ExtensionManagement.getAllExtensions', ['source-control-actions', 'id', 'disabled']],
     ['ExtensionManagement.getExtensionsEtag'],
@@ -43,7 +43,7 @@ test('projects resolved enablement state and dynamic extension metadata', async 
   using rpc = SharedProcess.registerMockRpc({
     'ExtensionManagement.getAllExtensions': async () => [{ disabled: false, id: 'git' }],
   })
-  expect(await commandMap['Extensions.getAllExtensions']('/assets', PlatformType.Test, ['id', 'disabled'])).toEqual([
+  expect(await commandMap['Extensions.getAllExtensions']('/assets', PlatformType.Test, ['id', 'disabled'])).toStrictEqual([
     { disabled: true, id: 'git' },
     { id: 'dynamic' },
   ])
@@ -70,9 +70,9 @@ test('reuses the static manifest while refreshing dynamic extension metadata', a
   })
   const query = commandMap['Extensions.getAllExtensions']
 
-  await expect(query('/dynamic-state-assets', PlatformType.Web)).resolves.toEqual([{ id: 'static' }])
+  await expect(query('/dynamic-state-assets', PlatformType.Web)).resolves.toStrictEqual([{ id: 'static' }])
   ExtensionsState.addExtension({ id: 'dynamic' })
-  await expect(query('/dynamic-state-assets', PlatformType.Web)).resolves.toEqual([{ id: 'static' }, { id: 'dynamic' }])
+  await expect(query('/dynamic-state-assets', PlatformType.Web)).resolves.toStrictEqual([{ id: 'static' }, { id: 'dynamic' }])
 
   expect(fetchCount).toBe(1)
 })
@@ -86,10 +86,10 @@ test('requests projection before shared-process transport while retaining identi
       return [{ disabled: false, id: 'git', name: 'Git' }]
     },
   })
-  expect(await commandMap['Extensions.getAllExtensions']('/assets', PlatformType.Test, ['name', 'disabled'])).toEqual([
+  expect(await commandMap['Extensions.getAllExtensions']('/assets', PlatformType.Test, ['name', 'disabled'])).toStrictEqual([
     { disabled: true, name: 'Git' },
   ])
-  expect(requestedFields).toEqual(['name', 'disabled', 'id'])
+  expect(requestedFields).toStrictEqual(['name', 'disabled', 'id'])
   expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
@@ -100,8 +100,8 @@ test('reuses projected discovery for concurrent reordered fields and subsets', a
   const query = commandMap['Extensions.getAllExtensions']
   await expect(
     Promise.all([query('/assets', PlatformType.Test, ['name', 'id']), query('/assets', PlatformType.Test, ['id', 'name'])]),
-  ).resolves.toEqual([[{ id: 'sample', name: 'Sample' }], [{ id: 'sample', name: 'Sample' }]])
-  await expect(query('/assets', PlatformType.Test, ['id'])).resolves.toEqual([{ id: 'sample' }])
+  ).resolves.toStrictEqual([[{ id: 'sample', name: 'Sample' }], [{ id: 'sample', name: 'Sample' }]])
+  await expect(query('/assets', PlatformType.Test, ['id'])).resolves.toStrictEqual([{ id: 'sample' }])
   expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 
@@ -118,9 +118,9 @@ test('a projected cache cannot satisfy missing fields or a full-manifest request
           ],
   })
   const query = commandMap['Extensions.getAllExtensions']
-  await expect(query('/assets', PlatformType.Test, ['id'])).resolves.toEqual([{ id: 'sample' }])
-  await expect(query('/assets', PlatformType.Test, ['name'])).resolves.toEqual([{ name: 'Sample' }])
-  await expect(query('/assets', PlatformType.Test)).resolves.toEqual([manifest])
-  await expect(query('/assets', PlatformType.Test, ['description'])).resolves.toEqual([{ description: 'Full metadata' }])
+  await expect(query('/assets', PlatformType.Test, ['id'])).resolves.toStrictEqual([{ id: 'sample' }])
+  await expect(query('/assets', PlatformType.Test, ['name'])).resolves.toStrictEqual([{ name: 'Sample' }])
+  await expect(query('/assets', PlatformType.Test)).resolves.toStrictEqual([manifest])
+  await expect(query('/assets', PlatformType.Test, ['description'])).resolves.toStrictEqual([{ description: 'Full metadata' }])
   expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(3)
 })

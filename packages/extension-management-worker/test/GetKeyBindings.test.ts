@@ -38,7 +38,7 @@ test('returns valid extension keybinding contributions', async () => {
     },
   })
 
-  await expect(getKeyBindings('/assets', 2)).resolves.toEqual([
+  await expect(getKeyBindings('/assets', 2)).resolves.toStrictEqual([
     {
       command: 'sample.run',
       extensionId: 'sample.extension',
@@ -73,7 +73,7 @@ test('filters malformed keybindings and preserves valid optional fields', async 
     },
   })
 
-  await expect(getKeyBindings('/assets', 2)).resolves.toEqual([
+  await expect(getKeyBindings('/assets', 2)).resolves.toStrictEqual([
     {
       args: [],
       command: 'sample.empty',
@@ -107,7 +107,7 @@ test('infers extension id from path when uri is missing', async () => {
     },
   })
 
-  await expect(getKeyBindings('/assets', 2)).resolves.toEqual([
+  await expect(getKeyBindings('/assets', 2)).resolves.toStrictEqual([
     {
       command: 'sample.run',
       extensionId: 'path.extension',

@@ -14,7 +14,7 @@ test('includes memory usage for an activated extension', async () => {
   })
   const getMemoryUsage = jest.fn<(extensionId: string) => Promise<number>>(async () => 4096)
 
-  await expect(getRuntimeStatus('sample.extension', getMemoryUsage)).resolves.toEqual(
+  await expect(getRuntimeStatus('sample.extension', getMemoryUsage)).resolves.toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onCommand:sample',
       memoryUsage: 4096,
@@ -30,7 +30,7 @@ test('does not measure memory for an extension that is not activated', async () 
   })
   const getMemoryUsage = jest.fn<(extensionId: string) => Promise<number>>(async () => 4096)
 
-  await expect(getRuntimeStatus('sample.extension', getMemoryUsage)).resolves.toEqual(expect.objectContaining({ memoryUsage: 0 }))
+  await expect(getRuntimeStatus('sample.extension', getMemoryUsage)).resolves.toStrictEqual(expect.objectContaining({ memoryUsage: 0 }))
   expect(getMemoryUsage).not.toHaveBeenCalled()
 })
 
@@ -39,7 +39,7 @@ test.each([NaN, -1, 0])('normalizes invalid memory usage %s to zero', async (mem
     status: RuntimeStatusType.Activated,
   })
 
-  await expect(getRuntimeStatus('sample.extension', async () => memoryUsage)).resolves.toEqual(expect.objectContaining({ memoryUsage: 0 }))
+  await expect(getRuntimeStatus('sample.extension', async () => memoryUsage)).resolves.toStrictEqual(expect.objectContaining({ memoryUsage: 0 }))
 })
 
 test('returns runtime status when memory measurement fails', async () => {
@@ -51,5 +51,5 @@ test('returns runtime status when memory measurement fails', async () => {
     getRuntimeStatus('sample.extension', async () => {
       throw new Error('memory unavailable')
     }),
-  ).resolves.toEqual(expect.objectContaining({ memoryUsage: 0, status: RuntimeStatusType.Activated }))
+  ).resolves.toStrictEqual(expect.objectContaining({ memoryUsage: 0, status: RuntimeStatusType.Activated }))
 })

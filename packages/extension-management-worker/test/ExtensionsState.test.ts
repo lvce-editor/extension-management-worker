@@ -14,7 +14,7 @@ test('update returns new immutable state object', () => {
 
   const nextState = ExtensionsState.get()
 
-  expect(nextState).toEqual({
+  expect(nextState).toStrictEqual({
     activatedExtensions: Object.create(null),
     cachedActivationEvents: Object.create(null),
     cachedExtensions: undefined,
@@ -24,7 +24,7 @@ test('update returns new immutable state object', () => {
     webExtensions: [],
   })
   expect(nextState).not.toBe(initialState)
-  expect(initialState.disabledIds).toEqual([])
+  expect(initialState.disabledIds).toStrictEqual([])
 })
 
 test('setWebExtensions keeps previous snapshots unchanged', () => {
@@ -34,7 +34,7 @@ test('setWebExtensions keeps previous snapshots unchanged', () => {
 
   const nextState = ExtensionsState.get()
 
-  expect(nextState.webExtensions).toEqual([{ uri: 'https://example.com/one' }])
+  expect(nextState.webExtensions).toStrictEqual([{ uri: 'https://example.com/one' }])
   expect(nextState.webExtensions).not.toBe(initialState.webExtensions)
-  expect(initialState.webExtensions).toEqual([])
+  expect(initialState.webExtensions).toStrictEqual([])
 })

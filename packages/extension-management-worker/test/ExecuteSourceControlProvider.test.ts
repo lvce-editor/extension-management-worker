@@ -54,8 +54,8 @@ test('gets enabled isolated source control provider ids', async () => {
     },
   ])
 
-  await expect(ExecuteSourceControlProvider.getEnabledSourceControlProviderIds(extensionsState, 'file', '/workspace')).resolves.toEqual(['git'])
-  expect(invocations).toEqual([
+  await expect(ExecuteSourceControlProvider.getEnabledSourceControlProviderIds(extensionsState, 'file', '/workspace')).resolves.toStrictEqual(['git'])
+  expect(invocations).toStrictEqual([
     ['ExtensionApi.executeSourceControlIsActive', 'git', 'file', '/workspace'],
     ['ExtensionApi.executeSourceControlIsActive', 'disabled', 'file', '/workspace'],
   ])
@@ -83,14 +83,14 @@ test('executes matching isolated source control provider', async () => {
 
   await expect(
     ExecuteSourceControlProvider.executeSourceControlProvider(extensionsState, 'git', 'executeSourceControlGetGroups', '/workspace'),
-  ).resolves.toEqual({ found: true, result: [{ id: 'changes' }] })
-  expect(invocations).toEqual([['ExtensionApi.executeSourceControlGetGroups', 'git', '/workspace']])
+  ).resolves.toStrictEqual({ found: true, result: [{ id: 'changes' }] })
+  expect(invocations).toStrictEqual([['ExtensionApi.executeSourceControlGetGroups', 'git', '/workspace']])
 })
 
 test('reports no provider when no isolated contribution matches', async () => {
   await expect(
     ExecuteSourceControlProvider.executeSourceControlProvider(createExtensionsState([]), 'git', 'executeSourceControlGetChangedFiles'),
-  ).resolves.toEqual({ found: false })
+  ).resolves.toStrictEqual({ found: false })
 })
 
 test('ignores disabled isolated source control providers', async () => {
@@ -103,5 +103,5 @@ test('ignores disabled isolated source control providers', async () => {
     },
   ])
 
-  await expect(ExecuteSourceControlProvider.getEnabledSourceControlProviderIds(extensionsState, 'file', '/workspace')).resolves.toEqual([])
+  await expect(ExecuteSourceControlProvider.getEnabledSourceControlProviderIds(extensionsState, 'file', '/workspace')).resolves.toStrictEqual([])
 })

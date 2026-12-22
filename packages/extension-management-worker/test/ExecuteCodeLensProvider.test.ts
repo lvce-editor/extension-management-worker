@@ -77,17 +77,17 @@ test('collects scoped lenses and resolves the action with the extension that own
   IsolatedExtensionHostWorkerState.set('two', second.rpc)
   IsolatedExtensionHostWorkerState.set('disabled', disabled.rpc)
 
-  await expect(executeCodeLensProviders(extensions, { ...document, uri: 'file:///settings.json' })).resolves.toEqual([])
-  await expect(executeCodeLensProviders(extensions, document)).resolves.toEqual([
+  await expect(executeCodeLensProviders(extensions, { ...document, uri: 'file:///settings.json' })).resolves.toStrictEqual([])
+  await expect(executeCodeLensProviders(extensions, document)).resolves.toStrictEqual([
     { extensionId: 'one', lenses, providerId: 'lens' },
     { extensionId: 'two', lenses, providerId: 'lens' },
   ])
-  expect(disabled.invocations).toEqual([])
+  expect(disabled.invocations).toStrictEqual([])
   await expect(resolveCodeLens(extensions, document, 'disabled', 'lens', 'v2')).resolves.toBeUndefined()
   await expect(resolveCodeLens(extensions, document, 'two', 'unknown', 'v2')).resolves.toBeUndefined()
   await resolveCodeLens(extensions, document, 'two', 'lens', 'v2')
-  expect(first.invocations).toEqual([['ExtensionApi.executeCommand', 'provide', document]])
-  expect(second.invocations).toEqual([
+  expect(first.invocations).toStrictEqual([['ExtensionApi.executeCommand', 'provide', document]])
+  expect(second.invocations).toStrictEqual([
     ['ExtensionApi.executeCommand', 'provide', document],
     ['ExtensionApi.executeCommand', 'resolve', document, 'v2'],
   ])

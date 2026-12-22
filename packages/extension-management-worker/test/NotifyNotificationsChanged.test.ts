@@ -28,8 +28,8 @@ test('notifies connected view workers through their direct message ports', async
 
   await notifyNotificationsChanged()
 
-  expect(notificationCenter.invocations).toEqual([
+  expect(notificationCenter.invocations).toStrictEqual([
     ['NotificationCenter.handleNotificationsChanged', [{ extensionId: 'sample.extension', id: 1, message: 'Build complete', type: 'info' }]],
   ])
-  expect(statusBar.invocations).toEqual([['StatusBar.handleNotificationCountChanged', 1]])
+  expect(statusBar.invocations).toStrictEqual([['StatusBar.handleNotificationCountChanged', 1]])
 })

@@ -25,7 +25,7 @@ test('returns enabled public commands and validates cache hashes', async () => {
   if (Array.isArray(response) || !('hash' in response)) {
     throw new Error('expected a command cache response')
   }
-  await expect(GetQuickPickCommands.createQuickPickCommandResponse(extensions, response.hash)).resolves.toEqual({
+  await expect(GetQuickPickCommands.createQuickPickCommandResponse(extensions, response.hash)).resolves.toStrictEqual({
     hash: response.hash,
     matchesCache: true,
   })
@@ -37,7 +37,7 @@ test('returns enabled public commands and validates cache hashes', async () => {
 
 test('preserves public commands without computing a hash when the cache is disabled', async () => {
   const commands = [{ id: 'legacy.command', label: 'Legacy' }]
-  await expect(GetQuickPickCommands.createQuickPickCommandResponse([{ commands, disabled: false }])).resolves.toEqual(commands)
+  await expect(GetQuickPickCommands.createQuickPickCommandResponse([{ commands, disabled: false }])).resolves.toStrictEqual(commands)
 })
 
 test('ignores extensions without commands', async () => {

@@ -53,19 +53,22 @@ afterEach(() => {
 test('application metadata and status calls stay within the requested session', async () => {
   const invoke = commandMap['Extensions.invokeForApplication']
   const catalog = await invoke('source', 'Extensions.getAllExtensions', '/assets', 1)
-  expect(catalog).toEqual([expect.objectContaining({ ...manifest, applicationId: 'source' })])
-  expect(await invoke('preview', 'Extensions.getAllExtensions')).toEqual([expect.objectContaining({ applicationId: 'preview' })])
-  expect(await invoke('source', 'Extensions.getViews', '/assets', 1)).toEqual([])
-  expect(await invoke('preview', 'Extensions.getViews')).toEqual([])
+  expect(catalog).toStrictEqual([expect.objectContaining({ ...manifest, applicationId: 'source' })])
+  expect(await invoke('preview', 'Extensions.getAllExtensions')).toStrictEqual([expect.objectContaining({ applicationId: 'preview' })])
+  expect(await invoke('source', 'Extensions.getViews', '/assets', 1)).toStrictEqual([])
+  expect(await invoke('preview', 'Extensions.getViews')).toStrictEqual([])
   expect(await invoke('source', 'Extensions.getRuntimeStatus', 'sample')).toBeUndefined()
-  expect(await invoke('source', 'Extensions.getStatusBarItems')).toEqual([])
-  expect(await invoke('source', 'Extensions.activateByEvent', 'onNothing', '/assets', 1)).toEqual({ error: undefined, hasActivatedExtensions: false })
-  expect(await invoke('preview', 'Extensions.activateByEvent', 'none', '/assets')).toEqual({ error: undefined, hasActivatedExtensions: false })
+  expect(await invoke('source', 'Extensions.getStatusBarItems')).toStrictEqual([])
+  expect(await invoke('source', 'Extensions.activateByEvent', 'onNothing', '/assets', 1)).toStrictEqual({
+    error: undefined,
+    hasActivatedExtensions: false,
+  })
+  expect(await invoke('preview', 'Extensions.activateByEvent', 'none', '/assets')).toStrictEqual({ error: undefined, hasActivatedExtensions: false })
   await invoke('source', 'Extensions.handleFileChanges', { changed: ['memfs:///main.ts'] })
   await expect(invoke('source', 'Unknown.command')).rejects.toThrow('does not support application context')
   await invoke('source', 'Extensions.executeCommand', 'Main.openInput', 'memfs:///main.ts')
   await invoke('preview', 'Extensions.executeCommand', 'FileSystem.getBlob', 'file:///workspace/heap.heapsnapshot')
-  expect(execute.mock.calls).toEqual([
+  expect(execute.mock.calls).toStrictEqual([
     ['source', 'Main.openInput', 'memfs:///main.ts'],
     ['preview', 'FileSystem.getBlob', 'file:///workspace/heap.heapsnapshot'],
   ])
@@ -88,11 +91,11 @@ test('the same provider and URI route to distinct application workers', async ()
   Rpcs.set('sample', rpc('source content'), 'source')
   Rpcs.set('sample', rpc('preview content'), 'preview')
   const invoke = commandMap['Extensions.invokeForApplication']
-  expect(await invoke('source', 'Extensions.executeFileSystemProviderReadFile', 'memfs', 'memfs:///README.md')).toEqual({
+  expect(await invoke('source', 'Extensions.executeFileSystemProviderReadFile', 'memfs', 'memfs:///README.md')).toStrictEqual({
     found: true,
     result: 'source content',
   })
-  expect(await invoke('preview', 'Extensions.executeFileSystemProviderReadFile', 'memfs', 'memfs:///README.md')).toEqual({
+  expect(await invoke('preview', 'Extensions.executeFileSystemProviderReadFile', 'memfs', 'memfs:///README.md')).toStrictEqual({
     found: true,
     result: 'preview content',
   })
@@ -104,7 +107,7 @@ test('unsupported application commands fail closed and filesystem callbacks carr
   await expect(invoke('preview', 'Extensions.disposeAllRuntimes')).rejects.toThrow('does not support application context')
   await invoke('source', 'ExtensionApi.readFile', 'memfs:///main.ts')
   expect(execute).toHaveBeenCalledWith('source', 'FileSystem.readFile', 'memfs:///main.ts')
-  expect(await invoke('source', 'Extensions.getDynamicWebExtensions')).toEqual([manifest])
+  expect(await invoke('source', 'Extensions.getDynamicWebExtensions')).toStrictEqual([manifest])
 })
 
 test('disposal invalidates the application before awaiting teardown and leaves its sibling running', async () => {
@@ -119,7 +122,7 @@ test('disposal invalidates the application before awaiting teardown and leaves i
   expect(ExtensionsState.isCurrentApplication(application)).toBe(false)
   expect(Rpcs.get('sample', 'preview')).toBeUndefined()
   expect(Rpcs.get('sample', 'source')).toBe(source)
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toStrictEqual([])
   expect(disposeWorker).toHaveBeenCalledWith(JSON.stringify(['preview', application.applicationGeneration, 'sample']))
   gate.resolve()
   await disposing
@@ -138,7 +141,7 @@ test('disposal still terminates the physical worker if RPC disposal throws synch
   )
   await expect(disposeExtensionApplication('preview')).rejects.toThrow('Failed to dispose extension application')
   expect(disposeWorker).toHaveBeenCalledTimes(1)
-  expect(ExtensionsState.get('source').webExtensions).toEqual([manifest])
+  expect(ExtensionsState.get('source').webExtensions).toStrictEqual([manifest])
 })
 
 test.each(['ExtensionHostQuickPick.showQuickPick', 'ExtensionHostQuickPick.showQuickInput'])('%s keeps the calling application', async (method) => {
@@ -146,7 +149,7 @@ test.each(['ExtensionHostQuickPick.showQuickPick', 'ExtensionHostQuickPick.showQ
   const invoke = commandMap['Extensions.invokeForApplication']
   await invoke('preview', method, options)
   await invoke('source', method, options)
-  expect(execute.mock.calls).toEqual([
+  expect(execute.mock.calls).toStrictEqual([
     ['preview', method, options],
     ['source', method, options],
   ])
@@ -157,7 +160,7 @@ test('dialogs are routed only to the calling application', async () => {
   const invoke = commandMap['Extensions.invokeForApplication']
   await invoke('preview', 'ExtensionHostDialog.showDialog', options)
   await invoke('source', 'ExtensionHostDialog.showDialog', options)
-  expect(execute.mock.calls).toEqual([
+  expect(execute.mock.calls).toStrictEqual([
     ['preview', 'Dialog.show', options],
     ['source', 'Dialog.show', options],
   ])
@@ -167,7 +170,7 @@ test('notification popups are routed only to the calling application', async () 
   const invoke = commandMap['Extensions.invokeForApplication']
   await invoke('preview', 'Extensions.showNotification', 'info', 'Hello World!')
   await invoke('source', 'Extensions.showNotification', 'warning', 'Source warning')
-  expect(execute.mock.calls).toEqual([
+  expect(execute.mock.calls).toStrictEqual([
     ['preview', 'Notification.create', 'info', 'Hello World!'],
     ['source', 'Notification.create', 'warning', 'Source warning'],
   ])
@@ -192,13 +195,13 @@ test('view rerender requests are routed to the calling application renderer', as
 
 test('application extension queries return only requested fields without changing stored manifests', async () => {
   const invoke = commandMap['Extensions.invokeForApplication']
-  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1, ['id', 'applicationId'])).toEqual([
+  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1, ['id', 'applicationId'])).toStrictEqual([
     { applicationId: 'source', id: 'sample' },
   ])
-  expect(await invoke('preview', 'Extensions.getAllExtensions', '/assets', 1, [])).toEqual([{}])
-  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1, ['missing', 'toString'])).toEqual([{}])
-  expect(await invoke('source', 'Extensions.getDynamicWebExtensions')).toEqual([manifest])
-  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1)).toEqual([
+  expect(await invoke('preview', 'Extensions.getAllExtensions', '/assets', 1, [])).toStrictEqual([{}])
+  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1, ['missing', 'toString'])).toStrictEqual([{}])
+  expect(await invoke('source', 'Extensions.getDynamicWebExtensions')).toStrictEqual([manifest])
+  expect(await invoke('source', 'Extensions.getAllExtensions', '/assets', 1)).toStrictEqual([
     expect.objectContaining({ ...manifest, applicationId: 'source' }),
   ])
 })
@@ -207,7 +210,7 @@ test('preference calls use the calling application renderer rather than the glob
   const invoke = commandMap['Extensions.invokeForApplication']
   await invoke('preview', 'Extensions.getPreference', 'editor.fontSize')
   await invoke('source', 'Extensions.setPreference', 'editor.fontSize', 18)
-  expect(execute.mock.calls).toEqual([
+  expect(execute.mock.calls).toStrictEqual([
     ['preview', 'Preferences.get', 'editor.fontSize'],
     ['source', 'Preferences.update', { 'editor.fontSize': 18 }],
   ])
@@ -224,14 +227,14 @@ test('language contributions and tokenizer paths stay within their application',
   ExtensionsState.update({ webExtensions: [languageExtension('https://example.com/source', 'source')] }, 'source')
   ExtensionsState.update({ webExtensions: [languageExtension('https://example.com/preview', 'sprout')] }, 'preview')
   const invoke = commandMap['Extensions.invokeForApplication']
-  expect(await invoke('source', 'Extensions.getLanguages', 1, '/assets')).toEqual([
+  expect(await invoke('source', 'Extensions.getLanguages', 1, '/assets')).toStrictEqual([
     { extensionPath: 'https://example.com/source', extensions: ['.source'], id: 'source', tokenize: 'https://example.com/source/tokenize.js' },
   ])
-  expect(await invoke('preview', 'Extensions.getLanguages', 1, '/assets')).toEqual([
+  expect(await invoke('preview', 'Extensions.getLanguages', 1, '/assets')).toStrictEqual([
     { extensionPath: 'https://example.com/preview', extensions: ['.sprout'], id: 'sprout', tokenize: 'https://example.com/preview/tokenize.js' },
   ])
   ExtensionsState.update({ webExtensions: [languageExtension('https://example.com/updated', 'sprout')] }, 'preview')
-  expect(await invoke('preview', 'Extensions.getLanguages', 1, '/assets')).toEqual([
+  expect(await invoke('preview', 'Extensions.getLanguages', 1, '/assets')).toStrictEqual([
     { extensionPath: 'https://example.com/updated', extensions: ['.sprout'], id: 'sprout', tokenize: 'https://example.com/updated/tokenize.js' },
   ])
 })

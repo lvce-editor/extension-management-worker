@@ -30,7 +30,7 @@ test('getStatusBarItems should collect items from isolated extension workers', a
     },
   } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
-  await expect(GetStatusBarItems.getStatusBarItems()).resolves.toEqual([
+  await expect(GetStatusBarItems.getStatusBarItems()).resolves.toStrictEqual([
     {
       extensionId: 'extension-1',
       name: 'one',
@@ -56,7 +56,7 @@ test('getStatusBarItems skips a runtime that is disposed while its query is pend
   const result = GetStatusBarItems.getStatusBarItems()
   IsolatedExtensionHostWorkerState.remove('extension-2')
 
-  await expect(result).resolves.toEqual([{ extensionId: 'extension-1', name: 'one', text: 'One' }])
+  await expect(result).resolves.toStrictEqual([{ extensionId: 'extension-1', name: 'one', text: 'One' }])
 })
 
 test('getStatusBarItems skips a runtime that is replaced while its query is pending', async () => {
@@ -69,7 +69,7 @@ test('getStatusBarItems skips a runtime that is replaced while its query is pend
     invoke: async () => [{ name: 'new', text: 'New' }],
   } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
-  await expect(result).resolves.toEqual([])
+  await expect(result).resolves.toStrictEqual([])
 })
 
 test('getStatusBarItems reports errors from a runtime that is still registered', async () => {
@@ -96,10 +96,10 @@ test('getStatusBarItemContextMenuItems queries the matching isolated extension w
     },
   } as unknown as Parameters<typeof IsolatedExtensionHostWorkerState.set>[1])
 
-  await expect(GetStatusBarItems.getStatusBarItemContextMenuItems('extension-1', 'git.checkout')).resolves.toEqual([
+  await expect(GetStatusBarItems.getStatusBarItemContextMenuItems('extension-1', 'git.checkout')).resolves.toStrictEqual([
     { args: ['main'], command: 'git.checkout', id: 'switch-main', label: 'Switch to main branch' },
   ])
 
   IsolatedExtensionHostWorkerState.remove('extension-1')
-  await expect(GetStatusBarItems.getStatusBarItemContextMenuItems('extension-1', 'git.checkout')).resolves.toEqual([])
+  await expect(GetStatusBarItems.getStatusBarItemContextMenuItems('extension-1', 'git.checkout')).resolves.toStrictEqual([])
 })

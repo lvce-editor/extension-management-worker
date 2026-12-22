@@ -18,7 +18,7 @@ test('getViewsFromExtensions returns contributed views from isolated extension m
       '',
       0,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       extensionId: 'sample.extension',
       icon: 'symbol-files',
@@ -47,7 +47,7 @@ test('getViewsFromExtensions warns and ignores non-isolated view contributions',
       '',
       0,
     ),
-  ).toEqual([])
+  ).toStrictEqual([])
   expect(warnSpy).toHaveBeenCalledWith(
     'Extension "sample.extension" contributes activity bar views but is not isolated. The views will not be shown. Add "isolated": true to extension.json to enable them.',
   )
@@ -67,5 +67,5 @@ test('getViewsFromExtensions ignores disabled extension contributions', () => {
       '',
       0,
     ),
-  ).toEqual([])
+  ).toStrictEqual([])
 })

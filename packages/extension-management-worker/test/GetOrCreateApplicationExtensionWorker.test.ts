@@ -50,7 +50,7 @@ test('worker callbacks retain the application generation and file-watcher owners
     '',
     '',
     async (options) => {
-      expect(options.commandMap).toEqual({})
+      expect(options.commandMap).toStrictEqual({})
       await options.send({} as MessagePort)
       return rpc as unknown as Rpc
     },
@@ -65,12 +65,12 @@ test('worker callbacks retain the application generation and file-watcher owners
     '',
     '',
   )
-  expect(rpc.ipc.execute('Extensions.getPreference', 'editor.tabSize')).toEqual(['preview', 'Extensions.getPreference', 'editor.tabSize'])
+  expect(rpc.ipc.execute('Extensions.getPreference', 'editor.tabSize')).toStrictEqual(['preview', 'Extensions.getPreference', 'editor.tabSize'])
   rpc.ipc.execute('Extensions.registerFileChangeHandler')
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toEqual(['sample'])
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toStrictEqual(['sample'])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual([])
   rpc.ipc.execute('Extensions.unregisterFileChangeHandler')
-  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toEqual([])
+  expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toStrictEqual([])
   delete (CommandMapRef.commandMapRef as Record<string, unknown>)['Extensions.invokeForApplication']
   expect(() => rpc.ipc.execute('Extensions.getPreference', 'test')).toThrow('routing is not initialized')
   ExtensionsState.removeApplication('preview')
@@ -84,13 +84,13 @@ test('application disposal terminates pending launches without waiting for worke
   const gate = Promise.withResolvers<Rpc>()
   const pending = getWorker('sample', '/preview.js', '', '', async () => gate.promise, 'preview')
   const result = Promise.allSettled([pending])
-  expect(getPendingExtensionIds(application)).toEqual(['sample'])
-  expect(getPendingExtensionIds(ExtensionsState.get('source'))).toEqual([])
+  expect(getPendingExtensionIds(application)).toStrictEqual(['sample'])
+  expect(getPendingExtensionIds(ExtensionsState.get('source'))).toStrictEqual([])
   await disposeExtensionApplication('preview')
   expect(disposeWorker).toHaveBeenCalledWith(JSON.stringify(['preview', application.applicationGeneration, 'sample']))
   gate.resolve({ dispose: async () => {} } as Rpc)
-  expect(await result).toEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
-  expect(getPendingExtensionIds(application)).toEqual([])
+  expect(await result).toStrictEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
+  expect(getPendingExtensionIds(application)).toStrictEqual([])
 })
 
 test('deduplicates concurrent activation within an application while keeping identical extension ids independent', async () => {
@@ -127,7 +127,7 @@ test('late activation is disposed and cannot replace a new generation of the sam
   const newRpc = { dispose: jest.fn() } as unknown as Rpc
   await getWorker('sample', 'new.js', '', '', async () => newRpc, 'preview')
   gate.resolve({ dispose: oldDispose } as unknown as Rpc)
-  expect(await rejected).toEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
+  expect(await rejected).toStrictEqual([{ reason: expect.objectContaining({ message: 'Stale extension application: preview' }), status: 'rejected' }])
 
   expect(oldDispose).toHaveBeenCalledTimes(1)
   expect(Rpcs.get('sample', 'preview')).toBe(newRpc)

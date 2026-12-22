@@ -19,7 +19,7 @@ test('sets the worker content security policy before launch', async () => {
     port1,
   )
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ExtensionHostWorkerContentSecurityPolicy.set',
       '/extensions/prettier/nodejsSandboxWorkerMain.js',
@@ -55,7 +55,7 @@ test('launches workers without a content security policy', async () => {
     port1,
   )
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IpcParent.create',
       {

@@ -26,5 +26,5 @@ test('forwards view context changes to renderer worker', async () => {
     'sample.focus': true,
   })
 
-  expect(invocations).toEqual([[1, 'sample.views.testing', { 'sample.focus': true }]])
+  expect(invocations).toStrictEqual([[1, 'sample.views.testing', { 'sample.focus': true }]])
 })

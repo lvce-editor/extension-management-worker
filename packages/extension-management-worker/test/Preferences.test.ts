@@ -19,7 +19,7 @@ test('getPreference invokes renderer worker', async () => {
 
   await expect(Preferences.getPreference('editor.fontSize')).resolves.toBe(16)
 
-  expect(state.rendererWorker.invocations).toEqual([['Preferences.get', 'editor.fontSize']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['Preferences.get', 'editor.fontSize']])
 })
 
 test('setPreference invokes renderer worker update', async () => {
@@ -29,5 +29,5 @@ test('setPreference invokes renderer worker update', async () => {
 
   await Preferences.setPreference('editor.fontSize', 16)
 
-  expect(state.rendererWorker.invocations).toEqual([['Preferences.update', { 'editor.fontSize': 16 }]])
+  expect(state.rendererWorker.invocations).toStrictEqual([['Preferences.update', { 'editor.fontSize': 16 }]])
 })

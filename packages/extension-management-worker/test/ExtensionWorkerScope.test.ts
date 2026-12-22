@@ -38,10 +38,10 @@ test('a disposed rpc worker is terminated without disposing the extension', asyn
 
   await scope.commandMap['Extensions.disposeWebViewWorkerRpc'](first)
   await scope.commandMap['Extensions.disposeWebViewWorkerRpc'](first)
-  expect(terminate.mock.calls).toEqual([[first]])
+  expect(terminate.mock.calls).toStrictEqual([[first]])
 
   await scope.dispose()
-  expect(terminate.mock.calls).toEqual([[first], [second]])
+  expect(terminate.mock.calls).toStrictEqual([[first], [second]])
 })
 
 test('an extension cannot dispose workers it did not launch', async () => {
@@ -55,5 +55,5 @@ test('an extension cannot dispose workers it did not launch', async () => {
   expect(terminate).not.toHaveBeenCalled()
 
   await other.dispose()
-  expect(terminate.mock.calls).toEqual([[otherId]])
+  expect(terminate.mock.calls).toStrictEqual([[otherId]])
 })

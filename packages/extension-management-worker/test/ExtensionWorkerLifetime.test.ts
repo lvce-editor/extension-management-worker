@@ -88,8 +88,8 @@ test('a child launch completing after disposal cannot retire replacement workers
   expect(live.size).toBe(1)
   const replacementId = [...live][0]
   delayed.resolve()
-  expect(await rejected).toEqual(expect.objectContaining({ message: 'Extension worker scope was disposed during launch' }))
-  expect([...live]).toEqual([replacementId])
+  expect(await rejected).toStrictEqual(expect.objectContaining({ message: 'Extension worker scope was disposed during launch' }))
+  expect([...live]).toStrictEqual([replacementId])
   expect(mockRpc.invocations.length).toBeGreaterThan(0)
   await replacement.dispose()
   expect(live.size).toBe(0)

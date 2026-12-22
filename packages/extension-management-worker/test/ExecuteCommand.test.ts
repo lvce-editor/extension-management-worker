@@ -62,7 +62,7 @@ test('executeCommand executes the isolated worker that contributes the command',
 
   await expect(ExecuteCommand.executeCommand(extensionsState, 'isolatedAbout.openAbout')).resolves.toBe('executed')
 
-  expect(invocations).toEqual(['ExtensionApi.executeCommand', 'isolatedAbout.openAbout'])
+  expect(invocations).toStrictEqual(['ExtensionApi.executeCommand', 'isolatedAbout.openAbout'])
 })
 
 test('executeCommand falls back to renderer worker for non-isolated commands', async () => {
@@ -76,7 +76,7 @@ test('executeCommand falls back to renderer worker for non-isolated commands', a
 
   await expect(ExecuteCommand.executeCommand(extensionsState, 'About.showAbout')).resolves.toBe('renderer-result')
 
-  expect(state.rendererWorker.invocations).toEqual([['Layout.getAssetDir'], ['About.showAbout']])
+  expect(state.rendererWorker.invocations).toStrictEqual([['Layout.getAssetDir'], ['About.showAbout']])
 })
 
 test('extensions cannot impersonate another extension by calling a workspace transport command', async () => {

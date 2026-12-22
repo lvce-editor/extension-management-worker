@@ -21,7 +21,7 @@ test('getJson returns json', async () => {
       }) as Response,
   })
 
-  await expect(getJson('https://example.com/extension.json')).resolves.toEqual({ name: 'sample' })
+  await expect(getJson('https://example.com/extension.json')).resolves.toStrictEqual({ name: 'sample' })
 })
 
 test('getJson uses response status text in error message', async () => {

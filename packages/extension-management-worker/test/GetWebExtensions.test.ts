@@ -22,8 +22,8 @@ test('reuses a successful manifest request', async () => {
     },
   })
 
-  await expect(getWebExtensions('/assets/reuse', cache)).resolves.toEqual([{ id: 'sample' }])
-  await expect(getWebExtensions('/assets/reuse', cache)).resolves.toEqual([{ id: 'sample' }])
+  await expect(getWebExtensions('/assets/reuse', cache)).resolves.toStrictEqual([{ id: 'sample' }])
+  await expect(getWebExtensions('/assets/reuse', cache)).resolves.toStrictEqual([{ id: 'sample' }])
 
   expect(fetchCount).toBe(1)
 })
@@ -44,8 +44,8 @@ test('shares a pending manifest request', async () => {
   const second = getWebExtensions('/assets/pending', cache)
   resolve({ json: async () => [{ id: 'sample' }], ok: true } as Response)
 
-  await expect(first).resolves.toEqual([{ id: 'sample' }])
-  await expect(second).resolves.toEqual([{ id: 'sample' }])
+  await expect(first).resolves.toStrictEqual([{ id: 'sample' }])
+  await expect(second).resolves.toStrictEqual([{ id: 'sample' }])
   expect(fetchCount).toBe(1)
 })
 
@@ -60,11 +60,11 @@ test('caches manifests by URL', async () => {
     },
   })
 
-  await expect(getWebExtensions('/assets/one', cache)).resolves.toEqual([{ id: '/assets/one/config/extensions.json' }])
-  await expect(getWebExtensions('/assets/two', cache)).resolves.toEqual([{ id: '/assets/two/config/extensions.json' }])
-  await expect(getWebExtensions('/assets/one', cache)).resolves.toEqual([{ id: '/assets/one/config/extensions.json' }])
+  await expect(getWebExtensions('/assets/one', cache)).resolves.toStrictEqual([{ id: '/assets/one/config/extensions.json' }])
+  await expect(getWebExtensions('/assets/two', cache)).resolves.toStrictEqual([{ id: '/assets/two/config/extensions.json' }])
+  await expect(getWebExtensions('/assets/one', cache)).resolves.toStrictEqual([{ id: '/assets/one/config/extensions.json' }])
 
-  expect(fetchedUrls).toEqual(['/assets/one/config/extensions.json', '/assets/two/config/extensions.json'])
+  expect(fetchedUrls).toStrictEqual(['/assets/one/config/extensions.json', '/assets/two/config/extensions.json'])
 })
 
 test('retries after a failed manifest request', async () => {
@@ -81,7 +81,7 @@ test('retries after a failed manifest request', async () => {
     },
   })
 
-  await expect(getWebExtensions('/assets/recovery', cache)).resolves.toEqual([])
-  await expect(getWebExtensions('/assets/recovery', cache)).resolves.toEqual([{ id: 'recovered' }])
+  await expect(getWebExtensions('/assets/recovery', cache)).resolves.toStrictEqual([])
+  await expect(getWebExtensions('/assets/recovery', cache)).resolves.toStrictEqual([{ id: 'recovered' }])
   expect(fetchCount).toBe(2)
 })

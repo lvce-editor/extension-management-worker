@@ -48,7 +48,7 @@ test('getLanguagesFromExtension preserves remote web extension tokenizer urls', 
     path: 'https://example.com/extension',
   }
 
-  expect(getLanguagesFromExtension(extension, PlatformType.Electron)).toEqual([
+  expect(getLanguagesFromExtension(extension, PlatformType.Electron)).toStrictEqual([
     {
       extensionPath: 'https://example.com/extension',
       id: 'mock',
@@ -69,7 +69,7 @@ test('getLanguagesFromExtension uses commit-scoped urls for packaged builtin tok
     path: '/usr/lib/lvce/resources/app/static/e2b6056/extensions/builtin.language-basics-json',
   }
 
-  expect(getLanguagesFromExtension(extension, PlatformType.Remote)).toEqual([
+  expect(getLanguagesFromExtension(extension, PlatformType.Remote)).toStrictEqual([
     {
       extensionPath: extension.path,
       id: 'json',
@@ -85,7 +85,7 @@ test('getLanguagesFromExtension keeps installed extension tokenizer urls remote-
     path: '/home/user/.local/share/lvce/extensions/sample.extension',
   }
 
-  expect(getLanguagesFromExtension(extension, PlatformType.Remote)).toEqual([
+  expect(getLanguagesFromExtension(extension, PlatformType.Remote)).toStrictEqual([
     {
       extensionPath: extension.path,
       id: 'sample',
@@ -95,8 +95,8 @@ test('getLanguagesFromExtension keeps installed extension tokenizer urls remote-
 })
 
 test('getLanguagesFromExtension handles missing and malformed language contributions', () => {
-  expect(getLanguagesFromExtension(undefined, PlatformType.Web)).toEqual([])
-  expect(getLanguagesFromExtension({}, PlatformType.Web)).toEqual([])
+  expect(getLanguagesFromExtension(undefined, PlatformType.Web)).toStrictEqual([])
+  expect(getLanguagesFromExtension({}, PlatformType.Web)).toStrictEqual([])
   expect(
     getLanguagesFromExtension(
       {
@@ -105,7 +105,7 @@ test('getLanguagesFromExtension handles missing and malformed language contribut
       },
       PlatformType.Web,
     ),
-  ).toEqual([{ id: 'plain' }])
+  ).toStrictEqual([{ id: 'plain' }])
 })
 
 test('getLanguagesFromExtension rejects non-string tokenizer paths', () => {
@@ -123,14 +123,14 @@ test('getLanguagesFromExtension rejects non-string tokenizer paths', () => {
         },
         PlatformType.Web,
       ),
-    ).toEqual([
+    ).toStrictEqual([
       {
         extensionPath: '/extensions/sample',
         id: 'mock',
         tokenize: '',
       },
     ])
-    expect(warnings).toEqual(['[info] mock: language.tokenize must be of type string but was of type boolean'])
+    expect(warnings).toStrictEqual(['[info] mock: language.tokenize must be of type string but was of type boolean'])
   } finally {
     console.warn = warn
   }
@@ -145,7 +145,7 @@ test('getLanguagesFromExtension resolves web tokenizer paths without a remote pr
       },
       PlatformType.Web,
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       extensionPath: '/extensions/sample',
       id: 'mock',
@@ -198,7 +198,7 @@ test('getExtensionAbsolutePath resolves Windows file urls for local extensions',
 
 test('web language contributions preserve generated tokenizer module URLs', () => {
   const tokenize = 'blob:https://example.com/tokenizer'
-  expect(getLanguagesFromExtension({ languages: [{ id: 'sprout', tokenize }], path: 'https://example.com/sample' }, PlatformType.Web)).toEqual([
+  expect(getLanguagesFromExtension({ languages: [{ id: 'sprout', tokenize }], path: 'https://example.com/sample' }, PlatformType.Web)).toStrictEqual([
     { extensionPath: 'https://example.com/sample', id: 'sprout', tokenize },
   ])
 })

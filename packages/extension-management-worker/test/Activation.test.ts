@@ -28,21 +28,23 @@ test('activateExtension3 reuses isolated workers with explicit and inferred ids'
 
   expect(IsolatedExtensionHostWorkerState.get('sample.explicit')).toBe(explicitRpc)
   expect(IsolatedExtensionHostWorkerState.get('sample.inferred')).toBe(inferredRpc)
-  expect(ExtensionsState.getRuntimeStatus('sample.explicit')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('sample.explicit')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onStart',
       id: 'sample.explicit',
       status: 3,
     }),
   )
-  expect(ExtensionsState.getRuntimeStatus('sample.inferred')).toEqual(
+  expect(ExtensionsState.getRuntimeStatus('sample.inferred')).toStrictEqual(
     expect.objectContaining({
       activationEvent: 'onStart',
       id: 'sample.inferred',
       status: 3,
     }),
   )
-  expect(getRunningExtensionsFromState([{ id: 'sample.explicit', name: 'Sample Extension' }], ExtensionsState.get().runtimeStatuses, '', 2)).toEqual([
+  expect(
+    getRunningExtensionsFromState([{ id: 'sample.explicit', name: 'Sample Extension' }], ExtensionsState.get().runtimeStatuses, '', 2),
+  ).toStrictEqual([
     expect.objectContaining({
       activationEvent: 'onStart',
       id: 'sample.explicit',

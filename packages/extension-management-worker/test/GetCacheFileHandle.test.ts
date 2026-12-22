@@ -16,7 +16,7 @@ test('binds cache namespaces to the owning extension and preserves handles', asy
   await first['Extensions.getCacheFileHandle']('files-v1')
   await second['Extensions.getCacheFileHandle']('files-v1')
   const calls = rpc.invocations
-  expect(calls[0]).toEqual(calls[1])
+  expect(calls[0]).toStrictEqual(calls[1])
   expect(calls[0][0]).toBe('Opfs.getCacheFileHandle')
   expect(calls[0][1]).toMatch(/^extension-[a-f0-9]{64}$/)
   expect(calls[0][2]).toBe('files-v1')
@@ -30,7 +30,7 @@ test('application cache requests use the scoped router without accepting an owne
     return 'handle'
   })
   expect(await map['Extensions.getCacheFileHandle']('node-modules-v1', 'another-extension')).toBe('handle')
-  expect(calls).toEqual([['Extensions.getCacheFileHandle', 'node-modules-v1']])
+  expect(calls).toStrictEqual([['Extensions.getCacheFileHandle', 'node-modules-v1']])
 })
 
 test('storage errors reach callers so they can use uncached reads', async () => {
@@ -73,8 +73,8 @@ test('application workers retain extension namespaces across generations and rej
     await second.ipc.execute('Extensions.getCacheFileHandle', 'files-v1')
     await second.ipc.execute('Extensions.sendMessagePortToCacheWorker', 'extension-port')
     expect(cache.invocations).toHaveLength(3)
-    expect(cache.invocations[0]).toEqual(cache.invocations[1])
-    expect(cache.invocations[2]).toEqual(['CacheWorker.handleExtensionMessagePort', 'extension-port', 'sample.extension'])
+    expect(cache.invocations[0]).toStrictEqual(cache.invocations[1])
+    expect(cache.invocations[2]).toStrictEqual(['CacheWorker.handleExtensionMessagePort', 'extension-port', 'sample.extension'])
   } finally {
     ExtensionsState.removeApplication('cache-test')
   }

@@ -116,14 +116,14 @@ test('executeCompletionProvider asks matching isolated completion providers and 
   IsolatedExtensionHostWorkerState.set('extension-one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-two', secondRpc.rpc)
 
-  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 4)).resolves.toEqual(firstResult)
-  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 4)).resolves.toEqual(firstResult)
+  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 4)).resolves.toStrictEqual(firstResult)
+  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 4)).resolves.toStrictEqual(firstResult)
 
-  expect(firstRpc.invocations).toEqual([
+  expect(firstRpc.invocations).toStrictEqual([
     ['ExtensionApi.executeCompletionProvider', textDocument, 4],
     ['ExtensionApi.executeCompletionProvider', textDocument, 4],
   ])
-  expect(secondRpc.invocations).toEqual([
+  expect(secondRpc.invocations).toStrictEqual([
     ['ExtensionApi.executeCompletionProvider', textDocument, 4],
     ['ExtensionApi.executeCompletionProvider', textDocument, 4],
   ])
@@ -147,7 +147,7 @@ test('executeCompletionProvider returns empty completions when no matching isola
     ExecuteCompletionProvider.executeCompletionProvider(extensionsState, {
       languageId: 'javascript',
     }),
-  ).resolves.toEqual([])
+  ).resolves.toStrictEqual([])
 })
 
 test('executeCompletionProvider ignores disabled completion provider contributions', async () => {
@@ -170,9 +170,9 @@ test('executeCompletionProvider ignores disabled completion provider contributio
   const rpc = createRpc([{ label: 'ignored' }])
   IsolatedExtensionHostWorkerState.set('extension-typescript', rpc.rpc)
 
-  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument)).resolves.toEqual([])
+  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument)).resolves.toStrictEqual([])
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeCompletionProvider routes language server contributions through the shared process', async () => {
@@ -208,7 +208,7 @@ test('executeCompletionProvider routes language server contributions through the
   } as never)
   IsolatedExtensionHostWorkerState.set('extension-language-server', extensionRpc.rpc)
 
-  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 3)).resolves.toEqual([
+  await expect(ExecuteCompletionProvider.executeCompletionProvider(extensionsState, textDocument, 3)).resolves.toStrictEqual([
     {
       flags: 0,
       kind: 6,
@@ -247,9 +247,9 @@ test('projected desktop manifests still select and execute completion providers'
   IsolatedExtensionHostWorkerState.set(manifest.id, providerRpc.rpc)
   const extensionsState = { ...createExtensionsState([]), platform: PlatformType.Test }
   const document = { languageId: 'typescript' }
-  expect(await ExecuteCompletionProvider.executeCompletionProvider(extensionsState, document)).toEqual([{ label: 'result' }])
-  expect(providerRpc.invocations).toEqual([['ExtensionApi.executeCompletionProvider', document]])
-  expect(requestedFields).toEqual(expect.arrayContaining(['browser', 'completionProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
+  expect(await ExecuteCompletionProvider.executeCompletionProvider(extensionsState, document)).toStrictEqual([{ label: 'result' }])
+  expect(providerRpc.invocations).toStrictEqual([['ExtensionApi.executeCompletionProvider', document]])
+  expect(requestedFields).toStrictEqual(expect.arrayContaining(['browser', 'completionProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
   expect(requestedFields).not.toContain('description')
   expect(sharedProcess.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })

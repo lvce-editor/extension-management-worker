@@ -30,11 +30,11 @@ const createRpc = (): Rpc => {
 test('executeLanguageServerCodeAction ignores incomplete documents and unmatched contributions', async () => {
   const rpc = createRpc()
 
-  await expect(executeLanguageServerCodeAction(rpc, extension, { languageId: 'elm', uri: '/workspace/Main.elm' }, 0)).resolves.toEqual([])
-  await expect(executeLanguageServerCodeAction(rpc, extension, { languageId: 'elm', text: '' }, 0)).resolves.toEqual([])
+  await expect(executeLanguageServerCodeAction(rpc, extension, { languageId: 'elm', uri: '/workspace/Main.elm' }, 0)).resolves.toStrictEqual([])
+  await expect(executeLanguageServerCodeAction(rpc, extension, { languageId: 'elm', text: '' }, 0)).resolves.toStrictEqual([])
   await expect(
     executeLanguageServerCodeAction(rpc, { ...extension, languageServers: [] }, { languageId: 'elm', text: '', uri: '/workspace/Main.elm' }, 0),
-  ).resolves.toEqual([])
+  ).resolves.toStrictEqual([])
 })
 
 test('executeLanguageServerCodeAction sanitizes same-document edits', async () => {
@@ -141,7 +141,7 @@ test('executeLanguageServerCodeAction sanitizes same-document edits', async () =
   })
 
   try {
-    await expect(executeLanguageServerCodeAction(createRpc(), extension, textDocument, 3)).resolves.toEqual([
+    await expect(executeLanguageServerCodeAction(createRpc(), extension, textDocument, 3)).resolves.toStrictEqual([
       {
         edits: [
           {

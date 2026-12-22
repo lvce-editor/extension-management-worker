@@ -25,7 +25,7 @@ test('createIsolatedExtensionHostWorker launches extension main entry', async ()
     readonly isMessagePortOpen: boolean
     readonly send: (port: MessagePort) => Promise<void>
   }): Promise<Rpc> => {
-    expect(options.commandMap).toEqual({})
+    expect(options.commandMap).toStrictEqual({})
     await options.send('port' as unknown as MessagePort)
     return rpc
   }
@@ -42,7 +42,7 @@ test('createIsolatedExtensionHostWorker launches extension main entry', async ()
     invokeAndTransfer,
   )
 
-  expect(launched).toEqual([
+  expect(launched).toStrictEqual([
     'LaunchIsolatedExtensionHostWorker.launchIsolatedExtensionHostWorker',
     'port',
     'sample.extension',
@@ -81,7 +81,7 @@ test('createIsolatedExtensionHostWorker launches extension main entry with fallb
     invokeAndTransfer,
   )
 
-  expect(launched).toEqual([
+  expect(launched).toStrictEqual([
     'LaunchIsolatedExtensionHostWorker.launchIsolatedExtensionHostWorker',
     'port',
     'sample.extension',
@@ -139,7 +139,7 @@ test('createIsolatedExtensionHostWorker exposes only the restricted node rpc fac
     createRpc,
     invokeAndTransferNoop,
   )
-  expect(globalCommandMap).toEqual({})
+  expect(globalCommandMap).toStrictEqual({})
 })
 
 test('getOrCreateIsolatedExtensionHostWorker returns an existing rpc with default worker name', async () => {
@@ -183,7 +183,7 @@ test('getOrCreateIsolatedExtensionHostWorker shares an in-flight worker creation
 
   expect(create).toHaveBeenCalledTimes(1)
   finishCreation(rpc)
-  await expect(Promise.all([first, second])).resolves.toEqual([rpc, rpc])
+  await expect(Promise.all([first, second])).resolves.toStrictEqual([rpc, rpc])
 })
 
 test('getOrCreateIsolatedExtensionHostWorker retries after worker creation fails', async () => {

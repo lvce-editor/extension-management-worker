@@ -12,7 +12,7 @@ test('showQuickInput forwards options and preserves acceptance', async () => {
   }
 
   await expect(showQuickInput(options)).resolves.toBe('user@example.com')
-  expect(mockRpc.invocations).toEqual([['ExtensionHostQuickPick.showQuickInput', options]])
+  expect(mockRpc.invocations).toStrictEqual([['ExtensionHostQuickPick.showQuickInput', options]])
 })
 
 test('showQuickInput preserves cancellation', async () => {
@@ -21,5 +21,5 @@ test('showQuickInput preserves cancellation', async () => {
   })
 
   await expect(showQuickInput()).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['ExtensionHostQuickPick.showQuickInput', {}]])
+  expect(mockRpc.invocations).toStrictEqual([['ExtensionHostQuickPick.showQuickInput', {}]])
 })

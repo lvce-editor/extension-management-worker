@@ -128,10 +128,13 @@ test('executeDiagnosticProvider asks matching isolated diagnostic providers and 
   IsolatedExtensionHostWorkerState.set('extension-one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-two', secondRpc.rpc)
 
-  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toEqual([...firstResult, ...secondResult])
+  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toStrictEqual([
+    ...firstResult,
+    ...secondResult,
+  ])
 
-  expect(firstRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
-  expect(secondRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
+  expect(firstRpc.invocations).toStrictEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
+  expect(secondRpc.invocations).toStrictEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
 })
 
 test('streamDiagnosticProvider delivers each provider result before slower providers finish', async () => {
@@ -211,7 +214,7 @@ test('streamDiagnosticProvider delivers each provider result before slower provi
     providerIndex: 1,
     type: 'result',
   })
-  expect(receivedMessages.at(-1)).toEqual({ type: 'done' })
+  expect(receivedMessages.at(-1)).toStrictEqual({ type: 'done' })
   channel.port1.close()
 })
 
@@ -233,7 +236,7 @@ test('executeDiagnosticProvider returns empty diagnostics when no matching isola
     ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, {
       languageId: 'javascript',
     }),
-  ).resolves.toEqual([])
+  ).resolves.toStrictEqual([])
 })
 
 test('executeDiagnosticProvider ignores disabled language server contributions', async () => {
@@ -253,9 +256,9 @@ test('executeDiagnosticProvider ignores disabled language server contributions',
   const rpc = createRpc([])
   IsolatedExtensionHostWorkerState.set('extension-typescript', rpc.rpc)
 
-  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toEqual([])
+  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toStrictEqual([])
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeDiagnosticProvider routes language server contributions through the shared process', async () => {
@@ -298,7 +301,7 @@ test('executeDiagnosticProvider routes language server contributions through the
   } as never)
   IsolatedExtensionHostWorkerState.set('extension-language-server', extensionRpc.rpc)
 
-  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toEqual([
+  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toStrictEqual([
     {
       columnIndex: 10,
       endColumnIndex: 20,
@@ -335,9 +338,9 @@ test('executeDiagnosticProvider ignores non-isolated diagnostic provider contrib
     ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, {
       languageId: 'javascript',
     }),
-  ).resolves.toEqual([])
+  ).resolves.toStrictEqual([])
 
-  expect(rpc.invocations).toEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('executeDiagnosticProvider continues when one isolated diagnostic provider fails', async () => {
@@ -383,10 +386,10 @@ test('executeDiagnosticProvider continues when one isolated diagnostic provider 
   IsolatedExtensionHostWorkerState.set('extension-failing', failingRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension-working', workingRpc.rpc)
 
-  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toEqual(workingResult)
+  await expect(ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, textDocument)).resolves.toStrictEqual(workingResult)
 
-  expect(failingRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
-  expect(workingRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
+  expect(failingRpc.invocations).toStrictEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
+  expect(workingRpc.invocations).toStrictEqual([['ExtensionApi.executeDiagnosticProvider', textDocument]])
 })
 
 test('streamDiagnosticProvider distinguishes a failed provider from a successful empty result', async () => {
@@ -408,7 +411,7 @@ test('streamDiagnosticProvider distinguishes a failed provider from a successful
   )
   expect(messages).toContainEqual({ diagnostics: [], error: 'provider unavailable', providerId: 'failed', providerIndex: 0, type: 'result' })
   expect(messages).toContainEqual({ diagnostics: [], providerId: 'empty', providerIndex: 1, type: 'result' })
-  expect(messages.at(-1)).toEqual({ type: 'done' })
+  expect(messages.at(-1)).toStrictEqual({ type: 'done' })
 })
 
 test('projected desktop manifests still select and execute diagnostic providers', async () => {
@@ -437,9 +440,9 @@ test('projected desktop manifests still select and execute diagnostic providers'
   IsolatedExtensionHostWorkerState.set(manifest.id, providerRpc.rpc)
   const extensionsState = { ...createExtensionsState([]), platform: PlatformType.Test }
   const document = { languageId: 'typescript' }
-  expect(await ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, document)).toEqual([{ label: 'result' }])
-  expect(providerRpc.invocations).toEqual([['ExtensionApi.executeDiagnosticProvider', document]])
-  expect(requestedFields).toEqual(expect.arrayContaining(['browser', 'diagnosticProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
+  expect(await ExecuteDiagnosticProvider.executeDiagnosticProvider(extensionsState, document)).toStrictEqual([{ label: 'result' }])
+  expect(providerRpc.invocations).toStrictEqual([['ExtensionApi.executeDiagnosticProvider', document]])
+  expect(requestedFields).toStrictEqual(expect.arrayContaining(['browser', 'diagnosticProviders', 'contentSecurityPolicy', 'rpc', 'workerName']))
   expect(requestedFields).not.toContain('description')
   expect(sharedProcess.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })

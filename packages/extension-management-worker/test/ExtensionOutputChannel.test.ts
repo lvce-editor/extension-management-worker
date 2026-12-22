@@ -97,7 +97,7 @@ test('getOutputChannelProviders returns registered contributions from isolated e
   IsolatedExtensionHostWorkerState.set('extension.one', firstRpc.rpc)
   IsolatedExtensionHostWorkerState.set('extension.two', secondRpc.rpc)
 
-  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toEqual([
+  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toStrictEqual([
     {
       id: 'first-output',
       label: 'First Output',
@@ -110,8 +110,8 @@ test('getOutputChannelProviders returns registered contributions from isolated e
       uri: 'extension-output://extension.two/second-output',
     },
   ])
-  expect(firstRpc.invocations).toEqual([['ExtensionApi.getOutputChannelRegistrySnapshot']])
-  expect(secondRpc.invocations).toEqual([['ExtensionApi.getOutputChannelRegistrySnapshot']])
+  expect(firstRpc.invocations).toStrictEqual([['ExtensionApi.getOutputChannelRegistrySnapshot']])
+  expect(secondRpc.invocations).toStrictEqual([['ExtensionApi.getOutputChannelRegistrySnapshot']])
 })
 
 test('getOutputChannelProviders ignores an invalid registry snapshot', async () => {
@@ -127,7 +127,7 @@ test('getOutputChannelProviders ignores an invalid registry snapshot', async () 
   })
   IsolatedExtensionHostWorkerState.set('extension.one', rpc.rpc)
 
-  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toEqual([])
+  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toStrictEqual([])
 })
 
 test('getOutputChannelProviders ignores an extension without snapshot support', async () => {
@@ -145,7 +145,7 @@ test('getOutputChannelProviders ignores an extension without snapshot support', 
   })
   IsolatedExtensionHostWorkerState.set('extension.legacy', rpc.rpc)
 
-  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toEqual([])
+  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toStrictEqual([])
 })
 
 test('getOutputChannelProviders rethrows extension errors', async () => {
@@ -189,8 +189,8 @@ test('getOutputChannelProviders only lists workspace transport channels in the m
   })
   IsolatedExtensionHostWorkerState.set('builtin.remote-ssh', rpc.rpc)
 
-  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toEqual([])
-  expect(rpc.invocations).toEqual([])
+  await expect(ExtensionOutputChannel.getOutputChannelProviders(extensionsState)).resolves.toStrictEqual([])
+  expect(rpc.invocations).toStrictEqual([])
 })
 
 test('readOutputChannel reads from the matching isolated extension worker', async () => {
@@ -209,7 +209,7 @@ test('readOutputChannel reads from the matching isolated extension worker', asyn
   await expect(ExtensionOutputChannel.readOutputChannel(extensionsState, 'extension-output://extension.one/first-output')).resolves.toBe(
     'first\nsecond',
   )
-  expect(rpc.invocations).toEqual([['ExtensionApi.getOutputChannelLogs', 'first-output']])
+  expect(rpc.invocations).toStrictEqual([['ExtensionApi.getOutputChannelLogs', 'first-output']])
 })
 
 test('readOutputChannel rejects an invalid uri', async () => {
@@ -264,7 +264,7 @@ test('clearOutputChannel clears the matching isolated extension output channel',
   IsolatedExtensionHostWorkerState.set('extension.one', rpc.rpc)
 
   await expect(ExtensionOutputChannel.clearOutputChannel(extensionsState, 'extension-output://extension.one/first-output')).resolves.toBeUndefined()
-  expect(rpc.invocations).toEqual([['ExtensionApi.clearOutputChannel', 'first-output']])
+  expect(rpc.invocations).toStrictEqual([['ExtensionApi.clearOutputChannel', 'first-output']])
 })
 
 test('clearOutputChannel rejects an output channel that is not registered', async () => {
@@ -310,10 +310,10 @@ test('discovers, reads, and clears channels through the owning application witho
   IsolatedExtensionHostWorkerState.set('sample.output', worker.rpc, 'preview')
   try {
     const channels = await ExtensionOutputChannel.getOutputChannelProviders(application)
-    expect(channels).toEqual([{ id: 'build', label: 'Build', uri: 'extension-output://sample.output/build' }])
+    expect(channels).toStrictEqual([{ id: 'build', label: 'Build', uri: 'extension-output://sample.output/build' }])
     await expect(ExtensionOutputChannel.readOutputChannel(application, channels[0].uri)).resolves.toBe('preview log')
     await ExtensionOutputChannel.clearOutputChannel(application, channels[0].uri)
-    expect(state.rendererWorker.invocations).toEqual([
+    expect(state.rendererWorker.invocations).toStrictEqual([
       ['Application.execute', 'preview', 'Layout.getAssetDir'],
       ['Application.execute', 'preview', 'Workspace.getUri'],
       ['Application.execute', 'preview', 'Layout.getAssetDir'],

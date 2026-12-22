@@ -35,7 +35,7 @@ test('only an opted-in node RPC uses a remote workspace port', async () => {
   await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toMatchObject({ type: 'websocket', url: 'ws://local/node' })
   expect(renderer.invocations).not.toContainEqual(['Workspace.getUri'])
   declareRpc('runOnRemote')
-  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toEqual({ type: 'message-port' })
+  await expect(createNodeRpcConnection('builtin.git', 'git-client')).resolves.toStrictEqual({ type: 'message-port' })
 })
 
 test('an opted-in RPC stays local in a file workspace', async () => {
@@ -127,7 +127,7 @@ test('workspace requests run in the transport extension for the explicit workspa
     type === 'git-remote' ? remoteUrl : { limitHit: true, results: [] },
   )
   IsolatedExtensionHostWorkerState.set(transport.id, { dispose: async () => {}, invoke, invokeAndTransfer: async () => {}, send: () => {} })
-  await expect(WorkspaceTransport.request(uri, 'text-search', ['--json', 'query'])).resolves.toEqual({ limitHit: true, results: [] })
+  await expect(WorkspaceTransport.request(uri, 'text-search', ['--json', 'query'])).resolves.toStrictEqual({ limitHit: true, results: [] })
   expect(invoke).toHaveBeenCalledWith('ExtensionApi.executeCommand', 'remote-ssh.request', uri, 'text-search', ['--json', 'query'])
   await expect(WorkspaceTransport.request(uri, 'git-remote')).resolves.toBe(remoteUrl)
   expect(invoke).toHaveBeenCalledWith('ExtensionApi.executeCommand', 'remote-ssh.request', uri, 'git-remote')

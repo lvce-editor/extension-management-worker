@@ -65,11 +65,11 @@ test('reads from a matching isolated file system provider', async () => {
     },
   ])
 
-  await expect(executeFileSystemProviderReadFile(extensionsState, 'git-file-before', 'file:///workspace/file.txt')).resolves.toEqual({
+  await expect(executeFileSystemProviderReadFile(extensionsState, 'git-file-before', 'file:///workspace/file.txt')).resolves.toStrictEqual({
     found: true,
     result: 'before content',
   })
-  expect(invocations).toEqual([['ExtensionApi.executeFileSystemProviderReadFile', 'git-file-before', 'file:///workspace/file.txt']])
+  expect(invocations).toStrictEqual([['ExtensionApi.executeFileSystemProviderReadFile', 'git-file-before', 'file:///workspace/file.txt']])
 })
 
 test('forwards explicit encoding to an isolated file system provider', async () => {
@@ -92,11 +92,11 @@ test('forwards explicit encoding to an isolated file system provider', async () 
     },
   ])
 
-  await expect(executeFileSystemProviderReadFile(extensionsState, 'encoding-provider', 'sample:///binary', 'binary')).resolves.toEqual({
+  await expect(executeFileSystemProviderReadFile(extensionsState, 'encoding-provider', 'sample:///binary', 'binary')).resolves.toStrictEqual({
     found: true,
     result: 'decoded content',
   })
-  expect(invocations).toEqual([['ExtensionApi.executeFileSystemProviderReadFile', 'encoding-provider', 'sample:///binary', 'binary']])
+  expect(invocations).toStrictEqual([['ExtensionApi.executeFileSystemProviderReadFile', 'encoding-provider', 'sample:///binary', 'binary']])
 })
 
 test('executes isolated file system provider metadata and directory operations', async () => {
@@ -119,27 +119,27 @@ test('executes isolated file system provider metadata and directory operations',
     },
   ])
 
-  await expect(executeFileSystemProviderReadDirWithFileTypes(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toEqual({
+  await expect(executeFileSystemProviderReadDirWithFileTypes(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toStrictEqual({
     found: true,
     result: 'ExtensionApi.executeFileSystemProviderReadDirWithFileTypes',
   })
-  await expect(executeFileSystemProviderIsReadonly(extensionsState, 'fetch')).resolves.toEqual({
+  await expect(executeFileSystemProviderIsReadonly(extensionsState, 'fetch')).resolves.toStrictEqual({
     found: true,
     result: 'ExtensionApi.executeFileSystemProviderIsReadonly',
   })
-  await expect(executeFileSystemProviderGetDirectoryVersion(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toEqual({
+  await expect(executeFileSystemProviderGetDirectoryVersion(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toStrictEqual({
     found: true,
     result: 'ExtensionApi.executeFileSystemProviderGetDirectoryVersion',
   })
-  await expect(executeFileSystemProviderStat(extensionsState, 'fetch', 'fetch:///workspace/link')).resolves.toEqual({
+  await expect(executeFileSystemProviderStat(extensionsState, 'fetch', 'fetch:///workspace/link')).resolves.toStrictEqual({
     found: true,
     result: 'ExtensionApi.executeFileSystemProviderStat',
   })
-  await expect(executeFileSystemProviderGetOpenExternalPath(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toEqual({
+  await expect(executeFileSystemProviderGetOpenExternalPath(extensionsState, 'fetch', 'fetch:///workspace')).resolves.toStrictEqual({
     found: true,
     result: 'ExtensionApi.executeFileSystemProviderGetOpenExternalPath',
   })
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     ['ExtensionApi.executeFileSystemProviderReadDirWithFileTypes', 'fetch', 'fetch:///workspace'],
     ['ExtensionApi.executeFileSystemProviderIsReadonly', 'fetch'],
     ['ExtensionApi.executeFileSystemProviderGetDirectoryVersion', 'fetch', 'fetch:///workspace'],
@@ -168,21 +168,21 @@ test('executes isolated writable file system provider operations', async () => {
     },
   ])
 
-  await expect(executeFileSystemProviderMkdir(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src')).resolves.toEqual({
+  await expect(executeFileSystemProviderMkdir(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src')).resolves.toStrictEqual({
     found: true,
     result: undefined,
   })
   await expect(
     executeFileSystemProviderWriteFile(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src/main.js', 'updated'),
-  ).resolves.toEqual({ found: true, result: undefined })
+  ).resolves.toStrictEqual({ found: true, result: undefined })
   await expect(
     executeFileSystemProviderRename(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src/main.js', 'remote-ssh:///test-folder/src/index.js'),
-  ).resolves.toEqual({ found: true, result: undefined })
-  await expect(executeFileSystemProviderRemove(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src/index.js')).resolves.toEqual({
+  ).resolves.toStrictEqual({ found: true, result: undefined })
+  await expect(executeFileSystemProviderRemove(extensionsState, 'remote-ssh', 'remote-ssh:///test-folder/src/index.js')).resolves.toStrictEqual({
     found: true,
     result: undefined,
   })
-  expect(invocations).toEqual([
+  expect(invocations).toStrictEqual([
     ['ExtensionApi.executeFileSystemProviderMkdir', 'remote-ssh', 'remote-ssh:///test-folder/src'],
     ['ExtensionApi.executeFileSystemProviderWriteFile', 'remote-ssh', 'remote-ssh:///test-folder/src/main.js', 'updated'],
     ['ExtensionApi.executeFileSystemProviderRename', 'remote-ssh', 'remote-ssh:///test-folder/src/main.js', 'remote-ssh:///test-folder/src/index.js'],
@@ -191,7 +191,7 @@ test('executes isolated writable file system provider operations', async () => {
 })
 
 test('reports no provider when no isolated contribution matches', async () => {
-  await expect(executeFileSystemProviderReadFile(createExtensionsState([]), 'git-file-before', 'file:///workspace/file.txt')).resolves.toEqual({
+  await expect(executeFileSystemProviderReadFile(createExtensionsState([]), 'git-file-before', 'file:///workspace/file.txt')).resolves.toStrictEqual({
     found: false,
   })
 })
@@ -206,7 +206,7 @@ test('ignores disabled isolated file system providers', async () => {
     },
   ])
 
-  await expect(executeFileSystemProviderReadFile(extensionsState, 'git-file-before', 'file:///workspace/file.txt')).resolves.toEqual({
+  await expect(executeFileSystemProviderReadFile(extensionsState, 'git-file-before', 'file:///workspace/file.txt')).resolves.toStrictEqual({
     found: false,
   })
 })

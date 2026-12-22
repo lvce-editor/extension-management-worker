@@ -5,12 +5,12 @@ import { getRuntimeContext } from '../src/parts/GetRuntimeContext/GetRuntimeCont
 
 test('shares the fixed renderer asset directory across concurrent and later requests', async () => {
   using renderer = RendererWorker.registerMockRpc({ 'Layout.getAssetDir': () => '/assets' })
-  expect(await Promise.all(Array.from({ length: 3 }, () => getRuntimeContext('', PlatformType.Electron)))).toEqual(
+  expect(await Promise.all(Array.from({ length: 3 }, () => getRuntimeContext('', PlatformType.Electron)))).toStrictEqual(
     Array.from({ length: 3 }, () => ({ assetDir: '/assets', platform: PlatformType.Electron })),
   )
-  expect(await getRuntimeContext('', PlatformType.Electron)).toEqual({ assetDir: '/assets', platform: PlatformType.Electron })
-  expect(await getRuntimeContext('/explicit', PlatformType.Electron)).toEqual({ assetDir: '/explicit', platform: PlatformType.Electron })
-  expect(renderer.invocations).toEqual([['Layout.getAssetDir']])
+  expect(await getRuntimeContext('', PlatformType.Electron)).toStrictEqual({ assetDir: '/assets', platform: PlatformType.Electron })
+  expect(await getRuntimeContext('/explicit', PlatformType.Electron)).toStrictEqual({ assetDir: '/explicit', platform: PlatformType.Electron })
+  expect(renderer.invocations).toStrictEqual([['Layout.getAssetDir']])
 })
 
 test('a replacement renderer connection resolves its own asset directory', async () => {
@@ -57,7 +57,7 @@ test('application runtime queries do not share the default renderer cache', asyn
   expect(await getRuntimeContext('', PlatformType.Electron, 'preview')).toMatchObject({ assetDir: '/first' })
   assetDir = '/second'
   expect(await getRuntimeContext('', PlatformType.Electron, 'preview')).toMatchObject({ assetDir: '/second' })
-  expect(renderer.invocations).toEqual([
+  expect(renderer.invocations).toStrictEqual([
     ['Layout.getAssetDir'],
     ['Application.execute', 'preview', 'Layout.getAssetDir'],
     ['Application.execute', 'preview', 'Layout.getAssetDir'],

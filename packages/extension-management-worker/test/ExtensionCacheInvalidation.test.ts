@@ -51,12 +51,14 @@ test('disableExtension2 disposes the worker before deferring the cache invalidat
 
   await disableExtension2('sample.extension', PlatformType.Test)
 
-  expect(state.sharedProcess?.invocations).toEqual([['LanguageServer.dispose', 'sample.extension']])
-  expect(getRendererWorker().invocations).toEqual([['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.extension']])
+  expect(state.sharedProcess?.invocations).toStrictEqual([['LanguageServer.dispose', 'sample.extension']])
+  expect(getRendererWorker().invocations).toStrictEqual([
+    ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.extension'],
+  ])
 
   await jest.runAllTimersAsync()
 
-  expect(getRendererWorker().invocations).toEqual([
+  expect(getRendererWorker().invocations).toStrictEqual([
     ['LaunchIsolatedExtensionHostWorker.disposeIsolatedExtensionHostWorker', 'sample.extension'],
     ['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', true],
   ])
@@ -67,17 +69,17 @@ test('enableExtension2 invalidates extension cache', async () => {
 
   await enableExtension2('sample.extension', PlatformType.Test)
 
-  expect(getRendererWorker().invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', false]])
+  expect(getRendererWorker().invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', false]])
 })
 
 test('uninstallExtension invalidates extension cache', async () => {
   await uninstallExtension('sample.extension')
 
-  expect(state.sharedProcess?.invocations).toEqual([
+  expect(state.sharedProcess?.invocations).toStrictEqual([
     ['ExtensionManagement.uninstall', 'sample.extension'],
     ['LanguageServer.dispose', 'sample.extension'],
   ])
-  expect(getRendererWorker().invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
+  expect(getRendererWorker().invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
 })
 
 test('uninstallExtension removes a dynamic web extension without invoking the shared process', async () => {
@@ -85,15 +87,15 @@ test('uninstallExtension removes a dynamic web extension without invoking the sh
 
   await uninstallExtension('sample.extension')
 
-  expect(state.sharedProcess?.invocations).toEqual([['LanguageServer.dispose', 'sample.extension']])
-  expect(ExtensionsState.get().webExtensions).toEqual([])
-  expect(getRendererWorker().invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
+  expect(state.sharedProcess?.invocations).toStrictEqual([['LanguageServer.dispose', 'sample.extension']])
+  expect(ExtensionsState.get().webExtensions).toStrictEqual([])
+  expect(getRendererWorker().invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
 })
 
 test('installExtension invalidates extension cache', async () => {
   await installExtension()
 
-  expect(getRendererWorker().invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
+  expect(getRendererWorker().invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated']])
 })
 
 test('cache invalidation is compatible with older renderer workers', async () => {
@@ -110,7 +112,7 @@ test('cache invalidation is compatible with older renderer workers', async () =>
 test('cache invalidation includes the changed extension state', async () => {
   await invalidateExtensionsCache('sample.extension', true)
 
-  expect(getRendererWorker().invocations).toEqual([['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', true]])
+  expect(getRendererWorker().invocations).toStrictEqual([['ExtensionManagement.handleExtensionsCacheInvalidated', 'sample.extension', true]])
 })
 
 test('getAllExtensionsWithState caches shared-process discovery', async () => {
@@ -125,7 +127,7 @@ test('getAllExtensionsWithState caches shared-process discovery', async () => {
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
 
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
+  expect(state.sharedProcess.invocations).toStrictEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
 })
 
 test('concurrent extension discovery requests share the in-flight shared-process request', async () => {
@@ -141,7 +143,7 @@ test('concurrent extension discovery requests share the in-flight shared-process
   const first = getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   const second = getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
   await new Promise<void>((resolve) => setImmediate(resolve))
-  expect(state.sharedProcess.invocations).toEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
+  expect(state.sharedProcess.invocations).toStrictEqual([['ExtensionManagement.getExtensionsEtag'], ['ExtensionManagement.getAllExtensions']])
   resolveExtensions([{ id: 'sample.extension', isolated: true }])
   await Promise.all([first, second])
 })
@@ -161,7 +163,7 @@ test('failed extension discovery can be retried', async () => {
   })
 
   await expect(getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)).rejects.toThrow('temporary failure')
-  await expect(getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)).resolves.toEqual([
+  await expect(getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)).resolves.toStrictEqual([
     { id: 'sample.extension', isolated: true },
   ])
   expect(discovery).toBe(2)
@@ -182,7 +184,7 @@ test('extension cache invalidation refreshes shared-process discovery', async ()
   await invalidateExtensionsCache()
   await getAllExtensionsWithState(ExtensionsState.get(), '/assets', PlatformType.Test)
 
-  expect(state.sharedProcess.invocations).toEqual([
+  expect(state.sharedProcess.invocations).toStrictEqual([
     ['ExtensionManagement.getExtensionsEtag'],
     ['ExtensionManagement.getAllExtensions'],
     ['ExtensionManagement.getExtensionsEtag'],

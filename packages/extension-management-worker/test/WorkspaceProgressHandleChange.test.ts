@@ -32,11 +32,11 @@ test('queries extension progress and forwards it with its workspace operation id
 
   await WorkspaceProgressHandleChange.handleChange(42)
 
-  expect(invocations).toEqual([['ExtensionApi.getWorkspaceProgressData']])
-  expect(calls).toEqual([[42, { message: 'Installing the remote server…', status: 'in-progress' }]])
+  expect(invocations).toStrictEqual([['ExtensionApi.getWorkspaceProgressData']])
+  expect(calls).toStrictEqual([[42, { message: 'Installing the remote server…', status: 'in-progress' }]])
 })
 
 test('ignores invalid operation ids', async () => {
   await WorkspaceProgressHandleChange.handleChange()
-  expect(invocations).toEqual([])
+  expect(invocations).toStrictEqual([])
 })

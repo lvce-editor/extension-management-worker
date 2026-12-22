@@ -17,8 +17,8 @@ test('handleChange refreshes the status bar through its direct port', async () =
 
   await handleChange('git.checkout')
 
-  expect(mockRendererRpc.invocations).toEqual([['Layout.getStatusBarVisible']])
-  expect(invocations).toEqual([['StatusBar.handleChange']])
+  expect(mockRendererRpc.invocations).toStrictEqual([['Layout.getStatusBarVisible']])
+  expect(invocations).toStrictEqual([['StatusBar.handleChange']])
 })
 
 test('handleChange skips the refresh when the status bar is hidden', async () => {
@@ -28,7 +28,7 @@ test('handleChange skips the refresh when the status bar is hidden', async () =>
 
   await handleChange('git.checkout')
 
-  expect(mockRpc.invocations).toEqual([['Layout.getStatusBarVisible']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.getStatusBarVisible']])
 })
 
 test.each([true, false])('application refresh preserves its owner when visibility is %s', async (visible) => {
@@ -36,7 +36,7 @@ test.each([true, false])('application refresh preserves its owner when visibilit
     'Application.execute': async () => visible,
   })
   await handleChange('sample.item', 'preview')
-  expect(renderer.invocations).toEqual(
+  expect(renderer.invocations).toStrictEqual(
     visible
       ? [
           ['Application.execute', 'preview', 'Layout.getStatusBarVisible'],

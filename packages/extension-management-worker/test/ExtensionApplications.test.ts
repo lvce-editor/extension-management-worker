@@ -17,8 +17,8 @@ test('identical extension ids have independent state and activation status', () 
   ExtensionsState.createApplication('preview', 1, [{ browser: 'preview.js', id: 'sample' }])
   ExtensionsState.updateRuntimeStatus('sample', { activationEvent: 'onFileSystem:memfs' }, 'preview')
 
-  expect(ExtensionsState.get('source').webExtensions).toEqual([{ browser: 'source.js', id: 'sample' }])
-  expect(ExtensionsState.get('preview').webExtensions).toEqual([{ browser: 'preview.js', id: 'sample' }])
+  expect(ExtensionsState.get('source').webExtensions).toStrictEqual([{ browser: 'source.js', id: 'sample' }])
+  expect(ExtensionsState.get('preview').webExtensions).toStrictEqual([{ browser: 'preview.js', id: 'sample' }])
   expect(ExtensionsState.getRuntimeStatus('sample', 'source')).toBeUndefined()
   expect(ExtensionsState.getRuntimeStatus('sample')).toBeUndefined()
   expect(ExtensionsState.getRuntimeStatus('sample', 'preview')?.activationEvent).toBe('onFileSystem:memfs')
@@ -31,8 +31,8 @@ test('runtime removal is limited to one application', () => {
   Rpcs.set('sample', sourceRpc, 'source')
   Rpcs.set('sample', previewRpc, 'preview')
   Rpcs.set('sample', defaultRpc)
-  expect(Rpcs.getAll('preview')).toEqual([previewRpc])
-  expect(Rpcs.getIds('source')).toEqual(['sample'])
+  expect(Rpcs.getAll('preview')).toStrictEqual([previewRpc])
+  expect(Rpcs.getIds('source')).toStrictEqual(['sample'])
 
   expect(Rpcs.remove('sample', 'preview')).toBe(previewRpc)
   expect(Rpcs.get('sample', 'preview')).toBeUndefined()
@@ -48,18 +48,18 @@ test('a removed application cannot be revived by a stale state write', () => {
   expect(() => ExtensionsState.get('preview')).toThrow('Extension application not found')
   ExtensionsState.createApplication('preview', 1, [{ id: 'new-sample' }])
   expect(() => ExtensionsState.set(saved)).toThrow('Stale extension application state')
-  expect(ExtensionsState.get('preview').webExtensions).toEqual([{ id: 'new-sample' }])
+  expect(ExtensionsState.get('preview').webExtensions).toStrictEqual([{ id: 'new-sample' }])
 })
 
 test('rejects duplicate applications without clearing the existing state', () => {
   ExtensionsState.createApplication('preview', 1, [{ id: 'sample' }])
   expect(() => ExtensionsState.createApplication('preview', 1, [])).toThrow('duplicate extension application')
-  expect(ExtensionsState.get('preview').webExtensions).toEqual([{ id: 'sample' }])
+  expect(ExtensionsState.get('preview').webExtensions).toStrictEqual([{ id: 'sample' }])
 })
 
 test('runtime queries and removals tolerate an application with no worker registrations', () => {
-  expect(Rpcs.getIds('preview')).toEqual([])
-  expect(Rpcs.getAll('preview')).toEqual([])
+  expect(Rpcs.getIds('preview')).toStrictEqual([])
+  expect(Rpcs.getAll('preview')).toStrictEqual([])
   expect(Rpcs.remove('sample', 'preview')).toBeUndefined()
   expect(ExtensionsState.isCurrentApplication({})).toBe(true)
 })
@@ -72,5 +72,5 @@ test('state updates cannot switch application identities', () => {
   expect(() => ExtensionsState.update({ applicationGeneration: 99 } as unknown as Parameters<typeof ExtensionsState.update>[0], 'source')).toThrow(
     'Cannot change extension application identity',
   )
-  expect(ExtensionsState.get('source').webExtensions).toEqual([])
+  expect(ExtensionsState.get('source').webExtensions).toStrictEqual([])
 })

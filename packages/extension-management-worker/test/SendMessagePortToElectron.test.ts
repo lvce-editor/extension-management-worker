@@ -26,3 +26,18 @@ test('forwards the message port and initial command to the renderer worker', asy
   expect(invocations).toStrictEqual([channel.port1, 'HandleMessagePort.handleMessagePort', RpcId.EmbedsWorker])
   channel.port2.close()
 })
+
+test('connects extension web contents views to the embeds worker', async () => {
+  const invocations: unknown[] = []
+  state.rendererWorker = RendererWorker.registerMockRpc({
+    'SendMessagePortToEmbedsWorker.sendMessagePortToEmbedsWorker'(...args: readonly unknown[]): void {
+      invocations.push(...args)
+    },
+  })
+  const channel = new MessageChannel()
+
+  await sendMessagePortToElectron(channel.port1, 'HandleMessagePortForEmbedsProcess.handleMessagePortForEmbedsProcess')
+
+  expect(invocations).toStrictEqual([channel.port1])
+  channel.port2.close()
+})

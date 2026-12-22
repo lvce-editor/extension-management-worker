@@ -1,6 +1,7 @@
 import * as CommandMapRef from '../CommandMapRef/CommandMapRef.ts'
 import { createNodeRpcConnection, createNodeRpcMessagePort } from '../CreateNodeRpcConnection/CreateNodeRpcConnection.ts'
 import * as ExtensionFileWatcher from '../ExtensionFileWatcher/ExtensionFileWatcher.ts'
+import { extensionViewPortCommand } from '../ExtensionViewPortCommand/ExtensionViewPortCommand.ts'
 import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import { getCacheFileHandle } from '../GetCacheFileHandle/GetCacheFileHandle.ts'
 import { handleUncaughtExtensionError } from '../HandleUncaughtExtensionError/HandleUncaughtExtensionError.ts'
@@ -20,7 +21,6 @@ class CommandNotFoundError extends Error {
   }
 }
 
-const allowedElectronPortCommand = 'HandleMessagePortForEmbedsProcess.handleMessagePortForEmbedsProcess'
 const workspaceSetUriCommand = 'Workspace.setUri'
 const allowedFileSystemCommands = new Set(['FileSystem.getBlob'])
 const privilegedCommandPrefixes = [
@@ -152,7 +152,7 @@ export const createExtensionCommandMap = (
       return sendMessagePortToCacheWorker(extensionId, port)
     },
     'Extensions.sendMessagePortToElectron'(port: MessagePort, initialCommand: string) {
-      if (initialCommand !== allowedElectronPortCommand) {
+      if (initialCommand !== extensionViewPortCommand) {
         throw new Error(`Isolated extensions cannot send a port using ${initialCommand}`)
       }
       return invokeGlobalCommand('Extensions.sendMessagePortToElectron', port, initialCommand)

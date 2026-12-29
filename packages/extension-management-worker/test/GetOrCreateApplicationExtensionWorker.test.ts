@@ -6,6 +6,7 @@ import { disposeExtensionApplication } from '../src/parts/DisposeExtensionApplic
 import * as ExtensionsState from '../src/parts/ExtensionsState/ExtensionsState.ts'
 import * as FileChangeHandlerRegistry from '../src/parts/FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import * as Rpcs from '../src/parts/IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
+import * as OutputWorker from '../src/parts/OutputWorker/OutputWorker.ts'
 
 const {
   createIsolatedExtensionHostWorker,
@@ -66,6 +67,11 @@ test('worker callbacks retain the application generation and file-watcher owners
     '',
   )
   expect(rpc.ipc.execute('Extensions.getPreference', 'editor.tabSize')).toStrictEqual(['preview', 'Extensions.getPreference', 'editor.tabSize'])
+  const outputWorkerSend = jest.fn()
+  OutputWorker.set({ send: outputWorkerSend } as unknown as Rpc)
+  rpc.ipc.execute('Extensions.handleOutputChannelChange', 'build')
+  OutputWorker.set(undefined)
+  expect(outputWorkerSend.mock.calls).toStrictEqual([['Output.handleExtensionOutputChange', 'extension-output://sample/build', 'preview']])
   rpc.ipc.execute('Extensions.registerFileChangeHandler')
   expect(FileChangeHandlerRegistry.getRegisteredExtensionIds('preview')).toStrictEqual(['sample'])
   expect(FileChangeHandlerRegistry.getRegisteredExtensionIds()).toStrictEqual([])

@@ -5,10 +5,11 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
 import { getExtensionId, getRpc } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensionHostWorkerRpc.ts'
+import { getOutputChannelUri, outputChannelProtocol } from '../GetOutputChannelUri/GetOutputChannelUri.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
+import { invokeUnlessRemoved } from '../InvokeUnlessRemoved/InvokeUnlessRemoved.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
 
-const protocol = 'extension-output://'
 const outputChannelRegistrySnapshotCommand = 'ExtensionApi.getOutputChannelRegistrySnapshot'
 
 interface OutputChannelContribution {
@@ -47,10 +48,6 @@ const hasOutputChannels = (extension: ExtensionManifest): boolean => {
     Array.isArray(extension.outputChannels) &&
     extension.outputChannels.length > 0
   )
-}
-
-const getOutputChannelUri = (extensionId: string, outputChannelId: string): string => {
-  return `${protocol}${encodeURIComponent(extensionId)}/${encodeURIComponent(outputChannelId)}`
 }
 
 const isCommandNotFoundError = (error: unknown, command: string): boolean => {
@@ -117,10 +114,10 @@ export const getOutputChannelProviders = async (extensionsState: ExtensionsState
 }
 
 const parseOutputChannelUri = (uri: string): readonly [extensionId: string, outputChannelId: string] => {
-  if (!uri.startsWith(protocol)) {
+  if (!uri.startsWith(outputChannelProtocol)) {
     throw new Error(`Invalid extension output uri ${uri}`)
   }
-  const value = uri.slice(protocol.length)
+  const value = uri.slice(outputChannelProtocol.length)
   const separatorIndex = value.indexOf('/')
   if (separatorIndex === -1) {
     throw new Error(`Invalid extension output uri ${uri}`)
@@ -162,7 +159,7 @@ export const clearOutputChannel = async (extensionsState: ExtensionsState, uri: 
 
 export const readOutputChannel = async (extensionsState: ExtensionsState, uri: string): Promise<string> => {
   const { extensionId, outputChannelId, rpc } = await resolveOutputChannel(extensionsState, uri)
-  const logs = await rpc.invoke('ExtensionApi.getOutputChannelLogs', outputChannelId)
+  const logs = await invokeUnlessRemoved(rpc, 'ExtensionApi.getOutputChannelLogs', outputChannelId)
   if (typeof logs !== 'string') {
     throw new TypeError(`Output channel ${outputChannelId} is not registered by extension ${extensionId}`)
   }

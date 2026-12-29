@@ -13,6 +13,7 @@ const serverFixtures = join(packageRoot, 'fixtures', 'failing-native-language-se
 await rm(temporaryDirectory, { force: true, recursive: true })
 await mkdir(outputDirectory, { recursive: true })
 await cp(join(packageRoot, 'extension', 'extension.json'), join(outputDirectory, 'extension.json'))
+await cp(join(packageRoot, 'fixtures', 'nls', 'nls'), join(outputDirectory, 'nls'), { recursive: true })
 await cp(serverFixtures, join(outputDirectory, 'servers'), { recursive: true })
 
 const languageServers = await prepareLanguageServers({ cachedDependenciesDirectory, temporaryDirectory })

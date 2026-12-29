@@ -1,0 +1,6 @@
+{
+  "name": "English Name",
+  "description": "English Description",
+  "command.run": "Nls Fixture: English Command",
+  "view.title": "English View"
+}

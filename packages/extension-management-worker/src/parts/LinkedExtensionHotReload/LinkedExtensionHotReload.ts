@@ -1,5 +1,6 @@
 import { getAllExtensions } from '../GetExtensions/GetExtensions.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
+import * as NlsMessages from '../NlsMessages/NlsMessages.ts'
 import { restartLinkedExtension } from '../RestartLinkedExtension/RestartLinkedExtension.ts'
 
 interface LinkedExtensionDevelopmentConfig {
@@ -40,6 +41,7 @@ const findExtensionRoot = (uri: string): LinkedExtensionDevelopmentConfig | unde
 }
 
 const reload = async (path: string): Promise<void> => {
+  NlsMessages.clear()
   const { assetDir, platform } = await state.dependencies.getRuntimeContext('', 0)
   const extensions = await state.dependencies.getAllExtensions(assetDir, platform)
   const extension = extensions.find((candidate) => candidate.linked === true && candidate.symlink === path)

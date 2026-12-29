@@ -6,6 +6,7 @@ import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import { getRuntimeId } from '../GetOrCreateIsolatedExtensionHostWorker/GetOrCreateIsolatedExtensionHostWorker.ts'
 import * as Rpcs from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
+import * as NlsMessages from '../NlsMessages/NlsMessages.ts'
 import * as RendererWorker from '../Rpc/Rpc.ts'
 
 const queues = new Map<number, Promise<void>>()
@@ -47,6 +48,7 @@ const replace = async (
   ExtensionsState.resetExtensionRuntimeState(extensionId, applicationId)
   const errors = results.filter((result) => result.status === 'rejected').map((result) => result.reason)
   if (errors.length > 0) throw new AggregateError(errors, `Failed to reload extension ${extensionId}`)
+  NlsMessages.clear()
   ExtensionsState.update(
     {
       cachedExtensions: undefined,

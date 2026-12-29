@@ -1,0 +1,21 @@
+{
+  "id": "test.nls-missing-folder",
+  "name": "<nls.name>",
+  "description": "<nls.description>",
+  "version": "0.0.1",
+  "publisher": "Test Publisher",
+  "keywords": ["<nls.unknown>"],
+  "commands": [
+    {
+      "id": "test.nls-missing-folder.run",
+      "label": "<nls.command.run>"
+    }
+  ],
+  "views": [
+    {
+      "id": "test.nls-missing-folder.view",
+      "title": "<nls.view.title>",
+      "kind": "tree"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import type { RuntimeStatus } from '../RuntimeStatus/RuntimeStatus.ts'
+import * as NlsMessages from '../NlsMessages/NlsMessages.ts'
 import * as RuntimeStatusType from '../RuntimeStatusType/RuntimeStatusType.ts'
 
 export interface ExtensionsState {
@@ -175,6 +176,7 @@ export const clearCachedExtensions = (applicationId?: string, expected?: Promise
   if (expected !== undefined && current.cachedExtensions?.extensions !== expected) {
     return
   }
+  NlsMessages.clear()
   update({ cachedExtensions: undefined }, applicationId)
 }
 

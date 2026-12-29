@@ -1,0 +1,8 @@
+{
+  "name": 1,
+  "description": null,
+  "command.run": {
+    "label": "[pl] Command"
+  },
+  "view.title": ["[pl] View"]
+}

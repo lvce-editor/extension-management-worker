@@ -4,6 +4,7 @@ import * as ExtensionFileWatcher from '../ExtensionFileWatcher/ExtensionFileWatc
 import { extensionViewPortCommand } from '../ExtensionViewPortCommand/ExtensionViewPortCommand.ts'
 import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import { getCacheFileHandle } from '../GetCacheFileHandle/GetCacheFileHandle.ts'
+import { handleOutputChannelChange } from '../HandleOutputChannelChange/HandleOutputChannelChange.ts'
 import { handleUncaughtExtensionError } from '../HandleUncaughtExtensionError/HandleUncaughtExtensionError.ts'
 import { createNotification } from '../Notifications/Notifications.ts'
 import { deleteSecret, getSecret, storeSecret } from '../SecretStorage/SecretStorage.ts'
@@ -109,6 +110,7 @@ export const createExtensionCommandMap = (
       'Extensions.disposeWebViewWorkerRpc': (id: unknown) => invokeCommand('Extensions.disposeWebViewWorkerRpc', id),
       'Extensions.executeCommand': (id: string, ...args: readonly unknown[]) => executeCommand(invokeCommand, id, ...args),
       'Extensions.getCacheFileHandle': (name: string) => invokeCommand('Extensions.getCacheFileHandle', name),
+      'Extensions.handleOutputChannelChange': (outputChannelId: unknown) => invokeCommand('Extensions.handleOutputChannelChange', outputChannelId),
       'Extensions.registerFileChangeHandler': () => invokeCommand('Extensions.registerFileChangeHandler'),
       'Extensions.sendMessagePortToCacheWorker': (port: MessagePort) => invokeCommand('Extensions.sendMessagePortToCacheWorker', port),
       'Extensions.unregisterFileChangeHandler': () => invokeCommand('Extensions.unregisterFileChangeHandler'),
@@ -144,6 +146,9 @@ export const createExtensionCommandMap = (
     },
     'Extensions.getSecret'(key: string) {
       return getSecret(extensionId, key)
+    },
+    'Extensions.handleOutputChannelChange'(outputChannelId: unknown) {
+      handleOutputChannelChange(extensionId, outputChannelId)
     },
     'Extensions.registerFileChangeHandler'() {
       FileChangeHandlerRegistry.register(extensionId)

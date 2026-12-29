@@ -212,6 +212,30 @@ test('readOutputChannel reads from the matching isolated extension worker', asyn
   expect(rpc.invocations).toStrictEqual([['ExtensionApi.getOutputChannelLogs', 'first-output']])
 })
 
+test('readOutputChannel rejects when the extension is stopped before it answers', async () => {
+  const extensionsState = createExtensionsState([
+    {
+      id: 'extension.one',
+      isolated: true,
+      outputChannels: [{ id: 'first-output', label: 'First Output' }],
+    },
+  ])
+  const started = Promise.withResolvers<void>()
+  const rpc = createRpc({
+    'ExtensionApi.getOutputChannelLogs'() {
+      started.resolve()
+      return new Promise(() => {})
+    },
+  })
+  IsolatedExtensionHostWorkerState.set('extension.one', rpc.rpc)
+  const result = ExtensionOutputChannel.readOutputChannel(extensionsState, 'extension-output://extension.one/first-output')
+  await started.promise
+
+  IsolatedExtensionHostWorkerState.remove('extension.one')
+
+  await expect(result).rejects.toThrow('The extension was stopped before it answered')
+})
+
 test('readOutputChannel rejects an invalid uri', async () => {
   await expect(ExtensionOutputChannel.readOutputChannel(createExtensionsState([]), 'file:///output.log')).rejects.toThrow(
     'Invalid extension output uri',

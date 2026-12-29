@@ -14,6 +14,7 @@ import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 import { createExtensionWorkerScope } from '../ExtensionWorkerScope/ExtensionWorkerScope.ts'
 import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import { getCacheFileHandle } from '../GetCacheFileHandle/GetCacheFileHandle.ts'
+import { handleOutputChannelChange } from '../HandleOutputChannelChange/HandleOutputChannelChange.ts'
 import * as IsolatedExtensionHostWorkerState from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
 import * as RendererWorker from '../Rpc/Rpc.ts'
 import { runInTerminal } from '../RunInTerminal/RunInTerminal.ts'
@@ -92,6 +93,9 @@ export const createIsolatedExtensionHostWorker = async (
           }
           if (method === 'Extensions.disposeFileSystemWatcher') {
             return ExtensionFileWatcher.dispose(extensionId, args[0] as number, application)
+          }
+          if (method === 'Extensions.handleOutputChannelChange') {
+            return handleOutputChannelChange(extensionId, args[0], application.applicationId)
           }
           if (method === 'Extensions.registerFileChangeHandler') {
             return FileChangeHandlerRegistry.register(extensionId, application.applicationId)

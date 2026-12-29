@@ -19,6 +19,7 @@ import { executeCodeLensProviders, resolveCodeLens } from '../ExecuteCodeLensPro
 import { executeCommand, executeExtensionCommand } from '../ExecuteCommand/ExecuteCommand.ts'
 import { executeCompletionProvider, executeResolveCompletionItemProvider } from '../ExecuteCompletionProvider/ExecuteCompletionProvider.ts'
 import { executeDiagnosticProvider, streamDiagnosticProvider } from '../ExecuteDiagnosticProvider/ExecuteDiagnosticProvider.ts'
+import { executeFileRenameProviders } from '../ExecuteFileRenameProviders/ExecuteFileRenameProviders.ts'
 import {
   executeFileSystemProviderIsReadonly,
   executeFileSystemProviderGetOpenExternalPath,
@@ -266,6 +267,7 @@ export const commandMap = {
   'Extensions.executeCompletionProvider': wrapCommand(executeCompletionProvider),
   'Extensions.executeDiagnosticProvider': wrapCommand(executeDiagnosticProvider),
   'Extensions.executeExtensionCommand': wrapCommand(executeExtensionCommand),
+  'Extensions.executeFileRenameProviders': wrapCommand(executeFileRenameProviders),
   'Extensions.executeFileSystemProviderGetDirectoryVersion': wrapCommand(executeFileSystemProviderGetDirectoryVersion),
   'Extensions.executeFileSystemProviderGetOpenExternalPath': wrapCommand(executeFileSystemProviderGetOpenExternalPath),
   'Extensions.executeFileSystemProviderIsReadonly': wrapCommand(executeFileSystemProviderIsReadonly),

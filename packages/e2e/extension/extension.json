@@ -1,6 +1,7 @@
 {
   "id": "test.language-server-e2e",
   "name": "Language Server E2E",
+  "description": "<nls.name>",
   "browser": "main.js",
   "contentSecurityPolicy": ["default-src 'none'"],
   "isolated": true,

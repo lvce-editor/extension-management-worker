@@ -1,0 +1,4 @@
+# Deliberately invalid nls files
+packages/e2e/fixtures/nls/nls/es.json
+packages/e2e/fixtures/nls/nls/pt.json
+packages/e2e/fixtures/nls-invalid-english/nls/en.json

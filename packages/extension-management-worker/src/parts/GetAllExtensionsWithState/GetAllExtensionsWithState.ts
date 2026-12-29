@@ -10,6 +10,7 @@ import { getExtensionsEtag } from '../GetExtensionsEtag/GetExtensionsEtag.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
 import { getWebExtensions } from '../GetWebExtensions/GetWebExtensions.ts'
 import { canRunOnRemote, isExtensionCompatible } from '../IsExtensionCompatible/IsExtensionCompatible.ts'
+import { localizeExtensions } from '../LocalizeExtension/LocalizeExtension.ts'
 import * as WorkspaceExtensionEnablementStorage from '../WorkspaceExtensionEnablementStorage/WorkspaceExtensionEnablementStorage.ts'
 
 const withDisabledState = (
@@ -78,7 +79,7 @@ const discoverSharedProcessExtensions = async (
 
 const getSharedProcessExtensions = (extensionsState: ExtensionsState, fields?: readonly string[]): Promise<readonly DiscoveredExtension[]> => {
   const current = ExtensionsStateModule.get(extensionsState.applicationId)
-  const requestedFields = fields === undefined ? undefined : [...new Set([...fields, 'id', 'disabled'])]
+  const requestedFields = fields === undefined ? undefined : [...new Set([...fields, 'id', 'disabled', 'uri'])]
   const cached = current.cachedExtensions
   if (cached) {
     const cachedFields = cached.fields
@@ -118,6 +119,18 @@ const getLocalExtensionsWithState = async (
   // Application overlays must be resolved before filtering duplicate ids.
   const matchingCandidates = extensionsState.applicationId === undefined ? filterManifests(candidates, matchesManifest) : candidates
   return getExtensionsWithState(matchingCandidates, extensionsState, platform)
+}
+
+// Extension manifests are not validated, so entries can be null.
+const getBaseUri = (extension: DiscoveredExtension | null | undefined): string => {
+  return extension?.uri || extension?.path || ''
+}
+
+const selectFields = (extension: DiscoveredExtension, fields: readonly string[] | undefined): DiscoveredExtension => {
+  if (fields === undefined) {
+    return extension
+  }
+  return Object.fromEntries(fields.filter((field) => Object.hasOwn(extension, field)).map((field) => [field, extension[field]]))
 }
 
 export const getAllExtensionsWithState = async (
@@ -162,11 +175,6 @@ export const getAllExtensionsWithState = async (
   // Web discovery must retain unrelated workspace transport extensions until
   // compatibility has been determined; application overlays are resolved above.
   extensions = filterManifests(extensions, matchesManifest)
-  if (fields === undefined) {
-    return extensions
-  }
-  return extensions.map(
-    (extension) =>
-      Object.fromEntries(fields.filter((field) => Object.hasOwn(extension, field)).map((field) => [field, extension[field]])) as DiscoveredExtension,
-  )
+  // Manifests are cached with their placeholders, so a different language applies to the next request.
+  return localizeExtensions(extensions.map((extension) => ({ baseUri: getBaseUri(extension), manifest: selectFields(extension, fields) })))
 }

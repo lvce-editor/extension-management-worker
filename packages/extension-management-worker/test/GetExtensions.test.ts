@@ -32,7 +32,7 @@ test('projects source control actions before returning the RPC response', async 
   expect(await query('/assets', PlatformType.Test, ['missing', 'toString'])).toStrictEqual([{}, {}])
   expect(rpc.invocations).toStrictEqual([
     ['ExtensionManagement.getExtensionsEtag'],
-    ['ExtensionManagement.getAllExtensions', ['source-control-actions', 'id', 'disabled']],
+    ['ExtensionManagement.getAllExtensions', ['source-control-actions', 'id', 'disabled', 'uri']],
     ['ExtensionManagement.getExtensionsEtag'],
     ['ExtensionManagement.getAllExtensions'],
   ])
@@ -89,7 +89,7 @@ test('requests projection before shared-process transport while retaining identi
   expect(await commandMap['Extensions.getAllExtensions']('/assets', PlatformType.Test, ['name', 'disabled'])).toStrictEqual([
     { disabled: true, name: 'Git' },
   ])
-  expect(requestedFields).toStrictEqual(['name', 'disabled', 'id'])
+  expect(requestedFields).toStrictEqual(['name', 'disabled', 'id', 'uri'])
   expect(rpc.invocations.filter(([method]) => method === 'ExtensionManagement.getAllExtensions')).toHaveLength(1)
 })
 

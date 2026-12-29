@@ -10,7 +10,8 @@ import { root } from './root.ts'
 // Routing extension browser views to the embeds worker: Linux 626,932 -> 627,052 bytes (+0.02%); macOS PR CI runs ~72 bytes higher.
 // Localizing extension manifests: Linux 627,052 -> 631,388 bytes (+0.69%), code size only; macOS PR CI runs ~72 bytes higher.
 // Executing file rename providers: Linux 631,388 -> 632,688 bytes (+0.21%), code size only; macOS PR CI runs ~72 bytes higher.
-export const threshold = 633_100
+// Forwarding extension output channel changes: Linux 632,688 -> 634,288 bytes (+0.25%), code size only; macOS PR CI runs ~72 bytes higher.
+export const threshold = 634_700
 
 export const workerPath = join(root, '.tmp/dist/dist/extensionManagementWorkerMain.js')
 

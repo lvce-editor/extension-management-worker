@@ -8,7 +8,8 @@ import { root } from './root.ts'
 // Detecting extensions installed by other processes (etag check): macOS PR CI 624,416 -> 626,368 bytes (+0.31%).
 // Resolving the disabled extensions file location once per connection: Linux 626,536 -> 626,876 bytes (+0.05%); macOS PR CI runs ~72 bytes higher.
 // Routing extension browser views to the embeds worker: Linux 626,932 -> 627,052 bytes (+0.02%); macOS PR CI runs ~72 bytes higher.
-export const threshold = 627_400
+// Localizing extension manifests: Linux 627,052 -> 631,388 bytes (+0.69%), code size only; macOS PR CI runs ~72 bytes higher.
+export const threshold = 631_800
 
 export const workerPath = join(root, '.tmp/dist/dist/extensionManagementWorkerMain.js')
 

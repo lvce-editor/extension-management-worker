@@ -4,6 +4,7 @@ import { PlatformType } from '@lvce-editor/constants'
 import { RendererWorker, SharedProcess } from '@lvce-editor/rpc-registry'
 import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExtension.ts'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
+import { deduplicateExtensionsById } from '../DeduplicateExtensionsById/DeduplicateExtensionsById.ts'
 import * as ExtensionsStateModule from '../ExtensionsState/ExtensionsState.ts'
 import { getExtensionEnablement } from '../GetExtensionEnablement/GetExtensionEnablement.ts'
 import { getExtensionsEtag } from '../GetExtensionsEtag/GetExtensionsEtag.ts'
@@ -108,6 +109,11 @@ const filterManifests = (extensions: readonly DiscoveredExtension[], matchesMani
   return matchesManifest === undefined ? extensions : extensions.filter(matchesManifest)
 }
 
+// Application overlays are deduplicated by their own state, so only the default state needs this pass.
+const getUniqueCandidates = (candidates: readonly DiscoveredExtension[], extensionsState: ExtensionsState): readonly DiscoveredExtension[] => {
+  return extensionsState.applicationId === undefined ? deduplicateExtensionsById(candidates) : candidates
+}
+
 const getLocalExtensionsWithState = async (
   extensionsState: ExtensionsState,
   platform: number,
@@ -117,7 +123,8 @@ const getLocalExtensionsWithState = async (
   const local = await getSharedProcessExtensions(extensionsState, fields)
   const candidates = [...local, ...extensionsState.webExtensions]
   // Application overlays must be resolved before filtering duplicate ids.
-  const matchingCandidates = extensionsState.applicationId === undefined ? filterManifests(candidates, matchesManifest) : candidates
+  const matchingCandidates =
+    extensionsState.applicationId === undefined ? getUniqueCandidates(filterManifests(candidates, matchesManifest), extensionsState) : candidates
   return getExtensionsWithState(matchingCandidates, extensionsState, platform)
 }
 
@@ -154,7 +161,11 @@ export const getAllExtensionsWithState = async (
   if (resolvedPlatform === PlatformType.Web) {
     const cache = ExtensionsStateModule.getOrCreateWebExtensionsCache(extensionsState)
     const webExtensions = await getWebExtensions(resolvedAssetDir, cache)
-    const candidates = await getExtensionsWithState([...webExtensions, ...meta], extensionsState, resolvedPlatform)
+    const candidates = await getExtensionsWithState(
+      getUniqueCandidates([...webExtensions, ...meta], extensionsState),
+      extensionsState,
+      resolvedPlatform,
+    )
     let hasWorkspaceTransport = false
     if (candidates.some((extension) => !isExtensionCompatible(extension, resolvedPlatform) && canRunOnRemote(extension))) {
       const uri =

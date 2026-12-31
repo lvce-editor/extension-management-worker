@@ -6,7 +6,7 @@ export const name = 'activate-by-event'
 export const skip = 1
 
 export const test: Test = async ({ Command }) => {
-  const result = await Command.execute('Extensions.activateByEvent', 'onCommand:test', '', 2)
+  const result = await Command.execute<{ readonly hasActivatedExtensions?: boolean; readonly error?: unknown }>('Extensions.activateByEvent', 'onCommand:test', '', 2)
 
   if (result.hasActivatedExtensions !== false) {
     throw new Error('Expected no extensions to be activated')

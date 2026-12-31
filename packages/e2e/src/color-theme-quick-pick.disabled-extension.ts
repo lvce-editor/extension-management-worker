@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, 
   const themeItem = Locator('.QuickPickItem', { hasText: ThemeId })
   const platform = await Command.execute('Layout.getPlatform')
   const expectThemeIncluded = async (included: boolean): Promise<void> => {
-    const themeNames = await Command.execute('ColorTheme.getColorThemeNames', '', platform)
+    const themeNames = await Command.execute<readonly string[]>('ColorTheme.getColorThemeNames', '', platform)
     if (themeNames.includes(ThemeId) !== included) {
       throw new Error(`Expected contributed theme included=${included} for platform=${platform} in ${JSON.stringify(themeNames)}`)
     }

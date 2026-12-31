@@ -2,6 +2,7 @@ import type { DiscoveredExtension } from '../DiscoveredExtension/DiscoveredExten
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import { activateExtension3 } from '../ActivateExtension3/ActivateExtension3.ts'
+import * as ExtensionUsage from '../ExtensionUsage/ExtensionUsage.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
 import { getExtensionAbsolutePath } from '../GetExtensionAbsolutePath/GetExtensionAbsolutePath.ts'
 import { getAllExtensions } from '../GetExtensions/GetExtensions.ts'
@@ -100,6 +101,7 @@ const doActivateExtension = async (
   try {
     await activateExtension3(extension, absolutePath, event, platform)
     runningExtensions[extensionId] = true
+    ExtensionUsage.handleActivated(extension)
     if (extension.applicationId === undefined) {
       notifyRunningExtensionsChanged()
     } else {

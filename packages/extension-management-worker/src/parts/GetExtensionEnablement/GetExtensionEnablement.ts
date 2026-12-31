@@ -1,38 +1,17 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 
 import { PlatformType } from '@lvce-editor/constants'
-import { FileSystemWorker } from '@lvce-editor/rpc-registry'
+import type { ExtensionEnablement, ExtensionEnablementData } from '../ExtensionEnablement/ExtensionEnablement.ts'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import * as CacheStorage from '../CacheStorage/CacheStorage.ts'
 import * as DisabledExtensionsCacheKey from '../DisabledExtensionsCacheKey/DisabledExtensionsCacheKey.ts'
+import * as DisabledExtensionsFileCache from '../DisabledExtensionsFileCache/DisabledExtensionsFileCache.ts'
+import { getExtensionEnablementFromData } from '../ExtensionEnablement/ExtensionEnablement.ts'
 import { getDisabledExtensionsJsonUri } from '../GetDisabledExtensionsJsonUri/GetDisabledExtensionsJsonUri.ts'
-
-export interface ExtensionEnablement {
-  readonly disabledIds: readonly string[]
-  readonly enabledIds: readonly string[]
-}
-
-const getStringArray = (value: unknown): readonly string[] => {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  return value.filter((id): id is string => typeof id === 'string')
-}
-
-const getExtensionEnablementFromData = (
-  data: { readonly disabledExtensions?: unknown; readonly enabledExtensions?: unknown } | undefined,
-): ExtensionEnablement => {
-  return {
-    disabledIds: getStringArray(data?.disabledExtensions),
-    enabledIds: getStringArray(data?.enabledExtensions),
-  }
-}
 
 const getWebExtensionEnablement = async (): Promise<ExtensionEnablement> => {
   try {
-    const cached = await CacheStorage.getJson<Parameters<typeof getExtensionEnablementFromData>[0]>(
-      DisabledExtensionsCacheKey.disabledExtensionsCacheKey,
-    )
+    const cached = await CacheStorage.getJson<ExtensionEnablementData>(DisabledExtensionsCacheKey.disabledExtensionsCacheKey)
     return getExtensionEnablementFromData(cached)
   } catch {
     return getExtensionEnablementFromData(undefined)
@@ -42,12 +21,7 @@ const getWebExtensionEnablement = async (): Promise<ExtensionEnablement> => {
 const getRemoteExtensionEnablement = async (): Promise<ExtensionEnablement> => {
   try {
     const uri = await getDisabledExtensionsJsonUri()
-    const exists = await FileSystemWorker.exists(uri)
-    if (!exists) {
-      return getExtensionEnablementFromData(undefined)
-    }
-    const content = await FileSystemWorker.readFile(uri)
-    return getExtensionEnablementFromData(JSON.parse(content))
+    return await DisabledExtensionsFileCache.get(uri)
   } catch {
     return getExtensionEnablementFromData(undefined)
   }

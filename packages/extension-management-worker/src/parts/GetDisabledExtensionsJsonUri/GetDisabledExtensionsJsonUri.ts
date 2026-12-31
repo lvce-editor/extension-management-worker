@@ -4,7 +4,7 @@ import { get as getRpc, RendererWorker, RpcId } from '@lvce-editor/rpc-registry'
 const command = 'PlatformPaths.getDisabledExtensionsJsonUri'
 
 // Providers run on every keystroke. The location is fixed per renderer
-// connection, while the file itself is still read on every lookup.
+// connection. DisabledExtensionsFileCache keeps the content of the file.
 const uris = new WeakMap<Rpc, Promise<string>>()
 
 export const getDisabledExtensionsJsonUri = (): Promise<string> => {

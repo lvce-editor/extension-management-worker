@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
+import * as DisabledExtensionsFileCache from '../DisabledExtensionsFileCache/DisabledExtensionsFileCache.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 import * as IsolatedExtensionHostWorkerState from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
 import * as RendererWorker from '../Rpc/Rpc.ts'
@@ -91,7 +92,11 @@ export const disposeOwner = async (extensionId: string, applicationId?: string):
 
 export const handleEvent = async (id: string, event: unknown): Promise<void> => {
   const registration = byId.get(id)
-  if (!registration || registration.disposed) return
+  if (!registration) {
+    DisabledExtensionsFileCache.handleWatchEvent(id, event)
+    return
+  }
+  if (registration.disposed) return
   const { application, clientId, extensionId } = registration
   if (application) ExtensionsState.assertCurrentApplication(application)
   const rpc = IsolatedExtensionHostWorkerState.get(extensionId, application?.applicationId)

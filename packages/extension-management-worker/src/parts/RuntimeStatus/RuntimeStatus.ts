@@ -10,4 +10,5 @@ export interface RuntimeStatus {
   readonly importTime: number
   readonly memoryUsage?: number
   readonly status: number
+  readonly uptime?: number
 }

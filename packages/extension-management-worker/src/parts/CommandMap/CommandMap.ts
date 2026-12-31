@@ -92,6 +92,7 @@ import {
 } from '../Notifications/Notifications.ts'
 import { getPreference, setPreference } from '../Preferences/Preferences.ts'
 import { reloadApplicationExtension } from '../ReloadApplicationExtension/ReloadApplicationExtension.ts'
+import { removeWebExtension } from '../RemoveWebExtension/RemoveWebExtension.ts'
 import * as ApplicationRendererWorker from '../Rpc/Rpc.ts'
 import { sendMessagePortToElectron } from '../SendMessagePortToElectron/SendMessagePortToElectron.ts'
 import { sendMessagePortToFileSystemWorker } from '../SendMessagePortToFileSystemWorker/SendMessagePortToFileSystemWorker.ts'
@@ -332,6 +333,7 @@ export const commandMap = {
   'Extensions.invokeForApplication': invokeForApplication,
   'Extensions.readOutputChannel': wrapCommand(readOutputChannel),
   'Extensions.reloadApplicationExtension': reloadApplicationExtension,
+  'Extensions.removeWebExtension': removeWebExtension,
   'Extensions.renderViewInstance': ExtensionView.renderViewInstance,
   'Extensions.requestViewRerender': ExtensionView.requestViewRerender,
   'Extensions.resolveCodeLens': wrapCommand(resolveCodeLens),

@@ -12,7 +12,8 @@ import { root } from './root.ts'
 // Executing file rename providers: Linux 631,388 -> 632,688 bytes (+0.21%), code size only; macOS PR CI runs ~72 bytes higher.
 // Forwarding extension output channel changes: Linux 632,688 -> 634,288 bytes (+0.25%), code size only; macOS PR CI runs ~72 bytes higher.
 // Deduplicating contributed extensions by id: Linux 634,288 -> 634,684 bytes (+0.06%); macOS PR CI 634,756 bytes (macOS runs ~72 bytes higher).
-export const threshold = 634_900
+// Removing web extensions by uri: Linux 634,684 -> 637,564 bytes (+0.45%), code size only; macOS PR CI runs ~72 bytes higher.
+export const threshold = 637_800
 
 export const workerPath = join(root, '.tmp/dist/dist/extensionManagementWorkerMain.js')
 

@@ -9,6 +9,7 @@ import * as HandleRpcInfos from '../HandleRpcInfos/HandleRpcInfos.ts'
 import { interExtensionId } from '../InferExtensionId/InferExtensionId.ts'
 import * as IsolatedExtensionHostWorkerState from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
 import { notifyRunningExtensionsChanged } from '../NotifyRunningExtensionsChanged/NotifyRunningExtensionsChanged.ts'
+import * as RemovedWebExtensions from '../RemovedWebExtensions/RemovedWebExtensions.ts'
 
 type GetOrCreate = typeof GetOrCreateIsolatedExtensionHostWorker.getOrCreateIsolatedExtensionHostWorker
 type NotifyRunningExtensionsChanged = typeof notifyRunningExtensionsChanged
@@ -53,7 +54,9 @@ export const getRpc = async (
   getOrCreate: GetOrCreate = GetOrCreateIsolatedExtensionHostWorker.getOrCreateIsolatedExtensionHostWorker,
   notify: NotifyRunningExtensionsChanged = notifyRunningExtensionsChanged,
 ): Promise<Rpc> => {
-  if (extension.applicationId !== undefined) {
+  if (extension.applicationId === undefined) {
+    RemovedWebExtensions.assertNotRemoved(extension.uri)
+  } else {
     ExtensionsState.assertCurrentApplication(extension)
   }
   const extensionId = getExtensionId(extension)

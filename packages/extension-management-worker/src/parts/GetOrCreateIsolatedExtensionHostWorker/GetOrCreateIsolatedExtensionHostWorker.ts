@@ -43,7 +43,35 @@ type CreateWorker = (
   application?: ExtensionsState.ExtensionsState,
 ) => Promise<Rpc>
 
-const pendingRpcs: Record<string, Promise<Rpc> | undefined> = Object.create(null)
+interface PendingRpc {
+  readonly cancel: (error: Error) => void
+  readonly promise: Promise<Rpc>
+}
+
+const pendingRpcs: Record<string, PendingRpc | undefined> = Object.create(null)
+
+const getPendingKey = (extensionId: string, application?: ExtensionsState.ExtensionsState): string => {
+  return JSON.stringify([application?.applicationId ?? null, application?.applicationGeneration ?? null, extensionId])
+}
+
+class LaunchCanceledError extends Error {
+  constructor(extensionId: string) {
+    super(`Extension was removed while starting: ${extensionId}`)
+    this.name = 'LaunchCanceledError'
+  }
+}
+
+// A worker that is terminated while starting never reports that it is ready,
+// so everything waiting for it has to be rejected here.
+export const cancelPendingRpc = (extensionId: string): void => {
+  const key = getPendingKey(extensionId)
+  const pending = pendingRpcs[key]
+  if (!pending) {
+    return
+  }
+  delete pendingRpcs[key]
+  pending.cancel(new LaunchCanceledError(extensionId))
+}
 
 export const getPendingExtensionIds = (application: ExtensionsState.ExtensionsState): readonly string[] => {
   return Object.keys(pendingRpcs).flatMap((key) => {
@@ -184,19 +212,42 @@ const createWorker: CreateWorker = (extensionId, absolutePath, workerName, conte
   )
 }
 
+const disposeLateRpc = async (created: Promise<Rpc>): Promise<void> => {
+  try {
+    const rpc = await created
+    await rpc.dispose()
+  } catch {
+    // The launch was canceled, so its errors are not relevant.
+  }
+}
+
+const waitForLaunch = async (created: Promise<Rpc>, canceled: Promise<never>): Promise<Rpc> => {
+  try {
+    return await Promise.race([created, canceled])
+  } catch (error) {
+    if (error instanceof LaunchCanceledError) {
+      // The worker can still become ready after the cancellation.
+      void disposeLateRpc(created)
+    }
+    throw error
+  }
+}
+
 const createAndStoreRpc = async (
   extensionId: string,
   absolutePath: string,
   workerName: string,
   contentSecurityPolicy: string,
   create: CreateWorker,
+  canceled: Promise<never>,
   application?: ExtensionsState.ExtensionsState,
 ): Promise<Rpc> => {
   try {
-    const rpc =
+    const created =
       application === undefined
-        ? await create(extensionId, absolutePath, workerName, contentSecurityPolicy)
-        : await create(extensionId, absolutePath, workerName, contentSecurityPolicy, application)
+        ? create(extensionId, absolutePath, workerName, contentSecurityPolicy)
+        : create(extensionId, absolutePath, workerName, contentSecurityPolicy, application)
+    const rpc = await waitForLaunch(created, canceled)
     if (application !== undefined) {
       try {
         ExtensionsState.assertCurrentApplication(application)
@@ -211,6 +262,9 @@ const createAndStoreRpc = async (
     IsolatedExtensionHostWorkerState.set(extensionId, rpc, application?.applicationId)
     return rpc
   } catch (error) {
+    if (error instanceof LaunchCanceledError) {
+      throw error
+    }
     console.error(`[extension-management-worker] ${extensionId} failed to activate`, error)
     throw error
   }
@@ -229,17 +283,19 @@ export const getOrCreateIsolatedExtensionHostWorker = async (
   if (existingRpc) {
     return existingRpc
   }
-  const key = JSON.stringify([applicationId ?? null, application?.applicationGeneration ?? null, extensionId])
+  const key = getPendingKey(extensionId, application)
   const pendingRpc = pendingRpcs[key]
   if (pendingRpc !== undefined) {
-    return pendingRpc
+    return pendingRpc.promise
   }
-  const newRpc = createAndStoreRpc(extensionId, absolutePath, workerName, contentSecurityPolicy, create, application)
-  pendingRpcs[key] = newRpc
+  const { promise: canceled, reject: cancel } = Promise.withResolvers<never>()
+  const newRpc = createAndStoreRpc(extensionId, absolutePath, workerName, contentSecurityPolicy, create, canceled, application)
+  const entry: PendingRpc = { cancel, promise: newRpc }
+  pendingRpcs[key] = entry
   try {
     return await newRpc
   } finally {
-    if (pendingRpcs[key] === newRpc) {
+    if (pendingRpcs[key] === entry) {
       delete pendingRpcs[key]
     }
   }

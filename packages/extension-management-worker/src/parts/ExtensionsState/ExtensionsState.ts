@@ -171,6 +171,21 @@ export const removeWebExtension = (id: string, applicationId?: string): boolean 
   return true
 }
 
+export const removeWebExtensionsByUri = (uri: string, applicationId?: string): readonly DiscoveredExtension[] => {
+  const currentState = get(applicationId)
+  const removed = currentState.webExtensions.filter((extension) => extension.uri === uri)
+  if (removed.length > 0) {
+    update(
+      {
+        cachedExtensions: undefined,
+        webExtensions: currentState.webExtensions.filter((extension) => extension.uri !== uri),
+      },
+      applicationId,
+    )
+  }
+  return removed
+}
+
 export const clearCachedExtensions = (applicationId?: string, expected?: Promise<readonly DiscoveredExtension[]>): void => {
   const current = get(applicationId)
   if (expected !== undefined && current.cachedExtensions?.extensions !== expected) {

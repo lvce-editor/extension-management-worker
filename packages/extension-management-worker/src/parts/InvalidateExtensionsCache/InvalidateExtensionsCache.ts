@@ -1,8 +1,10 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import * as DisabledExtensionsFileCache from '../DisabledExtensionsFileCache/DisabledExtensionsFileCache.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
 
 export const invalidateExtensionsCache = async (extensionId?: string, disabled?: boolean) => {
   ExtensionsState.clearAllCachedExtensions()
+  DisabledExtensionsFileCache.invalidate()
   try {
     if (extensionId) {
       await RendererWorker.invoke('ExtensionManagement.handleExtensionsCacheInvalidated', extensionId, disabled)

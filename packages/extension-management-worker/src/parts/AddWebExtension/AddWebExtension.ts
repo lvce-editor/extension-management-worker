@@ -10,5 +10,9 @@ export const addWebExtension = async (path: string): Promise<DiscoveredExtension
   }
   const manifestPath = GetWebManifestPath.getWebManifestPath(path)
   const manifest = await GetWebExtensionManifest.getWebExtensionManifest(path, manifestPath)
+  // The same uri can be added again while its manifest is loading.
+  if (ExtensionsState.hasWebExtensionUri(path)) {
+    return undefined
+  }
   return addExtension(manifest)
 }

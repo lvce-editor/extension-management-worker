@@ -6,6 +6,7 @@ import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllEx
 import { getExtensionAbsolutePath } from '../GetExtensionAbsolutePath/GetExtensionAbsolutePath.ts'
 import { getAllExtensions } from '../GetExtensions/GetExtensions.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
+import { interExtensionId } from '../InferExtensionId/InferExtensionId.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
 import { notifyRunningExtensionsChanged } from '../NotifyRunningExtensionsChanged/NotifyRunningExtensionsChanged.ts'
 
@@ -71,12 +72,12 @@ const matchesEvent = (extension: DiscoveredExtension, event: string): boolean =>
 }
 
 const getExtensionId = (extension: DiscoveredExtension): string => {
-  return extension.id!
+  return extension.id || interExtensionId(extension.uri || extension.path || '')
 }
 
 const getAbsolutePath = (extension: DiscoveredExtension, assetDir: string, platform: number): string => {
   return getExtensionAbsolutePath(
-    extension.id!,
+    getExtensionId(extension),
     extension.isWeb!,
     extension.builtin!,
     (extension.path || extension.uri)!,

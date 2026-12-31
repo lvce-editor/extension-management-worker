@@ -5,9 +5,12 @@ import { getContentSecurityPolicy } from '../GetContentSecurityPolicy/GetContent
 import * as HandleRpcInfos from '../HandleRpcInfos/HandleRpcInfos.ts'
 import { interExtensionId } from '../InferExtensionId/InferExtensionId.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
+import * as RemovedWebExtensions from '../RemovedWebExtensions/RemovedWebExtensions.ts'
 
 export const activateExtension3 = async (extension: DiscoveredExtension, absolutePath: string, activationEvent: string, platform: number) => {
-  if (extension.applicationId !== undefined) {
+  if (extension.applicationId === undefined) {
+    RemovedWebExtensions.assertNotRemoved(extension.uri)
+  } else {
     ExtensionsState.assertCurrentApplication(extension)
   }
   const extensionId = extension.id || interExtensionId(extension.uri!)

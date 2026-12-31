@@ -8,3 +8,7 @@ export const add = (id: string, rpc: ExtensionRpcDeclaration) => {
 export const get = (id: string) => {
   return rpcs[id]
 }
+
+export const remove = (id: string): void => {
+  delete rpcs[id]
+}

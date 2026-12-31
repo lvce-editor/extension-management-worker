@@ -24,6 +24,10 @@ export const set = (extension: ExtensionWithDeclaredRpcs): void => {
   extensions[extension.id] = extension
 }
 
+export const remove = (extensionId: string): void => {
+  delete extensions[extensionId]
+}
+
 export const clear = (): void => {
   for (const id of Object.keys(extensions)) {
     delete extensions[id]

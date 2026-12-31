@@ -52,6 +52,7 @@ import * as ExtensionApplicationServices from '../ExtensionApplicationServices/E
 import * as ExtensionFileWatcher from '../ExtensionFileWatcher/ExtensionFileWatcher.ts'
 import { clearOutputChannel, getOutputChannelProviders, readOutputChannel } from '../ExtensionOutputChannel/ExtensionOutputChannel.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
+import * as ExtensionUsage from '../ExtensionUsage/ExtensionUsage.ts'
 import * as ExtensionView from '../ExtensionView/ExtensionView.ts'
 import { getAccessToken } from '../GetAccessToken/GetAccessToken.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
@@ -324,6 +325,7 @@ export const commandMap = {
   'Extensions.handleFileWatcherEvent': ExtensionFileWatcher.handleEvent,
   'Extensions.handleLinkedExtensionChange': handleLinkedExtensionChange,
   'Extensions.handleMessagePort': handleMessagePort,
+  'Extensions.handleOpenDocumentsChanged': wrapCommand(ExtensionUsage.handleOpenDocumentsChanged),
   'Extensions.handleUncaughtExtensionError': handleUncaughtExtensionError,
   'Extensions.handleViewContextChange': handleViewContextChange,
   'Extensions.hideNotificationsFromExtension': hideNotificationsFromExtension,

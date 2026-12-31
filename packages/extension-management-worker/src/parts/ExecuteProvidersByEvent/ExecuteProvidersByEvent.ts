@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
+import { withExtension } from '../ExtensionUsage/ExtensionUsage.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
 import { getRpc } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensionHostWorkerRpc.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
@@ -30,6 +31,12 @@ export const executeProvidersByEvent = async (
     contributesEvent(extension, event),
   )
   const matchingExtensions = extensions.filter((extension) => matchesEvent(extension, event))
-  const rpcs = await Promise.all(matchingExtensions.map((extension) => getRpc(extension, assetDir, platform)))
-  return Promise.all(rpcs.map((rpc) => rpc.invoke(method, ...params)))
+  return Promise.all(
+    matchingExtensions.map((extension) =>
+      withExtension(extension, async () => {
+        const rpc = await getRpc(extension, assetDir, platform)
+        return rpc.invoke(method, ...params)
+      }),
+    ),
+  )
 }

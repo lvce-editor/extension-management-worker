@@ -1,6 +1,7 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import { activateIsolatedExtension } from '../ActivateIsolatedExtension/ActivateIsolatedExtension.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
+import * as ExtensionUsage from '../ExtensionUsage/ExtensionUsage.ts'
 import { getContentSecurityPolicy } from '../GetContentSecurityPolicy/GetContentSecurityPolicy.ts'
 import { getExtensionAbsolutePath } from '../GetExtensionAbsolutePath/GetExtensionAbsolutePath.ts'
 import * as GetOrCreateIsolatedExtensionHostWorker from '../GetOrCreateIsolatedExtensionHostWorker/GetOrCreateIsolatedExtensionHostWorker.ts'
@@ -15,8 +16,10 @@ type GetOrCreate = typeof GetOrCreateIsolatedExtensionHostWorker.getOrCreateIsol
 type NotifyRunningExtensionsChanged = typeof notifyRunningExtensionsChanged
 
 export interface ExtensionManifest {
+  readonly activation?: readonly string[]
   readonly applicationGeneration?: number | undefined
   readonly applicationId?: string | undefined
+  readonly autoDispose?: boolean
   readonly browser?: string
   readonly builtin?: boolean
   readonly contentSecurityPolicy?: readonly string[]
@@ -81,6 +84,7 @@ export const getRpc = async (
     getOrCreate,
     extension.applicationId,
   )
+  ExtensionUsage.handleActivated(extension)
   if (extension.applicationId === undefined) {
     notify()
   } else {

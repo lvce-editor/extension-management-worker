@@ -4,7 +4,7 @@ export const name = 'color-themes.preserves-order'
 
 export const test: Test = async ({ Command, Extension }) => {
   const extensionUri = import.meta.resolve('../fixtures/extension-contributions')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const platform = await Command.execute('Layout.getPlatform')
   const themeNames = await Command.execute('ColorTheme.getColorThemeNames', '', platform)
   if (!Array.isArray(themeNames)) {

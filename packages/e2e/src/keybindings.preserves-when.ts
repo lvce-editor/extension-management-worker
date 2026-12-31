@@ -4,7 +4,7 @@ export const name = 'keybindings.preserves-when'
 
 export const test: Test = async ({ Command, Extension }) => {
   const extensionUri = import.meta.resolve('../fixtures/extension-contributions')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const extension = await Command.execute('ExtensionManagement.getExtension', 'test.extension-contributions')
   const keyBindings = extension.keybindings
   if (!Array.isArray(keyBindings)) {

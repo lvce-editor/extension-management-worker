@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, 
   // arrange
   const workspaceUri = await FileSystem.getTmpDir()
   const extensionUri = import.meta.resolve('../fixtures/extension-color-theme-quick-pick')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Workspace.setUri(workspaceUri)
   await ExtensionDetail.open('test.color-theme-quick-pick')
   await ExtensionDetail.handleClickEnable()

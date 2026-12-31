@@ -21,11 +21,11 @@ export const test: Test = async ({ Extension }) => {
   }
 
   const extensionWithRpcUri = import.meta.resolve('../.tmp/extension-with-rpc-command-map')
-  await Extension.addWebExtension(extensionWithRpcUri)
+  await using _extension = await Extension.addWebExtension(extensionWithRpcUri)
   await verifyScopedRpcPolicy()
 
   const extensionWithoutRpcUri = import.meta.resolve('../.tmp/extension-no-rpc-command-map')
-  await Extension.addWebExtension(extensionWithoutRpcUri)
+  await using _extension2 = await Extension.addWebExtension(extensionWithoutRpcUri)
   await Extension.executeFormattingProvider({
     languageId: 'isolated-rpc-without-declared-rpc',
     text: '',

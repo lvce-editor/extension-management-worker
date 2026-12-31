@@ -4,7 +4,7 @@ export const name = 'nls.quick-pick-command'
 
 export const test: Test = async ({ expect, Extension, Locator, QuickPick, Settings }) => {
   await Settings.update({ 'workbench.language': 'de' })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
   await QuickPick.open()
   await QuickPick.setValue('>Nls Fixture')
   const item = Locator('.QuickPickItem')

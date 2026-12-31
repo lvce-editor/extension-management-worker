@@ -4,7 +4,7 @@ export const name = 'language-server.zig-completion'
 
 export const test: Test = async ({ Editor, expect, Extension, FileSystem, Locator, Main, Workspace }) => {
   const extensionUri = import.meta.resolve('../.tmp/zig-language-server')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const fixtureUri = import.meta.resolve('../fixtures/zig-language-server/workspace')
   const memoryWorkspaceUri = await FileSystem.loadFixture(fixtureUri)
   const workspaceUri = await FileSystem.getTmpDir({ scheme: 'file' })

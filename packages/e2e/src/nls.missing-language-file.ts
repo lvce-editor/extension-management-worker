@@ -4,7 +4,7 @@ export const name = 'nls.missing-language-file'
 
 export const test: Test = async ({ Command, Extension, Settings }) => {
   await Settings.update({ 'workbench.language': 'fr' })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
   const extension = await Command.execute('ExtensionManagement.getExtension', 'test.nls')
   const expected = 'English Name'
   if (extension.name !== expected) {

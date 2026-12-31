@@ -4,7 +4,7 @@ export const name = 'nls.missing-folder'
 
 export const test: Test = async ({ Command, Extension, Settings }) => {
   await Settings.update({ 'workbench.language': 'de' })
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/nls-missing-folder'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/nls-missing-folder'))
   const extension = await Command.execute('ExtensionManagement.getExtension', 'test.nls-missing-folder')
   const expected = '<nls.name>'
   if (extension.name !== expected) {

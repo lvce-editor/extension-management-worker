@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'nls.language-change'
 
 export const test: Test = async ({ Command, Extension, Settings }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/nls'))
   for (const [language, expected] of [
     ['de', '[de] Name'],
     ['en', 'English Name'],

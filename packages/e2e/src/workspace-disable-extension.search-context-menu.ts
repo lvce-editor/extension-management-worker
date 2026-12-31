@@ -8,7 +8,7 @@ export const skip = 1
 export const test: Test = async ({ ContextMenu, Extension, ExtensionSearch, FileSystem, Workspace }) => {
   const workspaceUri = await Workspace.openTmpDir()
   const extensionUri = import.meta.resolve('../fixtures/extension-enable')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await ExtensionSearch.open()
   await ExtensionSearch.handleInput('test.extension-enable')
 

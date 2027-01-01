@@ -6,7 +6,7 @@ const expectedMessage = 'Syntax Error'
 
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const extensionUri = import.meta.resolve('../.tmp/erlang-language-platform')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const fixtureUri = import.meta.resolve('../fixtures/erlang-language-platform/workspace')
   const memoryWorkspaceUri = await FileSystem.loadFixture(fixtureUri)
   const temporaryWorkspaceUri = await FileSystem.getTmpDir({ scheme: 'file' })

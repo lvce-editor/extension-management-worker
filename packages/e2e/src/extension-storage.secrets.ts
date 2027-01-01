@@ -3,8 +3,8 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'extension-storage.secrets'
 
 export const test: Test = async ({ Extension }) => {
-  await Extension.addWebExtension(import.meta.resolve('../.tmp/extension-storage-a'))
-  await Extension.addWebExtension(import.meta.resolve('../.tmp/extension-storage-b'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../.tmp/extension-storage-a'))
+  await using _extension2 = await Extension.addWebExtension(import.meta.resolve('../.tmp/extension-storage-b'))
   const key = 'secret / 日本語'
   const invoke = async (extension: string, operation: string, value?: string): Promise<string | undefined> => {
     const edits = await Extension.executeFormattingProvider({

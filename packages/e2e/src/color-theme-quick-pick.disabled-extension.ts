@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, 
   // arrange
   const workspaceUri = await FileSystem.getTmpDir()
   const extensionUri = import.meta.resolve('../fixtures/extension-color-theme-quick-pick')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Workspace.setUri(workspaceUri)
   await ExtensionDetail.open('test.color-theme-quick-pick')
   await ExtensionDetail.handleClickEnable()
@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, 
   const themeItem = Locator('.QuickPickItem', { hasText: ThemeId })
   const platform = await Command.execute('Layout.getPlatform')
   const expectThemeIncluded = async (included: boolean): Promise<void> => {
-    const themeNames = await Command.execute('ColorTheme.getColorThemeNames', '', platform)
+    const themeNames = await Command.execute<readonly string[]>('ColorTheme.getColorThemeNames', '', platform)
     if (themeNames.includes(ThemeId) !== included) {
       throw new Error(`Expected contributed theme included=${included} for platform=${platform} in ${JSON.stringify(themeNames)}`)
     }

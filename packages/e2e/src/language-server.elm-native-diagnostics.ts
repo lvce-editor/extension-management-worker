@@ -4,7 +4,7 @@ export const name = 'language-server.elm-native-diagnostics'
 
 export const test: Test = async ({ Extension, FileSystem, Workspace }) => {
   const extensionUri = import.meta.resolve('../.tmp/elm-native-language-server')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const fixtureUri = import.meta.resolve('../fixtures/elm-native-language-server/workspace')
   const memoryWorkspaceUri = await FileSystem.loadFixture(fixtureUri)
   const workspaceUri = await FileSystem.getTmpDir({ scheme: 'file' })

@@ -53,3 +53,57 @@ test('returns runtime status when memory measurement fails', async () => {
     }),
   ).resolves.toStrictEqual(expect.objectContaining({ memoryUsage: 0, status: RuntimeStatusType.Activated }))
 })
+
+test('reports uptime since activation ended for an activated extension', async () => {
+  const now = jest.spyOn(performance, 'now').mockReturnValue(10_000)
+  try {
+    ExtensionsState.updateRuntimeStatus('sample.extension', {
+      activationEndTime: 4000,
+      activationEvent: 'onCommand:sample',
+      status: RuntimeStatusType.Activated,
+    })
+
+    await expect(getRuntimeStatus('sample.extension', async () => 0)).resolves.toStrictEqual(expect.objectContaining({ uptime: 6000 }))
+  } finally {
+    now.mockRestore()
+  }
+})
+
+test('reports zero uptime when the extension is not activated', async () => {
+  ExtensionsState.updateRuntimeStatus('sample.extension', {
+    activationEndTime: 4000,
+    status: RuntimeStatusType.Activating,
+  })
+  const now = jest.spyOn(performance, 'now').mockReturnValue(10_000)
+  try {
+    await expect(getRuntimeStatus('sample.extension', async () => 0)).resolves.toStrictEqual(expect.objectContaining({ uptime: 0 }))
+  } finally {
+    now.mockRestore()
+  }
+})
+
+test('reports zero uptime when activation end time is missing', async () => {
+  ExtensionsState.updateRuntimeStatus('sample.extension', {
+    status: RuntimeStatusType.Activated,
+  })
+
+  await expect(getRuntimeStatus('sample.extension', async () => 0)).resolves.toStrictEqual(expect.objectContaining({ uptime: 0 }))
+})
+
+test('uptime restarts when the extension is activated again', async () => {
+  const now = jest.spyOn(performance, 'now').mockReturnValue(10_000)
+  try {
+    ExtensionsState.updateRuntimeStatus('sample.extension', {
+      activationEndTime: 4000,
+      status: RuntimeStatusType.Activated,
+    })
+    ExtensionsState.updateRuntimeStatus('sample.extension', {
+      activationEndTime: 9500,
+      status: RuntimeStatusType.Activated,
+    })
+
+    await expect(getRuntimeStatus('sample.extension', async () => 0)).resolves.toStrictEqual(expect.objectContaining({ uptime: 500 }))
+  } finally {
+    now.mockRestore()
+  }
+})

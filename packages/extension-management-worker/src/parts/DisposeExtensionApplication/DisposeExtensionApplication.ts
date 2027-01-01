@@ -3,6 +3,7 @@
 import { resetAllExtensionActivations } from '../ActivateByEvent/ActivateByEvent.ts'
 import * as ExtensionApplicationServices from '../ExtensionApplicationServices/ExtensionApplicationServices.ts'
 import * as ExtensionsState from '../ExtensionsState/ExtensionsState.ts'
+import * as ExtensionUsage from '../ExtensionUsage/ExtensionUsage.ts'
 import * as FileChangeHandlerRegistry from '../FileChangeHandlerRegistry/FileChangeHandlerRegistry.ts'
 import { getPendingExtensionIds, getRuntimeId } from '../GetOrCreateIsolatedExtensionHostWorker/GetOrCreateIsolatedExtensionHostWorker.ts'
 import * as Rpcs from '../IsolatedExtensionHostWorkerState/IsolatedExtensionHostWorkerState.ts'
@@ -19,6 +20,7 @@ export const disposeExtensionApplication = async (applicationId: string): Promis
   ExtensionsState.removeApplication(applicationId)
   Rpcs.clear(applicationId)
   resetAllExtensionActivations(application)
+  ExtensionUsage.disposeApplication(application)
   FileChangeHandlerRegistry.reset(applicationId)
   const results = await Promise.allSettled([
     ExtensionApplicationServices.dispose(application),

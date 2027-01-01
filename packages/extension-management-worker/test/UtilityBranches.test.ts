@@ -188,6 +188,7 @@ test('getRuntimeStatus returns an empty status and then a stored status', async 
     importTime: 0,
     memoryUsage: 0,
     status: 0,
+    uptime: 0,
   })
   ExtensionsState.updateRuntimeStatus('sample.extension', { status: 1 })
   await expect(getRuntimeStatus('sample.extension')).resolves.toStrictEqual(

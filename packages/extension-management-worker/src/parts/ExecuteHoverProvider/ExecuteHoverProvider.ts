@@ -3,9 +3,11 @@
 import type { Rpc } from '@lvce-editor/rpc'
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
 import { contributesOptionalLanguageServer, executeOptionalLanguageServer } from '../ExecuteOptionalLanguageServer/ExecuteOptionalLanguageServer.ts'
+import { withExtension } from '../ExtensionUsage/ExtensionUsage.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
 import { getRpc } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensionHostWorkerRpc.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
+import { invokeUnlessRemoved } from '../InvokeUnlessRemoved/InvokeUnlessRemoved.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
 
 interface HoverProviderContribution {
@@ -14,6 +16,8 @@ interface HoverProviderContribution {
 }
 
 interface ExtensionManifest {
+  readonly activation?: readonly string[]
+  readonly autoDispose?: boolean
   readonly browser?: string
   readonly builtin?: boolean
   readonly disabled?: boolean
@@ -60,7 +64,7 @@ const getMatchingExtensions = async (
 }
 
 const executeRpcHoverProvider = async (rpc: Rpc, textDocument: TextDocument, args: readonly unknown[]): Promise<unknown> => {
-  return rpc.invoke('ExtensionApi.executeHoverProvider', textDocument, ...args)
+  return invokeUnlessRemoved(rpc, 'ExtensionApi.executeHoverProvider', textDocument, ...args)
 }
 
 export const executeHoverProvider = async (
@@ -75,8 +79,10 @@ export const executeHoverProvider = async (
   const scopedExtensions = fileName === undefined ? [] : extensions.filter((extension) => contributesHoverProvider(extension, languageId, fileName))
   for (const extension of scopedExtensions) {
     try {
-      const rpc = await getRpc(extension, assetDir, platform)
-      const result = await executeRpcHoverProvider(rpc, textDocument, args)
+      const result = await withExtension(extension, async () => {
+        const rpc = await getRpc(extension, assetDir, platform)
+        return executeRpcHoverProvider(rpc, textDocument, args)
+      })
       if (result !== undefined) {
         return result
       }
@@ -89,19 +95,20 @@ export const executeHoverProvider = async (
       (!scopedExtensions.includes(extension) && contributesHoverProvider(extension, languageId)) ||
       contributesOptionalLanguageServer(extension, languageId),
   )
-  const rpcs = await Promise.all(fallbackExtensions.map((extension) => getRpc(extension, assetDir, platform)))
   const results = await Promise.all(
-    rpcs.map(async (rpc, index) => {
-      const extension = fallbackExtensions[index]
-      const optional = await executeOptionalLanguageServer(rpc, extension, 'hover', '', textDocument, args)
-      if (optional.handled) {
-        return optional.result
-      }
-      if (!scopedExtensions.includes(extension) && contributesHoverProvider(extension, languageId)) {
-        return executeRpcHoverProvider(rpc, textDocument, args)
-      }
-      return undefined
-    }),
+    fallbackExtensions.map((extension) =>
+      withExtension(extension, async () => {
+        const rpc = await getRpc(extension, assetDir, platform)
+        const optional = await executeOptionalLanguageServer(rpc, extension, 'hover', '', textDocument, args)
+        if (optional.handled) {
+          return optional.result
+        }
+        if (!scopedExtensions.includes(extension) && contributesHoverProvider(extension, languageId)) {
+          return executeRpcHoverProvider(rpc, textDocument, args)
+        }
+        return undefined
+      }),
+    ),
   )
   return results[0]
 }

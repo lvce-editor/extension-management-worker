@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
 
 import type { ExtensionsState } from '../ExtensionsState/ExtensionsState.ts'
+import { withExtension } from '../ExtensionUsage/ExtensionUsage.ts'
 import { getAllExtensionsWithState } from '../GetAllExtensionsWithState/GetAllExtensionsWithState.ts'
 import { getExtensionId, getRpc } from '../GetIsolatedExtensionHostWorkerRpc/GetIsolatedExtensionHostWorkerRpc.ts'
 import { getRuntimeContext } from '../GetRuntimeContext/GetRuntimeContext.ts'
+import { invokeUnlessRemoved } from '../InvokeUnlessRemoved/InvokeUnlessRemoved.ts'
 import * as IsExtensionIsolated from '../IsExtensionIsolated/IsExtensionIsolated.ts'
 import { languageProviderManifestFields } from '../LanguageProviderManifestFields/LanguageProviderManifestFields.ts'
 
@@ -41,7 +43,8 @@ export interface ProvidedCodeLenses {
   readonly providerId: string
 }
 
-const manifestFields = [...languageProviderManifestFields, 'codeLensProviders']
+// The usage of an extension depends on all of its contributions, not only on code lenses.
+const manifestFields = [...languageProviderManifestFields, 'activation', 'autoDispose', 'codeLensProviders', 'hoverProviders']
 
 const getContributions = (extension: Manifest, { languageId, uri }: TextDocument): readonly CodeLensContribution[] => {
   if (!Array.isArray(extension.codeLensProviders)) {
@@ -76,8 +79,10 @@ export const executeCodeLensProviders = async (state: ExtensionsState, document:
     extensions.flatMap((extension) =>
       getContributions(extension, document).map(async (provider): Promise<ProvidedCodeLenses | undefined> => {
         try {
-          const rpc = await getRpc(extension, assetDir, platform, `onCodeLens:${document.languageId}`)
-          const lenses = await rpc.invoke('ExtensionApi.executeCommand', provider.provideCommand, document)
+          const lenses = await withExtension(extension, async () => {
+            const rpc = await getRpc(extension, assetDir, platform, `onCodeLens:${document.languageId}`)
+            return invokeUnlessRemoved(rpc, 'ExtensionApi.executeCommand', provider.provideCommand, document)
+          })
           return Array.isArray(lenses) ? { extensionId: getExtensionId(extension), lenses, providerId: provider.id } : undefined
         } catch {
           return undefined
@@ -104,6 +109,9 @@ export const resolveCodeLens = async (
   if (typeof provider?.resolveCommand !== 'string') {
     return undefined
   }
-  const rpc = await getRpc(extension, assetDir, platform, `onCodeLens:${document.languageId}`)
-  return rpc.invoke('ExtensionApi.executeCommand', provider.resolveCommand, document, action)
+  const { resolveCommand } = provider
+  return withExtension(extension, async () => {
+    const rpc = await getRpc(extension, assetDir, platform, `onCodeLens:${document.languageId}`)
+    return invokeUnlessRemoved(rpc, 'ExtensionApi.executeCommand', resolveCommand, document, action)
+  })
 }

@@ -39,6 +39,7 @@ test('toView converts manifest view metadata', () => {
     id: 'sample.views.files',
     iframe: undefined,
     kind: 'virtualDom',
+    placement: 'any',
     preferredLocation: 'preview',
     selector: ['.txt'],
     showSideBarHeader: false,
@@ -118,4 +119,57 @@ test('toView returns a short asset url for builtin view icons', () => {
   )
 
   expect(result.icon).toBe('/assets/extensions/sample-extension/media/icon.svg')
+})
+
+test('toView preserves the custom layout placement', () => {
+  const result = toView(
+    {
+      id: 'sample.extension',
+      path: '/extensions/sample',
+      views: [],
+    },
+    {
+      id: 'sample.views.board',
+      placement: 'customLayout',
+    },
+    '',
+    PlatformType.Remote,
+  )
+
+  expect(result.placement).toBe('customLayout')
+})
+
+test('toView defaults the placement to any', () => {
+  const result = toView(
+    {
+      id: 'sample.extension',
+      path: '/extensions/sample',
+      views: [],
+    },
+    {
+      id: 'sample.views.chat',
+    },
+    '',
+    PlatformType.Remote,
+  )
+
+  expect(result.placement).toBe('any')
+})
+
+test('toView falls back to any placement for unknown values', () => {
+  const result = toView(
+    {
+      id: 'sample.extension',
+      path: '/extensions/sample',
+      views: [],
+    },
+    {
+      id: 'sample.views.chat',
+      placement: 'anywhere' as unknown as 'any',
+    },
+    '',
+    PlatformType.Remote,
+  )
+
+  expect(result.placement).toBe('any')
 })

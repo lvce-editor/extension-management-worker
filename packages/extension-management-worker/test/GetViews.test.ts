@@ -95,6 +95,7 @@ test('getViews reads contributed views from extension manifests without starting
         src: '/static/extensions/extension-one/view.html',
       },
       kind: 'virtualDom',
+      placement: 'any',
       preferredLocation: 'preview',
       showSideBarHeader: false,
       title: 'Testing',

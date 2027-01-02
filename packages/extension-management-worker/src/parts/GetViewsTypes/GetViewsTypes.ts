@@ -24,6 +24,7 @@ export interface ManifestView {
   readonly id?: string
   readonly iframe?: ManifestViewIframe
   readonly kind?: string
+  readonly placement?: 'any' | 'customLayout'
   readonly preferredLocation?: 'preview' | 'secondaryPreview' | 'secondarySideBar' | 'sideBar'
   readonly selector?: readonly string[]
   readonly showSideBarHeader?: boolean
